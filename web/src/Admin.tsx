@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { supabase } from './supabase';
 import { BY, NOTA_PASSA, T, calcular, eIbero, nomePais, posBandeira } from './logic';
-import { Flag, Titulo } from './ui';
+import { Bandeira, Flag, Icone, NomeMarca, Titulo } from './ui';
 
 type Serie = { d: string; novos: number; ativos: number; respostas: number; provas: number };
 type Resumo = {
@@ -81,51 +81,120 @@ function useRpc<X>(nome: string, args?: Record<string, unknown>) {
   return { dados, erro, recarregar: carregar };
 }
 
-// ---------------------------------------------------------------- PAINEL
-export function Admin() {
-  const [aba, setAba] = useState<'geral' | 'pessoas' | 'leads' | 'perguntas' | 'recursos'>('geral');
+// ---------------------------------------------------------------- PAINEL (aplicativo só do administrador)
+type Secao = 'geral' | 'aovivo' | 'pessoas' | 'leads' | 'perguntas' | 'recursos' | 'exportar';
+const SECOES: Secao[] = ['geral', 'aovivo', 'pessoas', 'leads', 'perguntas', 'recursos', 'exportar'];
+const lerSecao = (): Secao => { const h = window.location.hash.replace(/^#\/?/, '').replace(/^painel\/?/, ''); return (SECOES as string[]).includes(h) ? (h as Secao) : 'geral'; };
+const sv = { width: 22, height: 22, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, 'aria-hidden': true };
+const ICONES: Record<Secao, JSX.Element> = {
+  geral: <svg {...sv}><path d="M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z" /></svg>,
+  aovivo: <svg {...sv}><path d="M22 12h-4l-3 9L9 3l-3 9H2" /></svg>,
+  pessoas: <svg {...sv}><circle cx="9" cy="8" r="4" /><path d="M2 21a7 7 0 0 1 14 0M17 4a4 4 0 0 1 0 8M22 21a7 7 0 0 0-4-6.3" /></svg>,
+  leads: <svg {...sv}><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" /></svg>,
+  perguntas: <svg {...sv}><circle cx="12" cy="12" r="9" /><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h0" /></svg>,
+  recursos: <svg {...sv}><rect x="2" y="7" width="20" height="10" rx="5" /><circle cx="16" cy="12" r="3" /></svg>,
+  exportar: <svg {...sv}><path d="M12 3v12M7 10l5 5 5-5M4 21h16" /></svg>,
+};
+const ROTULOS: Record<Secao, string> = { geral: 'Visão geral', aovivo: 'Ao vivo', pessoas: 'Pessoas', leads: 'Leads', perguntas: 'Perguntas', recursos: 'Ligar e desligar', exportar: 'Exportar' };
+
+export function AdminApp({ email, sair }: { email: string; sair: () => void }) {
+  const [secao, setSecao] = useState<Secao>(lerSecao());
   const [pessoa, setPessoa] = useState<string | null>(null);
+  const [mais, setMais] = useState(false);
+  const [atualizado, setAtualizado] = useState(new Date());
   const resumo = useRpc<Resumo>('admin_resumo');
   const pessoas = useRpc<Pessoa[]>('admin_usuarios', { p_busca: '', p_limite: 1000 });
   const leads = useRpc<Lead[]>('admin_leads');
+  const ret = useRpc<Retencao[]>('admin_retencao');
+  const feed = useRpc<Evento[]>('admin_feed', { p_limite: 120 });
 
-  const abas: [typeof aba, string, number | null][] = [
-    ['geral', 'Visão geral', null],
-    ['pessoas', 'Pessoas', resumo.dados?.usuarios ?? null],
-    ['leads', 'Leads', resumo.dados?.leads_novos ?? null],
-    ['perguntas', 'Perguntas', null],
-    ['recursos', 'Ligar e desligar', null],
-  ];
+  const recarregar = useCallback(() => { resumo.recarregar(); pessoas.recarregar(); leads.recarregar(); ret.recarregar(); feed.recarregar(); setAtualizado(new Date()); },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [resumo.recarregar, pessoas.recarregar, leads.recarregar, ret.recarregar, feed.recarregar]);
+  // Atualiza sozinho a cada minuto enquanto a aba estiver aberta
+  useEffect(() => { const id = window.setInterval(() => { if (!document.hidden) recarregar(); }, 60000); return () => window.clearInterval(id); }, [recarregar]);
+  useEffect(() => { const f = () => setSecao(lerSecao()); window.addEventListener('hashchange', f); return () => window.removeEventListener('hashchange', f); }, []);
+  const ir = (k: Secao) => { setMais(false); window.location.hash = '/painel/' + k; setSecao(k); window.scrollTo({ top: 0 }); };
 
-  if (resumo.erro) return <><Titulo>Painel</Titulo><div style={{ ...card, fontSize: 17 }}>{resumo.erro}</div></>;
+  const badge = (k: Secao) => (k === 'leads' ? resumo.dados?.leads_novos : k === 'pessoas' ? resumo.dados?.usuarios : null) || null;
+  const item = (k: Secao) => (
+    <button key={k} className="nav" onClick={() => ir(k)} aria-current={secao === k ? 'page' : undefined}>
+      {ICONES[k]}<span style={{ flex: 1 }}>{ROTULOS[k]}</span>
+      {badge(k) && <span style={{ fontSize: 12, fontWeight: 700, background: k === 'leads' ? AMARELO : 'rgba(255,255,255,.18)', color: k === 'leads' ? VINHO : 'inherit', borderRadius: 99, padding: '2px 9px' }}>{badge(k)}</span>}
+    </button>
+  );
+  const hora = new Intl.DateTimeFormat('pt-BR', { timeZone: 'Europe/Madrid', hour: '2-digit', minute: '2-digit' }).format(atualizado);
 
   return (
-    <>
-      <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap' }}>
-        <Titulo sub="Quem está treinando, como está indo e quem está pronto para uma conversa.">Painel da MiNacionalidad</Titulo>
-        <button className="btn btn-line" onClick={() => { resumo.recarregar(); pessoas.recarregar(); leads.recarregar(); }} style={{ height: 44, fontSize: 15 }}>Atualizar</button>
-      </div>
-      <div role="tablist" aria-label="Seções do painel" style={{ display: 'flex', gap: 6, background: '#FFFFFF', borderRadius: 14, padding: 5, alignSelf: 'flex-start', flexWrap: 'wrap' }}>
-        {abas.map(([k, r, n]) => (
-          <button key={k} role="tab" aria-selected={aba === k} onClick={() => setAba(k)}
-            style={{ height: 42, padding: '0 16px', border: 0, borderRadius: 10, fontWeight: 700, fontSize: 15, background: aba === k ? VINHO : 'transparent', color: aba === k ? '#FFFFFF' : VINHO, display: 'flex', alignItems: 'center', gap: 8 }}>
-            {r}{n != null && n > 0 && <span style={{ fontSize: 12, background: aba === k ? '#FFFFFF' : '#F2E3EB', color: VINHO, borderRadius: 99, padding: '1px 8px' }}>{n}</span>}
+    <div className="shell">
+      <nav className="menu" aria-label="Menu do painel">
+        <span style={{ padding: '0 8px 6px', display: 'flex', alignItems: 'center', gap: 10 }}><Icone s={40} /><NomeMarca size={21} color="#FFFFFF" /></span>
+        <span style={{ padding: '0 8px 20px', fontSize: 13, fontWeight: 700, letterSpacing: 1, color: '#E7C9D8' }}>PAINEL DE ADMINISTRAÇÃO</span>
+        {SECOES.map(item)}
+        <div style={{ marginTop: 'auto', padding: '18px 8px 0', display: 'flex', flexDirection: 'column', gap: 10, borderTop: '1px solid rgba(255,255,255,0.18)' }}>
+          <span style={{ fontSize: 13, color: '#E7C9D8', overflowWrap: 'anywhere' }}>{email}</span>
+          <button onClick={sair} style={{ alignSelf: 'flex-start', border: '1px solid rgba(255,255,255,.4)', background: 'transparent', color: '#FFFFFF', borderRadius: 10, height: 38, padding: '0 14px', fontWeight: 600, fontSize: 14 }}>Sair</button>
+        </div>
+      </nav>
+      <header className="topo-mobile">
+        <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}><Bandeira h={24} /><NomeMarca size={18} /><span style={{ fontSize: 12, fontWeight: 700, color: CINZA, marginLeft: 4 }}>PAINEL</span></span>
+        <button onClick={sair} style={{ border: '1px solid #B5B1B1', background: '#FFFFFF', color: VINHO, borderRadius: 10, height: 36, padding: '0 12px', fontWeight: 600, fontSize: 14 }}>Sair</button>
+      </header>
+      <nav className="abas" aria-label="Menu do painel">
+        {(['geral', 'aovivo', 'pessoas', 'leads'] as Secao[]).map((k) => (
+          <button key={k} className="aba" onClick={() => ir(k)} aria-current={secao === k ? 'page' : undefined}>
+            <span style={{ position: 'relative', display: 'flex' }}>{ICONES[k]}{k === 'leads' && badge(k) ? <span className="aba-badge">{badge(k)}</span> : null}</span>
+            <span className="aba-rotulo">{k === 'geral' ? 'Geral' : ROTULOS[k]}</span>
           </button>
         ))}
-      </div>
-      {!resumo.dados ? <div style={{ ...card, fontSize: 17 }}>Carregando…</div> : (
-        <>
-          {aba === 'geral' && <Geral r={resumo.dados} pessoas={pessoas.dados || []} abrir={setPessoa} irLeads={() => setAba('leads')} />}
-          {aba === 'pessoas' && <Pessoas lista={pessoas.dados || []} abrir={setPessoa} />}
-          {aba === 'leads' && <Leads lista={leads.dados || []} mudou={() => { leads.recarregar(); resumo.recarregar(); pessoas.recarregar(); }} abrir={setPessoa} />}
-          {aba === 'perguntas' && <Perguntas />}
-          {aba === 'recursos' && <Recursos />}
-        </>
+        <button className="aba" onClick={() => setMais(true)} aria-current={['perguntas', 'recursos', 'exportar'].includes(secao) ? 'page' : undefined} aria-haspopup="dialog">
+          <svg {...sv}><circle cx="5" cy="12" r="1.6" /><circle cx="12" cy="12" r="1.6" /><circle cx="19" cy="12" r="1.6" /></svg><span className="aba-rotulo">Mais</span>
+        </button>
+      </nav>
+      {mais && (
+        <div className="folha-fundo" onClick={() => setMais(false)}>
+          <div className="folha" role="dialog" aria-modal="true" aria-label="Mais opções" onClick={(e) => e.stopPropagation()}>
+            <span aria-hidden style={{ width: 40, height: 5, borderRadius: 99, background: '#E2E0E0', alignSelf: 'center', marginBottom: 6 }} />
+            {(['perguntas', 'recursos', 'exportar'] as Secao[]).map((k) => <button key={k} className="folha-item" onClick={() => ir(k)}>{ICONES[k]}{ROTULOS[k]}</button>)}
+            <button className="btn btn-line" onClick={() => setMais(false)} style={{ marginTop: 8 }}>Fechar</button>
+          </div>
+        </div>
       )}
+      <main className="conteudo">
+        <div className="miolo" style={{ maxWidth: 1280 }}>
+          <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap' }}>
+            <Titulo sub={SUBS[secao]}>{ROTULOS[secao]}</Titulo>
+            <span style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 14, color: CINZA }}>
+              Atualizado às {hora}
+              <button className="btn btn-line" onClick={recarregar} style={{ height: 40, fontSize: 14 }}>Atualizar</button>
+            </span>
+          </div>
+          {resumo.erro ? <div style={{ ...card, fontSize: 17 }}>{resumo.erro}</div> : !resumo.dados ? <div style={{ ...card, fontSize: 17 }}>Carregando…</div> : (
+            <>
+              {secao === 'geral' && <Geral r={resumo.dados} pessoas={pessoas.dados || []} abrir={setPessoa} irLeads={() => ir('leads')} ret={ret.dados || []} feed={feed.dados || []} irFeed={() => ir('aovivo')} />}
+              {secao === 'aovivo' && <AoVivo feed={feed.dados || []} abrir={setPessoa} />}
+              {secao === 'pessoas' && <Pessoas lista={pessoas.dados || []} abrir={setPessoa} />}
+              {secao === 'leads' && <Leads lista={leads.dados || []} mudou={() => { leads.recarregar(); resumo.recarregar(); pessoas.recarregar(); }} abrir={setPessoa} />}
+              {secao === 'perguntas' && <Perguntas />}
+              {secao === 'recursos' && <Recursos />}
+              {secao === 'exportar' && <Exportar r={resumo.dados} pessoas={pessoas.dados || []} leads={leads.dados || []} ret={ret.dados || []} />}
+            </>
+          )}
+        </div>
+      </main>
       {pessoa && <RelatorioPessoa id={pessoa} fechar={() => setPessoa(null)} />}
-    </>
+    </div>
   );
 }
+const SUBS: Record<Secao, string> = {
+  geral: 'Como o MiNacionalidad está indo, em uma tela.',
+  aovivo: 'Tudo o que acontece, do mais recente para o mais antigo.',
+  pessoas: 'Quem tem conta, como está estudando e quem está pronto.',
+  leads: 'Quem pediu ajuda ou deixou contato.',
+  perguntas: 'Onde as pessoas mais erram.',
+  recursos: 'O que aparece no site para todo mundo.',
+  exportar: 'Baixe os dados em planilha (abre no Excel e no Google Sheets).',
+};
 
 // ---------------------------------------------------------------- VISÃO GERAL
 function Kpi({ rotulo, valor, sub, destaque }: { rotulo: string; valor: ReactNode; sub?: ReactNode; destaque?: boolean }) {
@@ -138,7 +207,7 @@ function Kpi({ rotulo, valor, sub, destaque }: { rotulo: string; valor: ReactNod
   );
 }
 
-function Geral({ r, pessoas, abrir, irLeads }: { r: Resumo; pessoas: Pessoa[]; abrir: (id: string) => void; irLeads: () => void }) {
+function Geral({ r, pessoas, abrir, irLeads, ret, feed, irFeed }: { r: Resumo; pessoas: Pessoa[]; abrir: (id: string) => void; irLeads: () => void; ret: Retencao[]; feed: Evento[]; irFeed: () => void }) {
   const [met, setMet] = useState<'respostas' | 'ativos' | 'novos' | 'provas'>('respostas');
   const pct = (a: number, b: number) => (b ? Math.round((100 * a) / b) : 0);
   const max = Math.max(1, ...r.serie.map((s) => s[met]));
@@ -179,6 +248,8 @@ function Geral({ r, pessoas, abrir, irLeads }: { r: Resumo; pessoas: Pessoa[]; a
         </button>
       </div>
 
+      <Semana serie={r.serie} />
+
       <div className="grid-auto" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(min(420px, 100%), 1fr))' }}>
         <div style={{ ...card, display: 'flex', flexDirection: 'column', gap: 14 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
@@ -217,6 +288,17 @@ function Geral({ r, pessoas, abrir, irLeads }: { r: Resumo; pessoas: Pessoa[]; a
           <div style={{ marginTop: 4, padding: '12px 14px', background: '#FFF4D2', borderRadius: 14, display: 'flex', justifyContent: 'space-between', gap: 10, fontSize: 14 }}>
             <span><strong>Pediram ajuda:</strong> {f.pediu_ajuda} <span style={{ color: CINZA }}>(conta também quem pediu sem cadastro)</span></span>
           </div>
+        </div>
+      </div>
+
+      <div className="grid-auto" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(min(420px, 100%), 1fr))' }}>
+        <RetencaoCard ret={ret} />
+        <div style={{ ...card, display: 'flex', flexDirection: 'column', gap: 6 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
+            <h2 style={{ margin: 0, fontSize: 20 }}>Agora há pouco</h2>
+            <button onClick={irFeed} style={{ border: 0, background: 'transparent', color: VINHO, fontWeight: 700, textDecoration: 'underline', fontSize: 14 }}>Ver tudo</button>
+          </div>
+          <ListaEventos feed={feed.slice(0, 7)} abrir={abrir} />
         </div>
       </div>
 
@@ -555,6 +637,155 @@ function Recursos() {
         </div>
       ))}
       {aviso && <span role="status" style={{ fontSize: 15, fontWeight: 600, marginTop: 8 }}>{aviso}</span>}
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------- SEMANA, RETENÇÃO, AO VIVO, EXPORTAR
+type Retencao = { semana: string; contas: number; respondeu: number; voltou: number; semana2: number; ativos: number };
+type Evento = { tipo: 'conta' | 'prova' | 'lead' | 'estudo'; em: string; user_id: string | null; nome: string | null; nac: string | null; nota?: number; kind?: string; n?: number; acertos?: number };
+
+function Semana({ serie }: { serie: Serie[] }) {
+  const soma = (a: Serie[], k: keyof Omit<Serie, 'd'>) => a.reduce((x, y) => x + y[k], 0);
+  const ult = serie.slice(-7), ant = serie.slice(-14, -7);
+  const itens: [string, keyof Omit<Serie, 'd'>][] = [['Contas novas', 'novos'], ['Respostas', 'respostas'], ['Provas de treino', 'provas'], ['Dias-pessoa de estudo', 'ativos']];
+  return (
+    <div style={{ ...card, display: 'flex', flexDirection: 'column', gap: 12 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 10, flexWrap: 'wrap' }}>
+        <h2 style={{ margin: 0, fontSize: 20 }}>Esta semana contra a anterior</h2>
+        <span style={{ fontSize: 14, color: CINZA }}>Últimos 7 dias comparados com os 7 antes deles</span>
+      </div>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(170px, 100%), 1fr))', gap: 12 }}>
+        {itens.map(([rot, k]) => {
+          const a = soma(ult, k), b = soma(ant, k);
+          const v = b ? Math.round(((a - b) / b) * 100) : null;
+          const cor = v == null ? CINZA : v >= 0 ? VERDE : '#961B29';
+          const mini = ult.map((x) => x[k]); const mx = Math.max(1, ...mini);
+          return (
+            <div key={k} style={{ background: '#FAF7F2', borderRadius: 14, padding: 14, display: 'flex', flexDirection: 'column', gap: 6 }}>
+              <span style={{ fontSize: 13, fontWeight: 600, color: CINZA }}>{rot}</span>
+              <span style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
+                <span className="gs" style={{ fontSize: 28, fontWeight: 700 }}>{a.toLocaleString('pt-BR')}</span>
+                <span style={{ fontSize: 14, fontWeight: 700, color: cor }}>{v == null ? (a ? 'novo' : '–') : `${v >= 0 ? '▲' : '▼'} ${Math.abs(v)}%`}</span>
+              </span>
+              <span aria-hidden style={{ display: 'flex', alignItems: 'flex-end', gap: 3, height: 26 }}>
+                {mini.map((x, i) => <span key={i} style={{ flex: 1, height: `${Math.max(x ? 12 : 4, (x / mx) * 100)}%`, background: x ? VERMELHO : '#E2E0E0', borderRadius: 2 }} />)}
+              </span>
+              <span style={{ fontSize: 12, color: '#918B8B' }}>semana anterior: {b.toLocaleString('pt-BR')}</span>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function RetencaoCard({ ret }: { ret: Retencao[] }) {
+  const pct = (a: number, b: number) => (b ? Math.round((100 * a) / b) : 0);
+  const tom = (v: number) => `rgba(31,138,76,${0.12 + 0.75 * (v / 100)})`;
+  return (
+    <div style={{ ...card, display: 'flex', flexDirection: 'column', gap: 10, overflowX: 'auto' }}>
+      <h2 style={{ margin: 0, fontSize: 20 }}>Quem volta</h2>
+      <span style={{ fontSize: 14, color: CINZA }}>Por semana de cadastro. Mostra se o treino vira hábito.</span>
+      {ret.length === 0 ? <span style={{ color: CINZA }}>Sem cadastros nas últimas 12 semanas.</span> : (
+        <table style={{ borderCollapse: 'separate', borderSpacing: 4, fontSize: 14, minWidth: 380 }}>
+          <thead><tr style={{ color: CINZA, fontSize: 12, textAlign: 'left' }}><th>Semana</th><th>Contas</th><th>Treinou no 1º dia</th><th>Voltou outro dia</th><th>Voltou após 7 dias</th><th>Ativo agora</th></tr></thead>
+          <tbody>
+            {ret.map((x) => (
+              <tr key={x.semana}>
+                <td style={{ fontWeight: 600, whiteSpace: 'nowrap' }}>{data(x.semana)}</td>
+                <td style={{ fontWeight: 700 }}>{x.contas}</td>
+                {[x.respondeu, x.voltou, x.semana2, x.ativos].map((n, i) => {
+                  const v = pct(n, x.contas);
+                  return <td key={i} title={`${n} de ${x.contas}`} style={{ background: tom(v), borderRadius: 8, padding: '8px 10px', fontWeight: 700, color: v > 60 ? '#FFFFFF' : VINHO, textAlign: 'center' }}>{v}%</td>;
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </div>
+  );
+}
+
+function textoEvento(e: Evento) {
+  const quem = e.nome || 'Alguém';
+  if (e.tipo === 'conta') return { ico: '✨', txt: `${quem} criou uma conta` };
+  if (e.tipo === 'prova') return { ico: (e.nota ?? 0) >= NOTA_PASSA ? '🎉' : '📝', txt: `${quem} fez a prova de treino e tirou ${e.nota} de 25` };
+  if (e.tipo === 'lead') return { ico: '💬', txt: e.kind === 'ajuda' ? `${quem} pediu ajuda com a nacionalidade` : `${quem} deixou o contato` };
+  return { ico: '📚', txt: `${quem} respondeu ${e.n} ${e.n === 1 ? 'pergunta' : 'perguntas'} (${e.n ? Math.round(((e.acertos || 0) / e.n) * 100) : 0}% de acerto)` };
+}
+function ListaEventos({ feed, abrir }: { feed: Evento[]; abrir: (id: string) => void }) {
+  if (!feed.length) return <span style={{ color: CINZA }}>Nada ainda.</span>;
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column' }}>
+      {feed.map((e, i) => {
+        const t = textoEvento(e);
+        return (
+          <button key={i} onClick={() => e.user_id && abrir(e.user_id)} disabled={!e.user_id} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '10px 4px', border: 0, borderBottom: '1px solid #F0EFEF', background: 'transparent', textAlign: 'left', color: VINHO, cursor: e.user_id ? 'pointer' : 'default' }}>
+            <span aria-hidden style={{ fontSize: 20, width: 28, textAlign: 'center' }}>{t.ico}</span>
+            {e.nac ? <Flag pos={posBandeira(e.nac)} /> : null}
+            <span style={{ flex: 1, fontSize: 15 }}>{t.txt}</span>
+            <span style={{ fontSize: 13, color: '#918B8B', whiteSpace: 'nowrap' }}>{quando(e.em)}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+function AoVivo({ feed, abrir }: { feed: Evento[]; abrir: (id: string) => void }) {
+  const [tipo, setTipo] = useState<'todos' | Evento['tipo']>('todos');
+  const tipos: [typeof tipo, string][] = [['todos', 'Tudo'], ['conta', 'Contas novas'], ['estudo', 'Estudo'], ['prova', 'Provas'], ['lead', 'Leads']];
+  const lista = feed.filter((e) => tipo === 'todos' || e.tipo === tipo);
+  return (
+    <>
+      <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+        {tipos.map(([k, rot]) => (
+          <button key={k} onClick={() => setTipo(k)} aria-pressed={tipo === k} style={{ height: 36, padding: '0 12px', borderRadius: 99, border: `1px solid ${tipo === k ? VINHO : '#E2E0E0'}`, background: tipo === k ? VINHO : '#FFFFFF', color: tipo === k ? '#FFFFFF' : VINHO, fontSize: 14, fontWeight: 600 }}>{rot}</button>
+        ))}
+      </div>
+      <div style={card}><ListaEventos feed={lista} abrir={abrir} /></div>
+      <span style={{ fontSize: 14, color: CINZA }}>Atualiza sozinho a cada minuto. O estudo aparece agrupado por pessoa e dia.</span>
+    </>
+  );
+}
+
+function baixarCsv(nome: string, linhas: (string | number | null | undefined)[][]) {
+  const esc = (v: string | number | null | undefined) => { const t = v == null ? '' : String(v); return /[;"\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
+  // Ponto e vírgula e BOM: o Excel em português e espanhol abre com acentos e colunas certas
+  const csv = '\uFEFF' + linhas.map((l) => l.map(esc).join(';')).join('\r\n');
+  const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  const a = document.createElement('a'); a.href = url; a.download = nome; document.body.appendChild(a); a.click(); a.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+function Exportar({ r, pessoas, leads, ret }: { r: Resumo; pessoas: Pessoa[]; leads: Lead[]; ret: Retencao[] }) {
+  const hoje = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(new Date());
+  const [perg, setPerg] = useState<{ id: number; tentativas: number; acerto: number }[] | null>(null);
+  useEffect(() => { supabase.rpc('admin_perguntas', { p_minimo: 1 }).then(({ data: d }) => setPerg((d as typeof perg) || [])); }, []);
+  const opcoes: { titulo: string; texto: string; n: number | null; baixar: () => void }[] = [
+    { titulo: 'Pessoas', texto: 'Uma linha por conta: país, idioma, data da prova, respostas, acerto, provas, notas e situação do lead.', n: pessoas.length,
+      baixar: () => baixarCsv(`minacionalidad-pessoas-${hoje}.csv`, [['nome', 'email', 'pais', 'idioma', 'conta_criada', 'ultima_atividade', 'data_prova', 'perguntas_vistas', 'respostas', 'acerto_%', 'provas', 'ultima_nota', 'melhor_nota', 'lead', 'whatsapp'],
+        ...pessoas.map((p) => [p.nome, p.email, p.nacionalidade ? nomePais(p.nacionalidade, 'pt') : '', p.idioma, p.created_at?.slice(0, 10), p.ultima_atividade?.slice(0, 10), p.data_prova, p.vistas, p.respostas, p.acerto, p.provas, p.ultima_nota, p.melhor_nota, p.lead_status ? STATUS[p.lead_status].rotulo : '', p.whatsapp])]) },
+    { titulo: 'Leads', texto: 'Contatos com WhatsApp, tempo na Espanha, DELE, nota e situação.', n: leads.length,
+      baixar: () => baixarCsv(`minacionalidad-leads-${hoje}.csv`, [['data', 'tipo', 'nome', 'whatsapp', 'email', 'pais', 'tempo_espanha', 'dele', 'nota', 'idioma', 'situacao', 'anotacao'],
+        ...leads.map((l) => [l.created_at.slice(0, 10), l.kind, l.nome, l.whatsapp, l.email || l.email_conta, l.nacionalidade ? nomePais(l.nacionalidade, 'pt') : '', l.tempo_espanha, l.dele, l.nota, l.idioma, STATUS[l.status]?.rotulo, l.anotacao])]) },
+    { titulo: 'Dia a dia (30 dias)', texto: 'Contas novas, pessoas ativas, respostas e provas por dia.', n: r.serie.length,
+      baixar: () => baixarCsv(`minacionalidad-diario-${hoje}.csv`, [['dia', 'contas_novas', 'pessoas_ativas', 'respostas', 'provas'], ...r.serie.map((x) => [x.d, x.novos, x.ativos, x.respostas, x.provas])]) },
+    { titulo: 'Perguntas', texto: 'Cada pergunta com assunto, resposta certa, número de respostas e taxa de acerto.', n: perg ? perg.length : null,
+      baixar: () => baixarCsv(`minacionalidad-perguntas-${hoje}.csv`, [['id', 'assunto', 'pergunta', 'resposta_certa', 'respostas', 'acerto_%'],
+        ...(perg || []).map((q) => { const x = BY[q.id]; return [q.id, T.find((t) => t.n === Math.floor(q.id / 1000))?.curto, x?.[1], x ? x[2][x[3]] : '', q.tentativas, q.acerto]; })]) },
+    { titulo: 'Retenção', texto: 'Por semana de cadastro: quem treinou no 1º dia, voltou e segue ativo.', n: ret.length,
+      baixar: () => baixarCsv(`minacionalidad-retencao-${hoje}.csv`, [['semana', 'contas', 'treinou_1o_dia', 'voltou_outro_dia', 'voltou_apos_7_dias', 'ativo_ultimos_7_dias'], ...ret.map((x) => [x.semana, x.contas, x.respondeu, x.voltou, x.semana2, x.ativos])]) },
+  ];
+  return (
+    <div className="grid-auto" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(min(300px, 100%), 1fr))' }}>
+      {opcoes.map((o) => (
+        <div key={o.titulo} style={{ ...card, display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <span style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}><h2 style={{ margin: 0, fontSize: 20 }}>{o.titulo}</h2><span style={{ fontSize: 14, color: CINZA }}>{o.n == null ? 'carregando…' : `${o.n} ${o.n === 1 ? 'linha' : 'linhas'}`}</span></span>
+          <span style={{ fontSize: 15, color: CINZA, flex: 1 }}>{o.texto}</span>
+          <button className="btn btn-maroon" onClick={o.baixar} disabled={!o.n} style={{ height: 46, fontSize: 15 }}>Baixar planilha (.csv)</button>
+        </div>
+      ))}
     </div>
   );
 }
