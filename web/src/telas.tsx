@@ -18,6 +18,7 @@ export type Acoes = {
   revisarErros: () => void;
   dia: () => void;
   avisar: (m: string) => void;
+  guia: () => void;
 };
 
 const card = { background: '#FFFFFF', borderRadius: 20, padding: 22 } as const;
@@ -41,7 +42,7 @@ export function Inicio({ a }: { a: Acoes }) {
   const pv = textoProva(perfil.dataProva, perfil.meta);
   let hoje = '';
   try { hoje = new Intl.DateTimeFormat(lang === 'pt' ? 'pt-BR' : lang, { timeZone: 'Europe/Madrid', weekday: 'long', day: 'numeric', month: 'long' }).format(new Date()); hoje = hoje.charAt(0).toUpperCase() + hoje.slice(1); } catch { /* */ }
-  const vazio = log.length === 0;
+  const vazio = !c.temNota;
 
   return (
     <>
@@ -54,14 +55,14 @@ export function Inicio({ a }: { a: Acoes }) {
         <button className="card-btn" onClick={() => a.ir(ligado(flags, 'evolucao') ? 'evolucao' : 'inicio')} style={{ textAlign: 'left', border: 0, background: '#65103B', color: '#FFFFFF', borderRadius: 24, padding: 28, display: 'flex', flexDirection: 'column', gap: 14 }}>
           <span style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%' }}>
             <span style={{ fontSize: 17, color: '#F2E3EB' }}>{tx.nota}</span>
-            <span style={{ fontSize: 16, fontWeight: 800, letterSpacing: 0.5, padding: '6px 12px', borderRadius: 99, border: `2px solid ${apto ? '#FEBE10' : '#FFFFFF'}`, background: apto ? '#FEBE10' : 'transparent', color: apto ? '#65103B' : '#FFFFFF' }}>{apto ? '✓ APTO' : 'NO APTO'}</span>
+            {!vazio && <span style={{ fontSize: 16, fontWeight: 800, letterSpacing: 0.5, padding: '6px 12px', borderRadius: 99, border: `2px solid ${apto ? '#FEBE10' : '#FFFFFF'}`, background: apto ? '#FEBE10' : 'transparent', color: apto ? '#65103B' : '#FFFFFF' }}>{apto ? '✓ APTO' : 'NO APTO'}</span>}
           </span>
-          <span className="gs" style={{ fontSize: 72, fontWeight: 700, lineHeight: 1 }}>{c.nota}<span style={{ fontSize: 28, color: '#E7C9D8' }}> {tx.de25}</span></span>
+          <span className="gs" data-tour="nota" style={{ fontSize: 72, fontWeight: 700, lineHeight: 1 }}>{vazio ? '–' : c.nota}<span style={{ fontSize: 28, color: '#E7C9D8' }}> {tx.de25}</span></span>
           <span style={{ display: 'block', position: 'relative', width: '100%', height: 14, background: 'rgba(255,255,255,0.22)', borderRadius: 99 }}>
-            <span style={{ display: 'block', height: '100%', borderRadius: 99, background: '#FEBE10', width: `${c.readiness}%` }} />
+            <span style={{ display: 'block', height: '100%', borderRadius: 99, background: '#FEBE10', width: `${vazio ? 0 : c.readiness}%` }} />
             <span style={{ position: 'absolute', left: '60%', top: -5, width: 3, height: 24, background: '#FFFFFF', borderRadius: 2 }} />
           </span>
-          <span style={{ fontSize: 14, color: '#E7C9D8' }}>{tx.linha}</span>
+          <span style={{ fontSize: 14, color: '#E7C9D8' }}>{tx.linha}{!vazio && (lang === 'en' ? ` Based on ${c.vistas} questions you have answered.` : lang === 'es' ? ` Según ${c.vistas} preguntas que respondiste.` : ` Calculada com ${c.vistas} ${c.vistas === 1 ? 'pergunta respondida' : 'perguntas respondidas'}.`)}</span>
           <span style={{ fontSize: 19, fontWeight: 600, lineHeight: 1.4 }}>{vazio ? 'Responda algumas perguntas e a gente calcula a sua nota.' : msg}</span>
           {ligado(flags, 'evolucao') && <span style={{ fontSize: 15, fontWeight: 600, textDecoration: 'underline' }}>{tx.verEvol}</span>}
         </button>
@@ -339,7 +340,7 @@ export function Evolucao({ a }: { a: Acoes }) {
         <div style={{ ...card, flex: '1.3 1 420px', padding: 24, display: 'flex', flexDirection: 'column', gap: 16 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 12, flexWrap: 'wrap' }}>
             <div style={{ fontWeight: 700, fontSize: 20 }}>Suas provas de treino</div>
-            <div style={{ fontSize: 15, color: '#4A4344' }}>Nota hoje: <strong style={{ color: '#65103B' }}>{c.nota} {TX[lang].de25}</strong></div>
+            <div style={{ fontSize: 15, color: '#4A4344' }}>Nota hoje: <strong style={{ color: '#65103B' }}>{c.temNota ? `${c.nota} ${TX[lang].de25}` : '–'}</strong></div>
           </div>
           {ult.length ? (
             <>
@@ -407,7 +408,7 @@ function Qualificacao({ qual, setQual }: { qual: Record<string, string>; setQual
   );
 }
 
-async function enviarLead(kind: 'cadastro' | 'ajuda', d: { nome: string; whatsapp: string; email: string; nac: string; qual: Record<string, string>; nota: number; idioma: Lang }) {
+async function enviarLead(kind: 'cadastro' | 'ajuda', d: { nome: string; whatsapp: string; email: string; nac: string; qual: Record<string, string>; nota: number | null; idioma: Lang }) {
   const { error } = await supabase.rpc('submit_lead', {
     p_kind: kind, p_nome: d.nome, p_whatsapp: d.whatsapp, p_email: d.email, p_nacionalidade: d.nac || '',
     p_tempo_espanha: d.qual.tempo || null, p_dele: d.qual.dele || null, p_nota: d.nota, p_idioma: d.idioma, p_consentimento: true,
@@ -425,7 +426,7 @@ export function Cadastro({ a }: { a: Acoes }) {
 
   async function depoisDaConta() {
     if (wa.trim() && aceito) {
-      try { await enviarLead('cadastro', { nome: perfil.nome, whatsapp: wa, email: '', nac: perfil.nac, qual, nota: calcular(log).nota, idioma: lang }); } catch { /* lead é opcional aqui */ }
+      try { await enviarLead('cadastro', { nome: perfil.nome, whatsapp: wa, email: '', nac: perfil.nac, qual, nota: calcular(log).temNota ? calcular(log).nota : null, idioma: lang }); } catch { /* lead é opcional aqui */ }
     }
     a.avisar('Pronto, seu progresso está guardado!');
     a.ir('inicio');
@@ -502,7 +503,7 @@ export function Ajuda({ a }: { a: Acoes }) {
     if (!aceito) { setErro('Marque a caixa para a gente poder falar com você.'); return; }
     setEstado('enviando');
     try {
-      await enviarLead('ajuda', { nome: nome.trim(), whatsapp: wa, email, nac, qual, nota: c.nota, idioma: lang });
+      await enviarLead('ajuda', { nome: nome.trim(), whatsapp: wa, email, nac, qual, nota: c.temNota ? c.nota : null, idioma: lang });
       if (!perfil.nome) salvarPerfil({ nome: nome.trim() });
       setEstado('ok');
     } catch (e) {
@@ -588,6 +589,7 @@ export function Conta({ a }: { a: Acoes }) {
       </div>
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
         {modo === 'guest' && <button onClick={() => a.ir('cadastro')} className="btn btn-maroon">Guardar meu progresso</button>}
+        <button onClick={a.guia} className="btn btn-line">Ver o guia de novo</button>
         {!confirmar ? (
           <button onClick={() => setConfirmar(true)} className="btn btn-line">Começar do zero</button>
         ) : (

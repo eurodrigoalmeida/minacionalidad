@@ -44,27 +44,36 @@ export function stats(log: Resposta[]) {
 
 export type Tarefa = (typeof T)[number] & { ids: number[]; total: number; seen: number; cov: number; acc: number; att: number; tag: string; tagBg: string; tagColor: string };
 
+/**
+ * Nota de hoje: quantas das 25 a pessoa acertaria se fizesse a prova agora.
+ * Para cada assunto vale a última resposta de cada pergunta já vista
+ * (quem errou e depois acertou conta como acerto). Assunto ainda não
+ * estudado conta como chute (1 em 3, ou 1 em 2 nas de verdadeiro ou falso).
+ * Assim, quem fez só uma prova de treino vê a nota daquela prova.
+ */
 export function calcular(log: Resposta[]) {
   const st = stats(log);
-  let ready = 0;
+  let esperado = 0;
   const tarefas: Tarefa[] = T.map((t) => {
-    const ids = IDS_T[t.n]; let seen = 0, att = 0, ok = 0;
-    ids.forEach((id) => { const s = st[id]; if (s) { seen++; att += s.att; ok += s.ok; } });
-    const acc = att ? ok / att : 0; const cov = seen / ids.length;
-    ready += (t.noExame / 25) * acc * (0.5 + 0.5 * Math.min(1, cov / 0.7));
+    const ids = IDS_T[t.n]; let seen = 0, att = 0, okLast = 0;
+    ids.forEach((id) => { const s = st[id]; if (s) { seen++; att += s.att; if (s.last) okLast++; } });
+    const acc = seen ? okLast / seen : 0; const cov = seen / ids.length;
+    const chute = ids.reduce((x, id) => x + 1 / BY[id][2].length, 0) / ids.length;
+    esperado += t.noExame * (seen ? acc : chute);
     let tag = 'Ainda não estudou', tagBg = '#F0EFEF', tagColor = '#4A4344';
-    if (att) {
+    if (seen) {
       if (acc >= 0.8) { tag = 'Bom'; tagBg = '#E3F3E9'; tagColor = '#1F8A4C'; }
       else if (acc >= 0.6) { tag = 'Médio'; tagBg = '#FFF4D2'; tagColor = '#8a6400'; }
       else { tag = 'Precisa estudar'; tagBg = '#FBE7E5'; tagColor = '#961B29'; }
     }
     return { ...t, ids, total: ids.length, seen, cov: Math.round(cov * 100), acc, att, tag, tagBg, tagColor };
   });
-  const readiness = Math.round(ready * 100);
-  const nota = Math.round((readiness / 100) * 25);
+  const vistas = Object.keys(st).length;
+  const nota = Math.max(0, Math.min(25, Math.round(esperado)));
+  const readiness = Math.round((nota / 25) * 100);
   const errIds = Object.keys(st).filter((id) => !st[Number(id)].last).map(Number);
-  const weak = tarefas.filter((t) => t.att && t.acc < 0.8).sort((a, b) => a.acc - b.acc)[0];
-  return { st, tarefas, readiness, nota, errIds, weak };
+  const weak = tarefas.filter((t) => t.seen && t.acc < 0.8).sort((a, b) => a.acc - b.acc)[0];
+  return { st, tarefas, readiness, nota, errIds, weak, vistas, temNota: vistas > 0 };
 }
 
 /** Até 3 erros, depois as não vistas, depois as já acertadas. */

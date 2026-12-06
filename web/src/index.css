@@ -44,6 +44,7 @@ input{font-family:inherit}
 .conteudo{flex:1;min-width:0;padding:40px 48px 56px}
 .miolo{max-width:1120px;margin:0 auto;display:flex;flex-direction:column;gap:24px}
 .ajuda-mobile{display:none}
+.topo-mobile,.abas{display:none}
 
 .toast{position:fixed;right:24px;top:24px;width:380px;max-width:calc(100% - 48px);background:#65103B;color:#FFFFFF;border-radius:14px;padding:16px 18px;font-size:17px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.2);z-index:60}
 .modal-fundo{position:fixed;inset:0;background:rgba(101,16,59,.8);display:flex;align-items:flex-start;justify-content:center;padding:100px 24px 24px;z-index:50;overflow-y:auto}
@@ -51,10 +52,18 @@ input{font-family:inherit}
 /* Celular e telas estreitas */
 @media (max-width:860px){
   .shell{flex-direction:column}
-  .menu{position:sticky;top:0;height:auto;flex:none;flex-direction:row;overflow-x:auto;padding:10px 10px;gap:4px;z-index:20}
-  .menu-extra{display:none!important}
-  .nav{height:44px;padding:0 12px;font-size:15px;white-space:nowrap}
-  .conteudo{padding:22px 16px 40px}
+  .menu{display:none}
+  .topo-mobile{display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:20;background:#FAF7F2;padding:10px 16px;border-bottom:1px solid #EDE8E1}
+  .abas{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;background:#65103B;padding:6px 4px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -6px 20px rgba(0,0,0,.12)}
+  .aba{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:56px;border:0;border-radius:12px;background:transparent;color:#E7C9D8;font-size:12px;font-weight:600}
+  .aba-rotulo{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .aba[aria-current="page"]{color:#FFFFFF;background:rgba(255,255,255,.14)}
+  .aba-badge{position:absolute;top:-6px;right:-12px;font-size:11px;font-weight:800;background:#FEBE10;color:#65103B;border-radius:99px;padding:1px 6px;line-height:1.3}
+  .folha-fundo{position:fixed;inset:0;z-index:40;background:rgba(35,8,22,.55);display:flex;align-items:flex-end}
+  .folha{width:100%;background:#FAF7F2;border-radius:24px 24px 0 0;padding:12px 16px calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:4px;max-height:85vh;overflow-y:auto}
+  .folha-item{display:flex;align-items:center;gap:14px;height:54px;padding:0 14px;border:0;border-radius:14px;background:#FFFFFF;color:#65103B;font-size:17px;font-weight:600;text-align:left;margin-bottom:4px}
+  .conteudo{padding:22px 16px calc(96px + env(safe-area-inset-bottom))}
+  .toast{top:auto;bottom:calc(84px + env(safe-area-inset-bottom));right:16px;max-width:calc(100% - 32px)}
   .ajuda-mobile{display:block;text-align:left;border:0;border-radius:16px;background:#FEBE10;color:#65103B;padding:16px;font-size:16px;font-weight:800}
   .login-foto{flex:none;min-height:340px}
   .login-painel{padding:32px 22px}

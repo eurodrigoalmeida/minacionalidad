@@ -56,6 +56,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [flags, setFlags] = useState<Record<string, boolean>>({});
   const [erro, setErro] = useState('');
   const userRef = useRef<string | null>(null);
+  // Gravações em andamento: quem sai da conta espera elas terminarem.
+  const pendentes = useRef<Promise<unknown>[]>([]);
+  const guardar = (p: PromiseLike<unknown>) => { const q = Promise.resolve(p).catch(() => {}); pendentes.current.push(q); q.finally(() => { pendentes.current = pendentes.current.filter((x) => x !== q); }); };
 
   // Chaves de função (liga e desliga sem mexer no código)
   useEffect(() => {
@@ -122,7 +125,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setLangState(l);
     try { localStorage.setItem(LANG_KEY, l); } catch { /* */ }
     setPerfil((p) => ({ ...p, idioma: l }));
-    if (userRef.current) supabase.from('profiles').update({ idioma: l }).eq('id', userRef.current).then(() => {});
+    if (userRef.current) guardar(supabase.from('profiles').update({ idioma: l }).eq('id', userRef.current));
   }, []);
 
   const entrarVisitante = useCallback(() => {
@@ -148,7 +151,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const registrarResposta = useCallback((id: number, ok: boolean, mode: Modo) => {
     const at = new Date().toISOString();
     setLog((l) => l.concat([{ id, ok, at }]));
-    if (userRef.current) supabase.from('answers').insert({ question_id: id, correct: ok, mode, created_at: at }).then(({ error }) => { if (error) setErro('Uma resposta não foi salva. Verifique a internet.'); });
+    if (userRef.current) guardar(supabase.from('answers').insert({ question_id: id, correct: ok, mode, created_at: at }).then(({ error }) => { if (error) setErro('Uma resposta não foi salva. Verifique a internet.'); }));
   }, []);
 
   const registrarProva = useCallback((score: number, respostas: Resposta[]) => {
@@ -156,8 +159,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setLog((l) => l.concat(respostas.map((r) => ({ ...r, at }))));
     setHistory((h) => h.concat([{ s: score, d: diaMes(at), at }]));
     if (userRef.current) {
-      supabase.from('mock_exams').insert({ score, created_at: at }).then(({ error }) => { if (error) setErro('A prova não foi salva. Verifique a internet.'); });
-      supabase.from('answers').insert(respostas.map((r) => ({ question_id: r.id, correct: r.ok, mode: 'simulado', created_at: at }))).then(() => {});
+      guardar(supabase.from('mock_exams').insert({ score, created_at: at }).then(({ error }) => { if (error) setErro('A prova não foi salva. Verifique a internet.'); }));
+      guardar(supabase.from('answers').insert(respostas.map((r) => ({ question_id: r.id, correct: r.ok, mode: 'simulado', created_at: at }))));
     }
   }, []);
 
@@ -170,6 +173,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const sair = useCallback(async () => {
+    await Promise.all(pendentes.current);
     if (modo === 'user') await supabase.auth.signOut();
     gravarGuest(null);
     userRef.current = null;

@@ -3,10 +3,27 @@ from playwright.sync_api import sync_playwright, expect
 BASE = "http://localhost:4173"
 OUT = "/home/claude/e2e/shots"; os.makedirs(OUT, exist_ok=True)
 TS = str(int(time.time()))
+SUPA = "https://qfnmjoxzxuojgqgqslxo.supabase.co"; KEY = "sb_publishable_8j69E1jDuDQkB2g4TdBj4A_JzDOvoA_"
 EMAIL = f"eurodrigoalmeida+minac{TS}@gmail.com"
 results = []
 def ok(name, cond=True):
     results.append((name, bool(cond))); print(("PASS " if cond else "FAIL ") + name, flush=True)
+
+def guia(pg, nome, completo=False):
+    """Fecha (ou percorre) o guia do primeiro acesso."""
+    try: pg.wait_for_selector("[aria-labelledby=guia-titulo]", timeout=4000)
+    except Exception: ok(f"guia aparece no primeiro acesso ({nome})", False); return
+    ok(f"guia aparece no primeiro acesso ({nome})")
+    if not completo:
+        pg.click("[aria-labelledby=guia-titulo] >> text=Pular guia"); pg.wait_for_selector("[aria-labelledby=guia-titulo]", state="detached"); return
+    n = 0
+    while pg.locator("[aria-labelledby=guia-titulo]").count():
+        n += 1
+        pg.screenshot(path=f"{OUT}/guia-{nome}-{n:02d}.png")
+        btn = pg.locator("[aria-labelledby=guia-titulo] button.btn-red")
+        btn.click(); pg.wait_for_timeout(250)
+        if n > 15: break
+    ok(f"guia percorrido até o fim ({nome}, {n} passos)", n >= 8)
 
 with sync_playwright() as p:
     b = p.chromium.launch(proxy={"server": os.environ["HTTPS_PROXY"], "bypass": "localhost,127.0.0.1"})
@@ -29,6 +46,10 @@ with sync_playwright() as p:
     pg.screenshot(path=f"{OUT}/02-dados.png")
     pg.click("text=Começar a treinar")
     pg.wait_for_selector("text=Olá, Maria!"); ok("saudação Olá, Maria!")
+    guia(pg, "computador", completo=True)
+    pg.reload(); pg.wait_for_selector("text=Olá, Maria!"); pg.wait_for_timeout(900)
+    ok("guia não volta depois de visto", pg.locator("[aria-labelledby=guia-titulo]").count() == 0)
+    ok("nota vazia mostra traço", pg.locator("[data-tour=nota]").inner_text().startswith("–"))
     pg.screenshot(path=f"{OUT}/03-inicio-vazio.png", full_page=True)
     # Estudar 10
     pg.click(".miolo >> text=10 perguntas, com explicação")
@@ -109,7 +130,78 @@ with sync_playwright() as p:
     m.click("button[type=submit]:has-text('Entrar')"); m.wait_for_selector("[role=alert]"); ok("senha errada mostra aviso")
     m.fill("input[autocomplete=current-password]", "Teste12345!"); m.click("button[type=submit]:has-text('Entrar')")
     m.wait_for_selector("text=Olá, Maria!", timeout=20000)
+    guia(m, "celular", completo=True)
+    ok("barra de baixo no celular com até 5 botões", 0 < m.locator(".abas button").count() <= 5)
+    ok("celular sem rolagem lateral", m.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1"))
+    m.click(".abas >> text=Erros"); m.wait_for_selector("h1:has-text('Meus erros')"); ok("aba Erros no celular")
+    m.click(".abas >> text=Mais"); m.wait_for_selector(".folha"); m.screenshot(path=f"{OUT}/17b-celular-mais.png")
+    m.click(".folha >> text=Por assunto"); m.wait_for_selector("text=Mapa da Espanha"); ok("Mais leva a Por assunto")
+    ok("folha fecha ao navegar", m.locator(".folha").count() == 0)
+    m.screenshot(path=f"{OUT}/17c-celular-assuntos.png")
+    m.click(".abas >> text=Início"); m.wait_for_selector("text=Olá, Maria!")
     m.screenshot(path=f"{OUT}/17-celular-inicio.png", full_page=True)
+    # Nota: só uma prova de treino, a nota de hoje tem de ser igual à da prova
+    c3 = b.new_context(viewport={"width": 1280, "height": 860}, locale="pt-BR"); q = c3.new_page()
+    q.on("pageerror", lambda e: errs.append(str(e)))
+    q.goto(BASE); q.click("text=Começar sem cadastro"); q.fill("input[placeholder='Seu nome']", "Joana Teste")
+    q.fill("#busca-pais", "port"); q.click("button:has-text('Portugal')"); q.click("text=Começar a treinar")
+    q.wait_for_selector("text=Olá, Joana!"); guia(q, "nota")
+    q.click("nav >> text=Prova de treino"); q.wait_for_selector("text=Perguntas da prova")
+    for i in range(25):
+        q.locator(".miolo button[aria-pressed]").nth(i % 2).click()
+        if i < 24: q.click("button:has-text('Próxima')")
+    q.locator("button:has-text('Terminar a prova')").first.click(); q.wait_for_selector("text=Acertou")
+    import re
+    txt = q.locator(".miolo").inner_text(); mm = re.search(r"Acertou (\d+)", txt)
+    acertos = int(mm.group(1)) if mm else -1
+    q.click("nav >> text=Início"); q.wait_for_selector("text=Olá, Joana!")
+    nota = q.locator("[data-tour=nota]").inner_text().split()[0]
+    ok(f"nota de hoje = nota da única prova ({nota} vs {acertos})", nota == str(acertos))
+    q.screenshot(path=f"{OUT}/18-nota-igual-prova.png", full_page=True)
+    q.click("nav >> text=Minha evolução"); q.wait_for_selector("text=Suas provas de treino")
+    ok("evolução mostra a mesma nota", str(acertos) in q.locator(".miolo").inner_text())
+    # Painel de administração
+    ADM, SEN = "eurodrigoalmeida+admin@gmail.com", os.environ["MINAC_ADMIN_SENHA"]  # senha da conta de teste, fica fora do git
+    c4 = b.new_context(viewport={"width": 1440, "height": 900}, locale="pt-BR"); a = c4.new_page()
+    a.on("pageerror", lambda e: errs.append(str(e)))
+    a.request.post(SUPA + "/functions/v1/criar-conta", headers={"apikey": KEY, "Content-Type": "application/json"}, data=json.dumps({"email": ADM, "password": SEN}))
+    a.goto(BASE); a.click("text=Continuar com e-mail"); a.click("text=Já tenho conta")
+    a.fill("input[type=email]", ADM); a.fill("input[autocomplete=current-password]", SEN)
+    a.click("button[type=submit]:has-text('Entrar')")
+    a.wait_for_function("() => /Falta pouco!|Olá, Rodrigo!/.test(document.body.innerText)", timeout=20000)
+    if a.locator("text=Falta pouco!").count():
+        a.fill("input[placeholder='Seu nome']", "Rodrigo Admin"); a.fill("#busca-pais", "bras"); a.click("button:has-text('Brasil')"); a.click("text=Começar a treinar")
+        a.wait_for_selector("text=Olá, Rodrigo!")
+    if a.locator("[aria-labelledby=guia-titulo]").count() or True:
+        try: a.wait_for_selector("[aria-labelledby=guia-titulo]", timeout=2500); a.click("text=Pular guia")
+        except Exception: pass
+    a.wait_for_selector("nav >> text=Painel", timeout=10000); ok("admin vê o item Painel")
+    a.click("nav >> text=Painel"); a.wait_for_selector("text=Pessoas com conta", timeout=15000); ok("visão geral carrega")
+    a.wait_for_timeout(600); a.screenshot(path=f"{OUT}/20-admin-geral.png", full_page=True)
+    for met in ["Pessoas ativas", "Contas novas", "Provas", "Respostas"]:
+        a.click(f"[role=radiogroup] >> text={met}")
+    a.click("[role=tab]:has-text('Pessoas')"); a.wait_for_selector("text=Buscar", timeout=5000) if False else a.wait_for_selector("input[aria-label='Buscar pessoa']")
+    ok("lista de pessoas", a.locator("tbody tr").count() > 1)
+    a.fill("input[aria-label='Buscar pessoa']", "Maria"); a.wait_for_timeout(300)
+    a.screenshot(path=f"{OUT}/21-admin-pessoas.png", full_page=True)
+    a.locator("tbody tr").first.click(); a.wait_for_selector("text=Por assunto", timeout=10000); ok("relatório individual abre")
+    a.wait_for_timeout(500); a.screenshot(path=f"{OUT}/22-admin-relatorio.png")
+    a.keyboard.press("Escape"); ok("Esc fecha relatório", a.locator("text=RELATÓRIO").count() == 0)
+    a.click("[role=tab]:has-text('Leads')"); a.wait_for_selector("span:text-is('Virou cliente')"); ok("quadro de leads")
+    a.screenshot(path=f"{OUT}/23-admin-leads.png", full_page=True)
+    a.click("[role=tab]:has-text('Perguntas')"); a.wait_for_selector("text=As que mais derrubam"); ok("perguntas mais erradas")
+    a.screenshot(path=f"{OUT}/24-admin-perguntas.png", full_page=True)
+    # não admin não vê o painel
+    ok("pessoa comum não vê Painel", pg.locator("nav >> text=Painel").count() == 0)
+    pg.goto(BASE + "/#/admin"); pg.wait_for_timeout(1500)
+    ok("pessoa comum em #/admin não vê dados", pg.locator("text=Pessoas com conta").count() == 0)
+    # painel no celular
+    c5 = b.new_context(viewport={"width": 390, "height": 844}, locale="pt-BR", storage_state=c4.storage_state()); am = c5.new_page()
+    am.on("pageerror", lambda e: errs.append(str(e)))
+    am.goto(BASE + "/#/admin"); am.wait_for_selector("text=Pessoas com conta", timeout=15000); am.wait_for_timeout(500)
+    am.screenshot(path=f"{OUT}/25-admin-celular.png", full_page=True)
+    am.click(".abas >> text=Mais"); ok("Painel aparece no Mais do admin", am.locator(".folha >> text=Painel").count() == 1)
+    ok("painel no celular sem rolagem lateral", am.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1"))
     ok("sem erros no console", not errs); print("erros:", errs[:5])
     b.close()
 print(json.dumps({"email": EMAIL, "pass": sum(1 for r in results if r[1]), "fail": [r[0] for r in results if not r[1]]}))
