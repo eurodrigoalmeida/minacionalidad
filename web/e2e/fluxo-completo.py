@@ -23,7 +23,7 @@ def guia(pg, nome, completo=False):
         btn = pg.locator("[aria-labelledby=guia-titulo] button.btn-red")
         btn.click(); pg.wait_for_timeout(250)
         if n > 15: break
-    ok(f"guia percorrido até o fim ({nome}, {n} passos)", n >= 8)
+    ok(f"guia percorrido até o fim ({nome}, {n} passos)", n >= 6)
 
 with sync_playwright() as p:
     b = p.chromium.launch(proxy={"server": os.environ["HTTPS_PROXY"], "bypass": "localhost,127.0.0.1"})
@@ -97,15 +97,10 @@ with sync_playwright() as p:
     pg.wait_for_selector("text=Progresso guardado", timeout=20000); ok("conta criada e logada")
     pg.wait_for_selector("text=Olá, Maria!")
     ok("nota mantida após criar conta", pg.locator(".miolo .gs").first.inner_text() == nota_guest)
-    # Quero ajuda (lead de teste)
-    pg.click("nav >> text=Quer ajuda para tirar a nacionalidade?")
-    pg.wait_for_selector("text=Quero ajuda de um especialista")
-    pg.fill("input[type=tel]", "+34 6" + TS[-8:])
-    pg.click("text=Mais de 2 anos"); pg.click("button:has-text('Ainda não')")
-    pg.check("input[type=checkbox]")
-    pg.click("button:has-text('Quero ajuda')")
-    pg.wait_for_selector("text=Vamos te chamar no WhatsApp", timeout=15000); ok("pedido de ajuda enviado")
-    pg.screenshot(path=f"{OUT}/14-ajuda.png")
+    # Ajuda com a nacionalidade desligada no painel: some do site
+    ok("chamada de ajuda escondida", pg.locator("text=Quer ajuda para tirar a nacionalidade?").count() == 0)
+    pg.goto(BASE + "/#/ajuda"); pg.wait_for_timeout(800)
+    ok("#/ajuda volta ao início quando desligado", pg.locator("text=Quero ajuda de um especialista").count() == 0)
     # recarregar logado
     pg.reload(); pg.wait_for_selector("text=Progresso guardado", timeout=20000)
     pg.click("nav >> text=Início"); pg.wait_for_selector("text=Olá, Maria!")
@@ -168,13 +163,14 @@ with sync_playwright() as p:
     a.goto(BASE); a.click("text=Continuar com e-mail"); a.click("text=Já tenho conta")
     a.fill("input[type=email]", ADM); a.fill("input[autocomplete=current-password]", SEN)
     a.click("button[type=submit]:has-text('Entrar')")
-    a.wait_for_function("() => /Falta pouco!|Olá, Rodrigo!/.test(document.body.innerText)", timeout=20000)
+    a.wait_for_function("() => /Falta pouco!|Olá, Rodrigo!|Pessoas com conta/.test(document.body.innerText)", timeout=20000)
     if a.locator("text=Falta pouco!").count():
         a.fill("input[placeholder='Seu nome']", "Rodrigo Admin"); a.fill("#busca-pais", "bras"); a.click("button:has-text('Brasil')"); a.click("text=Começar a treinar")
-        a.wait_for_selector("text=Olá, Rodrigo!")
+        a.wait_for_function("() => /Olá, Rodrigo!|Pessoas com conta/.test(document.body.innerText)")
     if a.locator("[aria-labelledby=guia-titulo]").count() or True:
         try: a.wait_for_selector("[aria-labelledby=guia-titulo]", timeout=2500); a.click("text=Pular guia")
         except Exception: pass
+    a.wait_for_selector("text=Pessoas com conta", timeout=15000); ok("admin entra direto no painel")
     a.wait_for_selector("nav >> text=Painel", timeout=10000); ok("admin vê o item Painel")
     a.click("nav >> text=Painel"); a.wait_for_selector("text=Pessoas com conta", timeout=15000); ok("visão geral carrega")
     a.wait_for_timeout(600); a.screenshot(path=f"{OUT}/20-admin-geral.png", full_page=True)
@@ -191,6 +187,15 @@ with sync_playwright() as p:
     a.screenshot(path=f"{OUT}/23-admin-leads.png", full_page=True)
     a.click("[role=tab]:has-text('Perguntas')"); a.wait_for_selector("text=As que mais derrubam"); ok("perguntas mais erradas")
     a.screenshot(path=f"{OUT}/24-admin-perguntas.png", full_page=True)
+    a.click("[role=tab]:has-text('Ligar e desligar')"); a.wait_for_selector("[role=switch]")
+    sw = a.locator("[role=switch][aria-label='Quero ajuda com a nacionalidade']")
+    ok("ajuda aparece desligada no painel", sw.get_attribute("aria-checked") == "false")
+    ev = a.locator("[role=switch][aria-label='Minha evolução']")
+    ev.click(); a.wait_for_selector("text=Salvo."); a.wait_for_timeout(500)
+    ok("desligar recurso salva", ev.get_attribute("aria-checked") == "false")
+    ev.click(); a.wait_for_timeout(1200)
+    ok("religar recurso salva", ev.get_attribute("aria-checked") == "true")
+    a.screenshot(path=f"{OUT}/26-admin-recursos.png", full_page=True)
     # não admin não vê o painel
     ok("pessoa comum não vê Painel", pg.locator("nav >> text=Painel").count() == 0)
     pg.goto(BASE + "/#/admin"); pg.wait_for_timeout(1500)
@@ -200,7 +205,9 @@ with sync_playwright() as p:
     am.on("pageerror", lambda e: errs.append(str(e)))
     am.goto(BASE + "/#/admin"); am.wait_for_selector("text=Pessoas com conta", timeout=15000); am.wait_for_timeout(500)
     am.screenshot(path=f"{OUT}/25-admin-celular.png", full_page=True)
-    am.click(".abas >> text=Mais"); ok("Painel aparece no Mais do admin", am.locator(".folha >> text=Painel").count() == 1)
+    ok("Painel na barra de baixo do admin", am.locator(".abas >> text=Painel").count() == 1)
+    ok("barra do admin com até 5 botões", am.locator(".abas button").count() <= 5)
+    am.click(".abas >> text=Mais"); ok("Meus erros no Mais do admin", am.locator(".folha >> text=Meus erros").count() == 1)
     ok("painel no celular sem rolagem lateral", am.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1"))
     ok("sem erros no console", not errs); print("erros:", errs[:5])
     b.close()

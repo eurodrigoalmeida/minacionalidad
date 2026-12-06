@@ -5,7 +5,7 @@ import { TX } from './textos';
 import { BY, IDS_T, QS, T, calcular, corrigir, escolher, montarProva, perguntaDoDia, shuffle, type Resultado, type Sessao } from './logic';
 import { Dados, Login } from './Entrada';
 import { Ajuda, Assuntos, Cadastro, Compartilhar, Conta, Erros, Evolucao, Inicio, Pergunta, Privacidade, ResultadoTela, type Acoes } from './telas';
-import { Icone, NomeMarca } from './ui';
+import { Bandeira, Icone, NomeMarca } from './ui';
 import { Admin } from './Admin';
 import { Guia, guiaVisto } from './Tour';
 import { supabase } from './supabase';
@@ -55,10 +55,15 @@ export default function App() {
 
   // Quem acabou de entrar (login ou visitante) começa sempre no início.
   const modoAnterior = useRef(modo);
+  const levarAoPainel = useRef(true);
   useEffect(() => {
-    if (modoAnterior.current === 'out' && modo !== 'out' && modo !== 'loading') ir('inicio');
+    if (modoAnterior.current === 'out' && modo !== 'out' && modo !== 'loading') { ir('inicio'); levarAoPainel.current = true; }
     modoAnterior.current = modo;
   }, [modo, ir]);
+  // Administrador entra direto no painel (uma vez por login ou abertura do site)
+  useEffect(() => {
+    if (admin && levarAoPainel.current) { levarAoPainel.current = false; if (lerHash() === 'inicio') ir('admin'); }
+  }, [admin, ir]);
 
   const iniciar = useCallback((s: Omit<Sessao, 'i' | 'ans' | 'start'>) => {
     if (!s.ids.length) { avisar('Nada para revisar agora.'); return; }
@@ -96,13 +101,14 @@ export default function App() {
     return () => window.clearTimeout(id);
   }, [prontoParaGuia]);
 
-  if (modo === 'loading') return <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Icone s={64} /></div>;
+  if (modo === 'loading') return <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Bandeira h={56} /></div>;
   if (modo === 'out') return <><Login avisar={avisar} />{toast && <div className="toast" role="status">{toast}</div>}</>;
   if (!perfil.nome.trim() || !perfil.nac || tela === 'dados') return <Dados onPronto={() => ir('inicio')} />;
 
   let t = tela;
   if (t === 'pergunta' && !sessao) t = 'inicio';
   if (t === 'resultado' && !resultado) t = 'inicio';
+  if (['ajuda', 'assuntos', 'erros', 'evolucao'].includes(t) && !ligado(flags, t)) t = 'inicio';
   const tx = TX[lang];
   const navKey = t === 'pergunta' ? (sessao?.mode === 'simulado' ? 'prova' : 'estudar') : t === 'resultado' ? (resultado?.mode === 'simulado' ? 'prova' : 'estudar') : t;
   const item = (k: string, rotulo: string, onClick: () => void, icone: JSX.Element, extra?: JSX.Element) => (
@@ -141,15 +147,16 @@ export default function App() {
         </div>
       </nav>
       <header className="topo-mobile">
-        <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}><Icone s={30} /><NomeMarca size={18} /></span>
+        <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}><Bandeira h={24} /><NomeMarca size={18} /></span>
         <button onClick={() => ir('conta')} aria-label={tx.conta} className="gs" style={{ width: 36, height: 36, borderRadius: 99, border: 0, background: '#65103B', color: '#FFFFFF', fontWeight: 700, fontSize: 16 }}>{perfil.nome.trim()[0]?.toUpperCase() || 'V'}</button>
       </header>
       <nav className="abas" aria-label="Menu">
         {aba('inicio', 'Início', () => ir('inicio'), <svg {...sv}><path d="M3 11 12 4l9 7" /><path d="M5 10v10h14V10" /></svg>)}
         {ligado(flags, 'estudar') && aba('estudar', tx.estudar, acoes.estudar, <svg {...sv}><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z" /><path d="M4 19V5" /></svg>)}
         {ligado(flags, 'prova') && aba('prova', 'Prova', acoes.prova, <svg {...sv}><circle cx="12" cy="13" r="8" /><path d="M12 9v4l2 2M9 2h6" /></svg>)}
-        {ligado(flags, 'erros') && aba('erros', tx.erros.replace(/^Meus |^My |^Mis /, '').replace(/^./, (x) => x.toUpperCase()), () => ir('erros'), <svg {...sv}><circle cx="12" cy="12" r="9" /><path d="M12 7v6M12 17h0" /></svg>, erros)}
-        <button className="aba" data-tour="mais" onClick={() => setMais(true)} aria-current={['assuntos', 'evolucao', 'conta', 'admin', 'ajuda', 'privacidade'].includes(navKey) ? 'page' : undefined} aria-haspopup="dialog">
+        {admin && aba('admin', 'Painel', () => ir('admin'), <svg {...sv}><path d="M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z" /></svg>)}
+        {!admin && ligado(flags, 'erros') && aba('erros', tx.erros.replace(/^Meus |^My |^Mis /, '').replace(/^./, (x) => x.toUpperCase()), () => ir('erros'), <svg {...sv}><circle cx="12" cy="12" r="9" /><path d="M12 7v6M12 17h0" /></svg>, erros)}
+        <button className="aba" data-tour="mais" onClick={() => setMais(true)} aria-current={['assuntos', 'evolucao', 'conta', 'ajuda', 'privacidade', ...(admin ? ['erros'] : [])].includes(navKey) ? 'page' : undefined} aria-haspopup="dialog">
           <svg {...sv}><circle cx="5" cy="12" r="1.6" /><circle cx="12" cy="12" r="1.6" /><circle cx="19" cy="12" r="1.6" /></svg><span className="aba-rotulo">{tx.mais}</span>
         </button>
       </nav>
@@ -157,10 +164,10 @@ export default function App() {
         <div className="folha-fundo" onClick={() => setMais(false)}>
           <div className="folha" role="dialog" aria-modal="true" aria-label="Mais opções" onClick={(e) => e.stopPropagation()}>
             <span aria-hidden style={{ width: 40, height: 5, borderRadius: 99, background: '#E2E0E0', alignSelf: 'center', marginBottom: 6 }} />
+            {admin && ligado(flags, 'erros') && <button className="folha-item" onClick={() => ir('erros')}><svg {...sv}><circle cx="12" cy="12" r="9" /><path d="M12 7v6M12 17h0" /></svg>{tx.erros}</button>}
             {ligado(flags, 'assuntos') && <button className="folha-item" onClick={() => ir('assuntos')}><svg {...sv}><rect x="3" y="3" width="7" height="7" rx="1" /><rect x="14" y="3" width="7" height="7" rx="1" /><rect x="3" y="14" width="7" height="7" rx="1" /><rect x="14" y="14" width="7" height="7" rx="1" /></svg>Por assunto</button>}
             {ligado(flags, 'evolucao') && <button className="folha-item" onClick={() => ir('evolucao')}><svg {...sv}><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" /></svg>Minha evolução</button>}
             <button className="folha-item" onClick={() => ir('conta')}><svg {...sv}><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg>{tx.conta}</button>
-            {admin && <button className="folha-item" onClick={() => ir('admin')}><svg {...sv}><path d="M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z" /></svg>Painel</button>}
             {ligado(flags, 'ajuda') && (
               <button onClick={() => ir('ajuda')} style={{ marginTop: 8, textAlign: 'left', border: 0, borderRadius: 16, background: '#FEBE10', color: '#65103B', padding: 16, display: 'flex', flexDirection: 'column', gap: 4 }}>
                 <span style={{ fontSize: 16, fontWeight: 800 }}>{tx.ajuda}</span><span style={{ fontSize: 14, lineHeight: 1.4 }}>{tx.ajudaSub}</span>

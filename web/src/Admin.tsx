@@ -83,7 +83,7 @@ function useRpc<X>(nome: string, args?: Record<string, unknown>) {
 
 // ---------------------------------------------------------------- PAINEL
 export function Admin() {
-  const [aba, setAba] = useState<'geral' | 'pessoas' | 'leads' | 'perguntas'>('geral');
+  const [aba, setAba] = useState<'geral' | 'pessoas' | 'leads' | 'perguntas' | 'recursos'>('geral');
   const [pessoa, setPessoa] = useState<string | null>(null);
   const resumo = useRpc<Resumo>('admin_resumo');
   const pessoas = useRpc<Pessoa[]>('admin_usuarios', { p_busca: '', p_limite: 1000 });
@@ -94,6 +94,7 @@ export function Admin() {
     ['pessoas', 'Pessoas', resumo.dados?.usuarios ?? null],
     ['leads', 'Leads', resumo.dados?.leads_novos ?? null],
     ['perguntas', 'Perguntas', null],
+    ['recursos', 'Ligar e desligar', null],
   ];
 
   if (resumo.erro) return <><Titulo>Painel</Titulo><div style={{ ...card, fontSize: 17 }}>{resumo.erro}</div></>;
@@ -118,6 +119,7 @@ export function Admin() {
           {aba === 'pessoas' && <Pessoas lista={pessoas.dados || []} abrir={setPessoa} />}
           {aba === 'leads' && <Leads lista={leads.dados || []} mudou={() => { leads.recarregar(); resumo.recarregar(); pessoas.recarregar(); }} abrir={setPessoa} />}
           {aba === 'perguntas' && <Perguntas />}
+          {aba === 'recursos' && <Recursos />}
         </>
       )}
       {pessoa && <RelatorioPessoa id={pessoa} fechar={() => setPessoa(null)} />}
@@ -503,5 +505,56 @@ function Perguntas() {
         })}
       </div>
     </>
+  );
+}
+
+// ---------------------------------------------------------------- LIGAR E DESLIGAR
+type Recurso = { key: string; enabled: boolean; descricao: string | null };
+const EXPLICA: Record<string, string> = {
+  ajuda: 'Chamada para ajuda com a nacionalidade (menu, botão amarelo e formulário de WhatsApp). Desligada, o site parece só um treino gratuito.',
+  estudar: 'Sessões de 10 perguntas com explicação.',
+  prova: 'Prova de treino com 25 perguntas e 45 minutos.',
+  assuntos: 'Tela de estudo por assunto.',
+  erros: 'Lista de perguntas erradas para revisar.',
+  evolucao: 'Gráficos de provas e acerto por assunto.',
+};
+function Recursos() {
+  const [lista, setLista] = useState<Recurso[] | null>(null);
+  const [salvando, setSalvando] = useState('');
+  const [aviso, setAviso] = useState('');
+  const carregar = useCallback(async () => {
+    const { data: d } = await supabase.from('feature_flags').select('key, enabled, descricao').order('key');
+    setLista((d as Recurso[]) || []);
+  }, []);
+  useEffect(() => { carregar(); }, [carregar]);
+  const trocar = async (r: Recurso) => {
+    setSalvando(r.key); setAviso('');
+    const { error } = await supabase.rpc('admin_definir_recurso', { p_key: r.key, p_ligado: !r.enabled });
+    setSalvando('');
+    if (error) setAviso('Não deu para salvar. Tente de novo.');
+    else { setAviso('Salvo. Vale para quem abrir o site a partir de agora.'); carregar(); }
+  };
+  const ordem = ['ajuda', 'estudar', 'prova', 'assuntos', 'erros', 'evolucao'];
+  const ordenada = (lista || []).slice().sort((a, b) => (ordem.indexOf(a.key) + 99) % 99 - (ordem.indexOf(b.key) + 99) % 99);
+  return (
+    <div style={{ ...card, display: 'flex', flexDirection: 'column', gap: 4 }}>
+      <h2 style={{ margin: '0 0 4px', fontSize: 20 }}>Ligar e desligar</h2>
+      <span style={{ fontSize: 15, color: CINZA, marginBottom: 10 }}>O que fica desligado some do site para todo mundo, inclusive do guia do primeiro acesso.</span>
+      {!lista && <span>Carregando…</span>}
+      {ordenada.map((r) => (
+        <div key={r.key} style={{ display: 'flex', alignItems: 'center', gap: 16, padding: '14px 0', borderTop: '1px solid #F0EFEF' }}>
+          <span style={{ flex: 1, minWidth: 0 }}>
+            <span style={{ display: 'block', fontWeight: 700, fontSize: 17 }}>{r.descricao || r.key}</span>
+            <span style={{ display: 'block', fontSize: 14, color: CINZA, marginTop: 2 }}>{EXPLICA[r.key] || ''}</span>
+          </span>
+          <button role="switch" aria-checked={r.enabled} aria-label={r.descricao || r.key} disabled={salvando === r.key} onClick={() => trocar(r)}
+            style={{ flex: 'none', width: 56, height: 32, borderRadius: 99, border: 0, padding: 3, background: r.enabled ? VERDE : '#B5B1B1', display: 'flex', justifyContent: r.enabled ? 'flex-end' : 'flex-start', opacity: salvando === r.key ? 0.5 : 1 }}>
+            <span style={{ width: 26, height: 26, borderRadius: 99, background: '#FFFFFF', display: 'block' }} />
+          </button>
+          <span style={{ width: 80, fontSize: 14, fontWeight: 700, color: r.enabled ? VERDE : CINZA }}>{r.enabled ? 'Ligado' : 'Desligado'}</span>
+        </div>
+      ))}
+      {aviso && <span role="status" style={{ fontSize: 15, fontWeight: 600, marginTop: 8 }}>{aviso}</span>}
+    </div>
   );
 }

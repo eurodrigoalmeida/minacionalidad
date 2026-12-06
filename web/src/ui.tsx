@@ -24,13 +24,11 @@ export function Icone({ s }: { s: number }) {
   );
 }
 
-/** Nome tudo junto, com "Mi" em outra cor para não espremer o i entre o M e o N. */
+/** Nome numa cor só, com um respiro entre "Mi" e "Nacionalidad" para o i não ficar espremido. */
 export function NomeMarca({ size, color = VERMELHO }: { size: number; color?: string }) {
-  const c = color.toUpperCase();
-  const mi = c === '#FFFFFF' ? AMARELO : c === '#65103B' ? VERMELHO : '#65103B';
   return (
-    <span className="gs" style={{ fontWeight: 500, fontSize: size, letterSpacing: '-0.01em', lineHeight: 1, color }}>
-      <span style={{ color: mi, fontWeight: 700 }}>Mi</span>Nacionalidad
+    <span className="gs" role="img" aria-label="MiNacionalidad" style={{ fontWeight: 500, fontSize: size, letterSpacing: '-0.01em', lineHeight: 1, color, whiteSpace: 'nowrap' }}>
+      <span aria-hidden style={{ marginRight: '0.24em' }}>Mi</span><span aria-hidden>Nacionalidad</span>
     </span>
   );
 }
