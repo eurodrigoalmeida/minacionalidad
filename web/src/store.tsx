@@ -58,6 +58,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const userRef = useRef<string | null>(null);
   // Gravações em andamento: quem sai da conta espera elas terminarem.
   const pendentes = useRef<Promise<unknown>[]>([]);
+  // Gravações do perfil em fila: duas trocas rápidas de idioma não podem chegar fora de ordem ao banco
+  const filaPerfil = useRef<Promise<unknown>>(Promise.resolve());
+  const naFila = (f: () => PromiseLike<unknown>) => { const q = filaPerfil.current.then(f, f); filaPerfil.current = q.then(() => {}, () => {}); return q; };
   const guardar = (p: PromiseLike<unknown>) => { const q = Promise.resolve(p).catch(() => {}); pendentes.current.push(q); q.finally(() => { pendentes.current = pendentes.current.filter((x) => x !== q); }); };
 
   // Chaves de função (liga e desliga sem mexer no código)
@@ -125,7 +128,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setLangState(l);
     try { localStorage.setItem(LANG_KEY, l); } catch { /* */ }
     setPerfil((p) => ({ ...p, idioma: l }));
-    if (userRef.current) guardar(supabase.from('profiles').update({ idioma: l }).eq('id', userRef.current));
+    const uid = userRef.current;
+    if (uid) guardar(naFila(() => supabase.from('profiles').update({ idioma: l }).eq('id', uid)));
   }, []);
 
   const entrarVisitante = useCallback(() => {
@@ -144,7 +148,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
     if (p.idioma !== undefined) row.idioma = p.idioma;
     if (p.dataProva !== undefined) row.data_prova = p.dataProva || null;
     if (p.meta !== undefined) row.meta_diaria = p.meta;
-    const { error } = await supabase.from('profiles').update(row).eq('id', userRef.current);
+    const uid = userRef.current;
+    const { error } = await naFila(() => supabase.from('profiles').update(row).eq('id', uid)) as { error: unknown };
     if (error) setErro('Não conseguimos salvar. Tente de novo.');
   }, []);
 
