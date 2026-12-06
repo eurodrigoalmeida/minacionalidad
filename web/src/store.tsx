@@ -1,0 +1,187 @@
+// Estado do app: visitante (salvo no navegador) ou conta (salvo no Supabase).
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import type { Session } from '@supabase/supabase-js';
+import { supabase } from './supabase';
+import { diaMes, type Modo, type ProvaFeita, type Resposta } from './logic';
+import type { Lang } from './textos';
+
+export type Perfil = { nome: string; nac: string; idioma: Lang; dataProva: string; meta: number };
+export type Modo_ = 'loading' | 'out' | 'guest' | 'user';
+type Guest = { perfil: Perfil; log: Resposta[]; history: ProvaFeita[] };
+
+const GUEST_KEY = 'minac.visitante.v1';
+const LANG_KEY = 'minac.idioma';
+const PERFIL_VAZIO = (idioma: Lang): Perfil => ({ nome: '', nac: '', idioma, dataProva: '', meta: 20 });
+
+function lerGuest(): Guest | null {
+  try { const v = localStorage.getItem(GUEST_KEY); return v ? (JSON.parse(v) as Guest) : null; } catch { return null; }
+}
+function gravarGuest(g: Guest | null) {
+  try { if (g) localStorage.setItem(GUEST_KEY, JSON.stringify(g)); else localStorage.removeItem(GUEST_KEY); } catch { /* navegador sem armazenamento */ }
+}
+function idiomaSalvo(): Lang {
+  try { const v = localStorage.getItem(LANG_KEY); if (v === 'pt' || v === 'en' || v === 'es') return v; } catch { /* */ }
+  const n = (navigator.language || 'pt').slice(0, 2);
+  return n === 'es' ? 'es' : n === 'en' ? 'en' : 'pt';
+}
+
+type Ctx = {
+  modo: Modo_;
+  session: Session | null;
+  email: string;
+  perfil: Perfil;
+  log: Resposta[];
+  history: ProvaFeita[];
+  flags: Record<string, boolean>;
+  lang: Lang;
+  erro: string;
+  setLang: (l: Lang) => void;
+  entrarVisitante: () => void;
+  salvarPerfil: (p: Partial<Perfil>) => Promise<void>;
+  registrarResposta: (id: number, ok: boolean, mode: Modo) => void;
+  registrarProva: (score: number, respostas: Resposta[]) => void;
+  zerar: () => Promise<void>;
+  sair: () => Promise<void>;
+};
+const C = createContext<Ctx | null>(null);
+export const useApp = () => { const v = useContext(C); if (!v) throw new Error('fora do provider'); return v; };
+
+export function AppProvider({ children }: { children: ReactNode }) {
+  const [modo, setModo] = useState<Modo_>('loading');
+  const [session, setSession] = useState<Session | null>(null);
+  const [lang, setLangState] = useState<Lang>(idiomaSalvo());
+  const [perfil, setPerfil] = useState<Perfil>(PERFIL_VAZIO(lang));
+  const [log, setLog] = useState<Resposta[]>([]);
+  const [history, setHistory] = useState<ProvaFeita[]>([]);
+  const [flags, setFlags] = useState<Record<string, boolean>>({});
+  const [erro, setErro] = useState('');
+  const userRef = useRef<string | null>(null);
+
+  // Chaves de função (liga e desliga sem mexer no código)
+  useEffect(() => {
+    supabase.from('feature_flags').select('key, enabled').then(({ data }) => {
+      if (data) setFlags(Object.fromEntries(data.map((f) => [f.key, f.enabled])));
+    });
+  }, []);
+
+  const carregarConta = useCallback(async (s: Session) => {
+    const uid = s.user.id;
+    if (userRef.current === uid) return;
+    userRef.current = uid;
+    // Se a pessoa treinou como visitante, leva o progresso para a conta.
+    const g = lerGuest();
+    if (g) {
+      const p = g.perfil;
+      await supabase.from('profiles').upsert({ id: uid, nome: p.nome || null, nacionalidade: p.nac || null, idioma: p.idioma, data_prova: p.dataProva || null, meta_diaria: p.meta }, { onConflict: 'id', ignoreDuplicates: false });
+      if (g.log.length) await supabase.from('answers').insert(g.log.map((r) => ({ question_id: r.id, correct: r.ok, mode: 'treino', created_at: r.at || new Date().toISOString() })));
+      if (g.history.length) await supabase.from('mock_exams').insert(g.history.map((h) => ({ score: h.s, created_at: h.at || new Date().toISOString() })));
+      gravarGuest(null);
+    }
+    const [pr, an, me] = await Promise.all([
+      supabase.from('profiles').select('*').eq('id', uid).maybeSingle(),
+      supabase.from('answers').select('question_id, correct, created_at').order('created_at', { ascending: true }).limit(20000),
+      supabase.from('mock_exams').select('score, created_at').order('created_at', { ascending: true }),
+    ]);
+    if (pr.error || an.error || me.error) setErro('Não conseguimos carregar seu progresso. Verifique a internet e recarregue a página.');
+    const d = pr.data;
+    if (!d) await supabase.from('profiles').insert({ id: uid, idioma: lang });
+    const idioma = (d?.idioma as Lang) || lang;
+    setPerfil({ nome: d?.nome || '', nac: d?.nacionalidade || '', idioma, dataProva: d?.data_prova || '', meta: d?.meta_diaria || 20 });
+    setLangState(idioma);
+    setLog((an.data || []).map((r) => ({ id: r.question_id, ok: r.correct, at: r.created_at })));
+    setHistory((me.data || []).map((m) => ({ s: m.score, d: diaMes(m.created_at), at: m.created_at })));
+    setModo('user');
+  }, [lang]);
+
+  useEffect(() => {
+    let ativo = true;
+    supabase.auth.getSession().then(({ data }) => {
+      if (!ativo) return;
+      setSession(data.session);
+      if (data.session) carregarConta(data.session);
+      else {
+        const g = lerGuest();
+        if (g) { setPerfil(g.perfil); setLog(g.log); setHistory(g.history); setLangState(g.perfil.idioma); setModo('guest'); }
+        else setModo('out');
+      }
+    });
+    const { data: sub } = supabase.auth.onAuthStateChange((ev, s) => {
+      setSession(s);
+      // Fora do callback: chamar o Supabase aqui dentro pode travar o login.
+      if (ev === 'SIGNED_IN' && s && userRef.current !== s.user.id) setTimeout(() => carregarConta(s), 0);
+      if (ev === 'SIGNED_OUT') { userRef.current = null; }
+    });
+    return () => { ativo = false; sub.subscription.unsubscribe(); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Visitante: tudo guardado no navegador
+  useEffect(() => { if (modo === 'guest') gravarGuest({ perfil, log, history }); }, [modo, perfil, log, history]);
+
+  const setLang = useCallback((l: Lang) => {
+    setLangState(l);
+    try { localStorage.setItem(LANG_KEY, l); } catch { /* */ }
+    setPerfil((p) => ({ ...p, idioma: l }));
+    if (userRef.current) supabase.from('profiles').update({ idioma: l }).eq('id', userRef.current).then(() => {});
+  }, []);
+
+  const entrarVisitante = useCallback(() => {
+    const g = lerGuest();
+    if (g) { setPerfil(g.perfil); setLog(g.log); setHistory(g.history); }
+    else setPerfil(PERFIL_VAZIO(lang));
+    setModo('guest');
+  }, [lang]);
+
+  const salvarPerfil = useCallback(async (p: Partial<Perfil>) => {
+    setPerfil((old) => ({ ...old, ...p }));
+    if (!userRef.current) return;
+    const row: Record<string, unknown> = {};
+    if (p.nome !== undefined) row.nome = p.nome || null;
+    if (p.nac !== undefined) row.nacionalidade = p.nac || null;
+    if (p.idioma !== undefined) row.idioma = p.idioma;
+    if (p.dataProva !== undefined) row.data_prova = p.dataProva || null;
+    if (p.meta !== undefined) row.meta_diaria = p.meta;
+    const { error } = await supabase.from('profiles').update(row).eq('id', userRef.current);
+    if (error) setErro('Não conseguimos salvar. Tente de novo.');
+  }, []);
+
+  const registrarResposta = useCallback((id: number, ok: boolean, mode: Modo) => {
+    const at = new Date().toISOString();
+    setLog((l) => l.concat([{ id, ok, at }]));
+    if (userRef.current) supabase.from('answers').insert({ question_id: id, correct: ok, mode, created_at: at }).then(({ error }) => { if (error) setErro('Uma resposta não foi salva. Verifique a internet.'); });
+  }, []);
+
+  const registrarProva = useCallback((score: number, respostas: Resposta[]) => {
+    const at = new Date().toISOString();
+    setLog((l) => l.concat(respostas.map((r) => ({ ...r, at }))));
+    setHistory((h) => h.concat([{ s: score, d: diaMes(at), at }]));
+    if (userRef.current) {
+      supabase.from('mock_exams').insert({ score, created_at: at }).then(({ error }) => { if (error) setErro('A prova não foi salva. Verifique a internet.'); });
+      supabase.from('answers').insert(respostas.map((r) => ({ question_id: r.id, correct: r.ok, mode: 'simulado', created_at: at }))).then(() => {});
+    }
+  }, []);
+
+  const zerar = useCallback(async () => {
+    setLog([]); setHistory([]);
+    if (userRef.current) {
+      await supabase.from('answers').delete().eq('user_id', userRef.current);
+      await supabase.from('mock_exams').delete().eq('user_id', userRef.current);
+    }
+  }, []);
+
+  const sair = useCallback(async () => {
+    if (modo === 'user') await supabase.auth.signOut();
+    gravarGuest(null);
+    userRef.current = null;
+    setPerfil(PERFIL_VAZIO(lang)); setLog([]); setHistory([]); setModo('out');
+  }, [modo, lang]);
+
+  const value = useMemo<Ctx>(() => ({
+    modo, session, email: session?.user.email || '', perfil, log, history, flags, lang, erro,
+    setLang, entrarVisitante, salvarPerfil, registrarResposta, registrarProva, zerar, sair,
+  }), [modo, session, perfil, log, history, flags, lang, erro, setLang, entrarVisitante, salvarPerfil, registrarResposta, registrarProva, zerar, sair]);
+
+  return <C.Provider value={value}>{children}</C.Provider>;
+}
+
+export const ligado = (flags: Record<string, boolean>, k: string) => flags[k] !== false;

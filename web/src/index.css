@@ -1,0 +1,63 @@
+*{box-sizing:border-box}
+html,body,#root{margin:0;min-height:100%}
+body{background:#FAF7F2;font-family:Inter,system-ui,sans-serif;color:#65103B;font-size:17px;-webkit-font-smoothing:antialiased}
+h1,h2,h3,.gs{font-family:'Space Grotesk',sans-serif}
+a{color:#65103B}a:hover{color:#4A4344}
+button{font-family:inherit;cursor:pointer}
+button:disabled{cursor:not-allowed}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #FEBE10;outline-offset:2px}
+input{font-family:inherit}
+
+/* Botões */
+.btn{height:54px;padding:0 26px;border-radius:14px;border:0;font-weight:700;font-size:17px;display:inline-flex;align-items:center;justify-content:center;gap:10px;text-decoration:none;transition:filter .12s ease,transform .08s ease}
+.btn:active:not(:disabled){transform:translateY(1px) scale(.99)}
+.btn-maroon{background:#65103B;color:#FFFFFF}
+.btn-red{background:#ED1C2A;color:#FFFFFF}
+.btn-red:hover:not(:disabled){background:#961B29}
+.btn-yellow{background:#FEBE10;color:#65103B}
+.btn-yellow:hover:not(:disabled){background:#FEB300}
+.btn-line{background:#FFFFFF;color:#65103B;border:1px solid #B5B1B1}
+.btn-line:hover{background:#F2E3EB}
+
+/* Campos */
+.rot{display:flex;flex-direction:column;gap:8px;font-size:17px;font-weight:700;color:#65103B}
+.campo{height:52px;border-radius:12px;border:1px solid #B5B1B1;padding:0 14px;font-size:17px;font-weight:400;background:#FFFFFF;color:#65103B;width:100%}
+.campo:focus{border-color:#65103B;outline:none;box-shadow:0 0 0 3px rgba(237,28,42,.25)}
+
+.grid-auto{display:grid;gap:20px}
+.flag{display:inline-block;flex:none;width:32px;height:32px;border-radius:50%;background-image:url(/bandeiras.png);background-size:512px 416px;background-repeat:no-repeat;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+.card-btn{transition:box-shadow .15s ease}
+.card-btn:hover{box-shadow:0 6px 20px rgba(101,16,59,.12)}
+
+/* Login */
+.login{min-height:100vh;display:flex;flex-wrap:wrap;background:#65103B}
+.login-foto{flex:1 1 520px;position:relative;min-height:420px;overflow:hidden}
+.login-foto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 75%;display:block}
+.login-painel{flex:1 1 460px;display:flex;align-items:center;justify-content:center;padding:48px 40px}
+
+/* Menu lateral + conteúdo */
+.shell{min-height:100vh;display:flex}
+.menu{flex:0 0 264px;background:#65103B;color:#FFFFFF;padding:28px 16px;display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh;overflow-y:auto}
+.nav{display:flex;align-items:center;gap:12px;height:50px;padding:0 14px;border:0;border-radius:12px;text-align:left;font-size:17px;font-weight:600;background:transparent;color:#FFFFFF;flex:none}
+.nav:hover{background:rgba(255,255,255,.10)}
+.nav[aria-current="page"]{background:#FFFFFF;color:#65103B}
+.conteudo{flex:1;min-width:0;padding:40px 48px 56px}
+.miolo{max-width:1120px;margin:0 auto;display:flex;flex-direction:column;gap:24px}
+.ajuda-mobile{display:none}
+
+.toast{position:fixed;right:24px;top:24px;width:380px;max-width:calc(100% - 48px);background:#65103B;color:#FFFFFF;border-radius:14px;padding:16px 18px;font-size:17px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.2);z-index:60}
+.modal-fundo{position:fixed;inset:0;background:rgba(101,16,59,.8);display:flex;align-items:flex-start;justify-content:center;padding:100px 24px 24px;z-index:50;overflow-y:auto}
+
+/* Celular e telas estreitas */
+@media (max-width:860px){
+  .shell{flex-direction:column}
+  .menu{position:sticky;top:0;height:auto;flex:none;flex-direction:row;overflow-x:auto;padding:10px 10px;gap:4px;z-index:20}
+  .menu-extra{display:none!important}
+  .nav{height:44px;padding:0 12px;font-size:15px;white-space:nowrap}
+  .conteudo{padding:22px 16px 40px}
+  .ajuda-mobile{display:block;text-align:left;border:0;border-radius:16px;background:#FEBE10;color:#65103B;padding:16px;font-size:16px;font-weight:800}
+  .login-foto{flex:none;min-height:340px}
+  .login-painel{padding:32px 22px}
+  .h1{font-size:28px!important}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
