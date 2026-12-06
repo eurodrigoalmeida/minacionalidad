@@ -24,8 +24,15 @@ export function Icone({ s }: { s: number }) {
   );
 }
 
+/** Nome tudo junto, com "Mi" em outra cor para não espremer o i entre o M e o N. */
 export function NomeMarca({ size, color = VERMELHO }: { size: number; color?: string }) {
-  return <span className="gs" style={{ fontWeight: 500, fontSize: size, letterSpacing: '-0.01em', lineHeight: 1, color }}>MiNacionalidad</span>;
+  const c = color.toUpperCase();
+  const mi = c === '#FFFFFF' ? AMARELO : c === '#65103B' ? VERMELHO : '#65103B';
+  return (
+    <span className="gs" style={{ fontWeight: 500, fontSize: size, letterSpacing: '-0.01em', lineHeight: 1, color }}>
+      <span style={{ color: mi, fontWeight: 700 }}>Mi</span>Nacionalidad
+    </span>
+  );
 }
 
 /** Logo completo. `tile` usa o ícone no quadrado branco (para fundo vermelho ou amarelo). */

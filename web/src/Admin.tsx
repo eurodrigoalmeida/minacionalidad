@@ -1,0 +1,507 @@
+// Painel de administração: visão geral, pessoas (com relatório individual), leads e perguntas difíceis.
+// Os dados vêm de funções do banco que só respondem para e-mails cadastrados em admin_emails.
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { supabase } from './supabase';
+import { BY, NOTA_PASSA, T, calcular, eIbero, nomePais, posBandeira } from './logic';
+import { Flag, Titulo } from './ui';
+
+type Serie = { d: string; novos: number; ativos: number; respostas: number; provas: number };
+type Resumo = {
+  usuarios: number; novos_7d: number; novos_30d: number; ativos_hoje: number; ativos_7d: number;
+  respostas: number; acerto_geral: number | null; provas: number; nota_media_ultima: number | null;
+  aptos_ultima: number; com_prova: number; leads: Record<string, number> | null; leads_novos: number;
+  funil: Record<string, number>; nacionalidades: { nac: string; n: number }[]; idiomas: Record<string, number> | null;
+  notas_ultima: { nota: number; n: number }[]; serie: Serie[]; provas_proximas: number;
+};
+type Pessoa = {
+  id: string; email: string; created_at: string; nome: string | null; nacionalidade: string | null; idioma: string | null;
+  data_prova: string | null; respostas: number; vistas: number; acerto: number | null; provas: number;
+  ultima_nota: number | null; melhor_nota: number | null; ultima_atividade: string | null; lead_status: string | null; whatsapp: string | null;
+};
+type Lead = {
+  id: number; user_id: string | null; kind: string; nome: string | null; whatsapp: string | null; email: string | null; email_conta: string | null;
+  nacionalidade: string | null; tempo_espanha: string | null; dele: string | null; nota: number | null; idioma: string | null;
+  status: string; anotacao: string | null; created_at: string;
+};
+type Relatorio = {
+  id: string; email: string; criado: string; ultimo_login: string | null;
+  perfil: { nome: string | null; nacionalidade: string | null; idioma: string; data_prova: string | null; meta_diaria: number } | null;
+  ultimas: { id: number; ok: boolean }[]; tentativas: number; provas: { s: number; em: string }[];
+  atividade: { d: string; n: number }[]; recentes: { id: number; ok: boolean; modo: string; em: string }[]; leads: Lead[];
+};
+
+const VINHO = '#65103B', VERMELHO = '#ED1C2A', AMARELO = '#FEBE10', VERDE = '#1F8A4C', CINZA = '#4A4344';
+const card = { background: '#FFFFFF', borderRadius: 20, padding: 22 } as const;
+const STATUS: Record<string, { rotulo: string; bg: string; cor: string }> = {
+  novo: { rotulo: 'Novo', bg: '#FCE7E9', cor: '#961B29' },
+  contatado: { rotulo: 'Contatado', bg: '#FFF4D2', cor: '#8a6400' },
+  cliente: { rotulo: 'Virou cliente', bg: '#E3F3E9', cor: VERDE },
+  descartado: { rotulo: 'Descartado', bg: '#F0EFEF', cor: CINZA },
+};
+
+function quando(iso: string | null) {
+  if (!iso) return 'nunca';
+  const min = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
+  if (min < 2) return 'agora';
+  if (min < 60) return `há ${min} min`;
+  const h = Math.round(min / 60);
+  if (h < 24) return `há ${h} h`;
+  const d = Math.round(h / 24);
+  return d === 1 ? 'ontem' : `há ${d} dias`;
+}
+function data(iso: string | null) {
+  if (!iso) return '–';
+  return new Intl.DateTimeFormat('pt-BR', { timeZone: 'Europe/Madrid', day: '2-digit', month: '2-digit', year: '2-digit' }).format(new Date(iso.length === 10 ? iso + 'T12:00:00' : iso));
+}
+function diasAte(iso: string | null) {
+  if (!iso) return null;
+  return Math.round((new Date(iso + 'T12:00:00').getTime() - Date.now()) / 86400000);
+}
+function waLink(numero: string, nome: string | null) {
+  const msg = `Olá${nome ? ', ' + nome.split(' ')[0] : ''}! Vi que você está treinando para a prova CCSE no MiNacionalidad. Posso te ajudar com o processo de nacionalidade espanhola?`;
+  return `https://wa.me/${numero.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(msg)}`;
+}
+const Pill = ({ children, bg, cor }: { children: ReactNode; bg: string; cor: string }) => (
+  <span style={{ display: 'inline-block', fontSize: 13, fontWeight: 700, padding: '4px 10px', borderRadius: 99, background: bg, color: cor, whiteSpace: 'nowrap' }}>{children}</span>
+);
+const NotaPill = ({ n }: { n: number | null }) => n == null ? <span style={{ color: '#918B8B' }}>–</span> :
+  <Pill bg={n >= NOTA_PASSA ? '#E3F3E9' : '#FCE7E9'} cor={n >= NOTA_PASSA ? VERDE : '#961B29'}>{n} · {n >= NOTA_PASSA ? 'APTO' : 'NO APTO'}</Pill>;
+
+function useRpc<X>(nome: string, args?: Record<string, unknown>) {
+  const [dados, setDados] = useState<X | null>(null);
+  const [erro, setErro] = useState('');
+  const chave = JSON.stringify(args || {});
+  const carregar = useCallback(async () => {
+    const { data: d, error } = await supabase.rpc(nome, args || {});
+    if (error) setErro(error.code === '42501' ? 'Seu usuário não tem acesso ao painel.' : 'Não conseguimos carregar. Tente de novo.');
+    else { setErro(''); setDados(d as X); }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [nome, chave]);
+  useEffect(() => { carregar(); }, [carregar]);
+  return { dados, erro, recarregar: carregar };
+}
+
+// ---------------------------------------------------------------- PAINEL
+export function Admin() {
+  const [aba, setAba] = useState<'geral' | 'pessoas' | 'leads' | 'perguntas'>('geral');
+  const [pessoa, setPessoa] = useState<string | null>(null);
+  const resumo = useRpc<Resumo>('admin_resumo');
+  const pessoas = useRpc<Pessoa[]>('admin_usuarios', { p_busca: '', p_limite: 1000 });
+  const leads = useRpc<Lead[]>('admin_leads');
+
+  const abas: [typeof aba, string, number | null][] = [
+    ['geral', 'Visão geral', null],
+    ['pessoas', 'Pessoas', resumo.dados?.usuarios ?? null],
+    ['leads', 'Leads', resumo.dados?.leads_novos ?? null],
+    ['perguntas', 'Perguntas', null],
+  ];
+
+  if (resumo.erro) return <><Titulo>Painel</Titulo><div style={{ ...card, fontSize: 17 }}>{resumo.erro}</div></>;
+
+  return (
+    <>
+      <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap' }}>
+        <Titulo sub="Quem está treinando, como está indo e quem está pronto para uma conversa.">Painel da MiNacionalidad</Titulo>
+        <button className="btn btn-line" onClick={() => { resumo.recarregar(); pessoas.recarregar(); leads.recarregar(); }} style={{ height: 44, fontSize: 15 }}>Atualizar</button>
+      </div>
+      <div role="tablist" aria-label="Seções do painel" style={{ display: 'flex', gap: 6, background: '#FFFFFF', borderRadius: 14, padding: 5, alignSelf: 'flex-start', flexWrap: 'wrap' }}>
+        {abas.map(([k, r, n]) => (
+          <button key={k} role="tab" aria-selected={aba === k} onClick={() => setAba(k)}
+            style={{ height: 42, padding: '0 16px', border: 0, borderRadius: 10, fontWeight: 700, fontSize: 15, background: aba === k ? VINHO : 'transparent', color: aba === k ? '#FFFFFF' : VINHO, display: 'flex', alignItems: 'center', gap: 8 }}>
+            {r}{n != null && n > 0 && <span style={{ fontSize: 12, background: aba === k ? '#FFFFFF' : '#F2E3EB', color: VINHO, borderRadius: 99, padding: '1px 8px' }}>{n}</span>}
+          </button>
+        ))}
+      </div>
+      {!resumo.dados ? <div style={{ ...card, fontSize: 17 }}>Carregando…</div> : (
+        <>
+          {aba === 'geral' && <Geral r={resumo.dados} pessoas={pessoas.dados || []} abrir={setPessoa} irLeads={() => setAba('leads')} />}
+          {aba === 'pessoas' && <Pessoas lista={pessoas.dados || []} abrir={setPessoa} />}
+          {aba === 'leads' && <Leads lista={leads.dados || []} mudou={() => { leads.recarregar(); resumo.recarregar(); pessoas.recarregar(); }} abrir={setPessoa} />}
+          {aba === 'perguntas' && <Perguntas />}
+        </>
+      )}
+      {pessoa && <RelatorioPessoa id={pessoa} fechar={() => setPessoa(null)} />}
+    </>
+  );
+}
+
+// ---------------------------------------------------------------- VISÃO GERAL
+function Kpi({ rotulo, valor, sub, destaque }: { rotulo: string; valor: ReactNode; sub?: ReactNode; destaque?: boolean }) {
+  return (
+    <div style={{ ...card, background: destaque ? VINHO : '#FFFFFF', color: destaque ? '#FFFFFF' : VINHO, display: 'flex', flexDirection: 'column', gap: 6 }}>
+      <span style={{ fontSize: 14, fontWeight: 600, color: destaque ? '#F2E3EB' : CINZA }}>{rotulo}</span>
+      <span className="gs" style={{ fontSize: 38, fontWeight: 700, lineHeight: 1 }}>{valor}</span>
+      {sub && <span style={{ fontSize: 14, color: destaque ? '#E7C9D8' : CINZA }}>{sub}</span>}
+    </div>
+  );
+}
+
+function Geral({ r, pessoas, abrir, irLeads }: { r: Resumo; pessoas: Pessoa[]; abrir: (id: string) => void; irLeads: () => void }) {
+  const [met, setMet] = useState<'respostas' | 'ativos' | 'novos' | 'provas'>('respostas');
+  const pct = (a: number, b: number) => (b ? Math.round((100 * a) / b) : 0);
+  const max = Math.max(1, ...r.serie.map((s) => s[met]));
+  const total30 = r.serie.reduce((x, s) => x + s[met], 0);
+  const f = r.funil;
+  const etapas: [string, number][] = [
+    ['Criaram conta', f.contas], ['Completaram nome e país', f.perfil], ['Responderam alguma pergunta', f.respondeu],
+    ['Fizeram prova de treino', f.fez_prova], ['Tiraram 15 ou mais', f.apto],
+  ];
+  const notas = Array.from({ length: 26 }, (_, i) => r.notas_ultima.find((x) => x.nota === i)?.n || 0);
+  const maxNota = Math.max(1, ...notas);
+  const ibero = r.nacionalidades.filter((x) => eIbero(x.nac)).reduce((a, x) => a + x.n, 0);
+  const totalNac = r.nacionalidades.reduce((a, x) => a + x.n, 0);
+
+  // Quem vale uma conversa: nota alta ou prova chegando, e ainda não pediu ajuda
+  const quentes = pessoas.map((p) => {
+    const motivos: string[] = [];
+    const dias = diasAte(p.data_prova);
+    if ((p.melhor_nota ?? 0) >= NOTA_PASSA) motivos.push(`Já tirou ${p.melhor_nota} na prova de treino`);
+    if (dias != null && dias >= 0 && dias <= 45) motivos.push(dias === 0 ? 'A prova é hoje' : `Prova em ${dias} dias`);
+    if (p.respostas >= 150) motivos.push(`${p.respostas} respostas: estuda muito`);
+    if (p.nacionalidade && eIbero(p.nacionalidade)) motivos.push('Ibero-americano: 2 anos de residência');
+    return { p, motivos, peso: motivos.length + ((p.melhor_nota ?? 0) >= NOTA_PASSA ? 1 : 0) };
+  }).filter((x) => x.motivos.length >= 2 && !x.p.lead_status).sort((a, b) => b.peso - a.peso).slice(0, 6);
+
+  return (
+    <>
+      <div className="grid-auto" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(min(150px, 100%), 1fr))', gap: 14 }}>
+        <Kpi destaque rotulo="Pessoas com conta" valor={r.usuarios} sub={`+${r.novos_7d} nos últimos 7 dias`} />
+        <Kpi rotulo="Treinaram hoje" valor={r.ativos_hoje} sub={`${r.ativos_7d} nos últimos 7 dias`} />
+        <Kpi rotulo="Respostas" valor={r.respostas.toLocaleString('pt-BR')} sub={`${r.acerto_geral ?? 0}% de acerto geral`} />
+        <Kpi rotulo="Provas de treino" valor={r.provas} sub={r.nota_media_ultima != null ? `Nota média: ${r.nota_media_ultima} de 25` : 'Ninguém fez ainda'} />
+        <Kpi rotulo="Aptos na última prova" valor={`${pct(r.aptos_ultima, r.com_prova)}%`} sub={`${r.aptos_ultima} de ${r.com_prova} pessoas`} />
+        <button onClick={irLeads} className="card-btn" style={{ ...card, border: 0, textAlign: 'left', background: AMARELO, color: VINHO, display: 'flex', flexDirection: 'column', gap: 6 }}>
+          <span style={{ fontSize: 14, fontWeight: 700 }}>Leads novos</span>
+          <span className="gs" style={{ fontSize: 38, fontWeight: 700, lineHeight: 1 }}>{r.leads_novos}</span>
+          <span style={{ fontSize: 14, textDecoration: 'underline' }}>Ver e chamar no WhatsApp</span>
+        </button>
+      </div>
+
+      <div className="grid-auto" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(min(420px, 100%), 1fr))' }}>
+        <div style={{ ...card, display: 'flex', flexDirection: 'column', gap: 14 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+            <h2 style={{ margin: 0, fontSize: 20 }}>Últimos 30 dias</h2>
+            <div role="radiogroup" aria-label="Indicador" style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
+              {([['respostas', 'Respostas'], ['ativos', 'Pessoas ativas'], ['novos', 'Contas novas'], ['provas', 'Provas']] as const).map(([k, rot]) => (
+                <button key={k} role="radio" aria-checked={met === k} onClick={() => setMet(k)} style={{ height: 32, padding: '0 10px', borderRadius: 99, border: `1px solid ${met === k ? VINHO : '#E2E0E0'}`, background: met === k ? VINHO : '#FFFFFF', color: met === k ? '#FFFFFF' : VINHO, fontSize: 13, fontWeight: 600 }}>{rot}</button>
+              ))}
+            </div>
+          </div>
+          <div style={{ fontSize: 14, color: CINZA }}>Total no período: <strong style={{ color: VINHO }}>{total30.toLocaleString('pt-BR')}</strong></div>
+          <div style={{ display: 'flex', alignItems: 'flex-end', gap: 3, height: 170, borderBottom: '2px solid #E2E0E0' }} aria-label="Gráfico de barras dos últimos 30 dias">
+            {r.serie.map((s) => (
+              <div key={s.d} title={`${data(s.d)}: ${s[met]}`} style={{ flex: 1, minWidth: 0, height: `${Math.max(s[met] ? 4 : 0, (s[met] / max) * 100)}%`, background: s[met] ? VERMELHO : 'transparent', borderRadius: '4px 4px 0 0' }} />
+            ))}
+          </div>
+          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: '#918B8B' }}><span>{data(r.serie[0]?.d)}</span><span>hoje</span></div>
+        </div>
+
+        <div style={{ ...card, display: 'flex', flexDirection: 'column', gap: 12 }}>
+          <h2 style={{ margin: 0, fontSize: 20 }}>Funil</h2>
+          {etapas.map(([rot, n], i) => {
+            const ant = i ? etapas[i - 1][1] : n;
+            return (
+              <div key={rot} style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 14 }}>
+                  <span style={{ fontWeight: 600 }}>{rot}</span>
+                  <span style={{ color: CINZA }}><strong style={{ color: VINHO }}>{n}</strong>{i > 0 && ` · ${pct(n, ant)}% da etapa anterior`}</span>
+                </div>
+                <div style={{ height: 14, background: '#F0EFEF', borderRadius: 99, overflow: 'hidden' }}>
+                  <div style={{ height: '100%', width: `${Math.min(100, pct(n, f.contas))}%`, background: VINHO, borderRadius: 99 }} />
+                </div>
+              </div>
+            );
+          })}
+          <div style={{ marginTop: 4, padding: '12px 14px', background: '#FFF4D2', borderRadius: 14, display: 'flex', justifyContent: 'space-between', gap: 10, fontSize: 14 }}>
+            <span><strong>Pediram ajuda:</strong> {f.pediu_ajuda} <span style={{ color: CINZA }}>(conta também quem pediu sem cadastro)</span></span>
+          </div>
+        </div>
+      </div>
+
+      <div style={{ ...card, display: 'flex', flexDirection: 'column', gap: 14, background: '#FFF4D2' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap', alignItems: 'baseline' }}>
+          <h2 style={{ margin: 0, fontSize: 20 }}>Vale uma conversa</h2>
+          <span style={{ fontSize: 14, color: CINZA }}>Nota alta, prova chegando ou muito estudo, e ainda não pediram ajuda</span>
+        </div>
+        {quentes.length === 0 ? <span style={{ fontSize: 16, color: CINZA }}>Ninguém por enquanto. Assim que alguém se destacar, aparece aqui.</span> : (
+          <div className="grid-auto" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(min(260px, 100%), 1fr))', gap: 12 }}>
+            {quentes.map(({ p, motivos }) => (
+              <button key={p.id} onClick={() => abrir(p.id)} className="card-btn" style={{ textAlign: 'left', border: 0, background: '#FFFFFF', borderRadius: 16, padding: 16, display: 'flex', flexDirection: 'column', gap: 8, color: VINHO }}>
+                <span style={{ display: 'flex', alignItems: 'center', gap: 10 }}>{p.nacionalidade && <Flag pos={posBandeira(p.nacionalidade)} />}<span style={{ fontWeight: 700, fontSize: 17 }}>{p.nome || p.email}</span></span>
+                {motivos.map((m) => <span key={m} style={{ fontSize: 14, color: CINZA }}>• {m}</span>)}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+
+      <div className="grid-auto" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(min(360px, 100%), 1fr))' }}>
+        <div style={{ ...card, display: 'flex', flexDirection: 'column', gap: 12 }}>
+          <h2 style={{ margin: 0, fontSize: 20 }}>Notas na última prova de treino</h2>
+          <div style={{ position: 'relative', display: 'flex', alignItems: 'flex-end', gap: 2, height: 140, borderBottom: '2px solid #E2E0E0' }}>
+            <div style={{ position: 'absolute', left: `${(15 / 26) * 100}%`, top: 0, bottom: 0, borderLeft: `2px dashed ${VERDE}` }} />
+            {notas.map((n, i) => <div key={i} title={`Nota ${i}: ${n}`} style={{ flex: 1, height: `${(n / maxNota) * 100}%`, background: i >= NOTA_PASSA ? VERDE : '#E7C9D8', borderRadius: '3px 3px 0 0' }} />)}
+          </div>
+          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: '#918B8B' }}><span>0</span><span style={{ color: VERDE, fontWeight: 700 }}>passa com 15</span><span>25</span></div>
+        </div>
+        <div style={{ ...card, display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 10 }}>
+            <h2 style={{ margin: 0, fontSize: 20 }}>De onde vêm</h2>
+            <span style={{ fontSize: 14, color: CINZA }}>{pct(ibero, totalNac)}% ibero-americanos (2 anos)</span>
+          </div>
+          {r.nacionalidades.length === 0 && <span style={{ color: CINZA }}>Sem dados ainda.</span>}
+          {r.nacionalidades.slice(0, 8).map((x) => (
+            <div key={x.nac} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+              <Flag pos={posBandeira(x.nac)} />
+              <span style={{ width: 130, fontSize: 15, fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{nomePais(x.nac, 'pt')}</span>
+              <div style={{ flex: 1, height: 10, background: '#F0EFEF', borderRadius: 99 }}><div style={{ height: '100%', width: `${pct(x.n, r.nacionalidades[0].n)}%`, background: VERMELHO, borderRadius: 99 }} /></div>
+              <span style={{ width: 34, textAlign: 'right', fontWeight: 700 }}>{x.n}</span>
+            </div>
+          ))}
+          <span style={{ fontSize: 14, color: CINZA, marginTop: 4 }}>Provas marcadas nos próximos 30 dias: <strong style={{ color: VINHO }}>{r.provas_proximas}</strong></span>
+        </div>
+      </div>
+    </>
+  );
+}
+
+// ---------------------------------------------------------------- PESSOAS
+function Pessoas({ lista, abrir }: { lista: Pessoa[]; abrir: (id: string) => void }) {
+  const [busca, setBusca] = useState('');
+  const [filtro, setFiltro] = useState('todos');
+  const filtros: [string, string, (p: Pessoa) => boolean][] = [
+    ['todos', 'Todas', () => true],
+    ['aptos', 'Aptas (última prova)', (p) => (p.ultima_nota ?? -1) >= NOTA_PASSA],
+    ['prova', 'Fizeram prova', (p) => p.provas > 0],
+    ['paradas', 'Paradas há 7 dias', (p) => !p.ultima_atividade || Date.now() - new Date(p.ultima_atividade).getTime() > 7 * 86400000],
+    ['ajuda', 'Pediram ajuda', (p) => !!p.lead_status],
+    ['marcada', 'Prova marcada', (p) => { const d = diasAte(p.data_prova); return d != null && d >= 0; }],
+  ];
+  const q = busca.trim().toLowerCase();
+  const fn = filtros.find((x) => x[0] === filtro)![2];
+  const visiveis = lista.filter(fn).filter((p) => !q || (p.nome || '').toLowerCase().includes(q) || p.email.toLowerCase().includes(q));
+  const th = { textAlign: 'left' as const, padding: '12px 10px', fontSize: 13, color: CINZA, fontWeight: 700, borderBottom: '1px solid #E2E0E0', whiteSpace: 'nowrap' as const };
+  const td = { padding: '12px 10px', borderBottom: '1px solid #F0EFEF', fontSize: 15, verticalAlign: 'middle' as const };
+  return (
+    <>
+      <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
+        <input className="campo" style={{ maxWidth: 360 }} placeholder="Buscar por nome ou e-mail" value={busca} onChange={(e) => setBusca(e.target.value)} aria-label="Buscar pessoa" />
+        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+          {filtros.map(([k, rot, f]) => (
+            <button key={k} onClick={() => setFiltro(k)} aria-pressed={filtro === k} style={{ height: 36, padding: '0 12px', borderRadius: 99, border: `1px solid ${filtro === k ? VINHO : '#E2E0E0'}`, background: filtro === k ? VINHO : '#FFFFFF', color: filtro === k ? '#FFFFFF' : VINHO, fontSize: 14, fontWeight: 600 }}>{rot} · {lista.filter(f).length}</button>
+          ))}
+        </div>
+      </div>
+      <div style={{ ...card, padding: 0, overflowX: 'auto' }}>
+        <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 900 }}>
+          <thead><tr><th style={th}>Pessoa</th><th style={th}>Última atividade</th><th style={th}>Perguntas vistas</th><th style={th}>Acerto</th><th style={th}>Provas</th><th style={th}>Última nota</th><th style={th}>Data da prova</th><th style={th}>Ajuda</th></tr></thead>
+          <tbody>
+            {visiveis.map((p) => (
+              <tr key={p.id} onClick={() => abrir(p.id)} style={{ cursor: 'pointer' }} tabIndex={0} onKeyDown={(e) => { if (e.key === 'Enter') abrir(p.id); }}>
+                <td style={td}><span style={{ display: 'flex', alignItems: 'center', gap: 10 }}>{p.nacionalidade ? <Flag pos={posBandeira(p.nacionalidade)} /> : <span style={{ width: 32 }} />}<span><span style={{ display: 'block', fontWeight: 700 }}>{p.nome || 'Sem nome'}</span><span style={{ display: 'block', fontSize: 13, color: CINZA }}>{p.email}</span></span></span></td>
+                <td style={td}>{quando(p.ultima_atividade)}</td>
+                <td style={td}>{p.vistas} <span style={{ color: '#918B8B', fontSize: 13 }}>de 300</span></td>
+                <td style={td}>{p.acerto == null ? '–' : `${p.acerto}%`}</td>
+                <td style={td}>{p.provas}</td>
+                <td style={td}><NotaPill n={p.ultima_nota} /></td>
+                <td style={td}>{p.data_prova ? `${data(p.data_prova)}${(diasAte(p.data_prova) ?? -1) >= 0 ? ` · ${diasAte(p.data_prova)} d` : ''}` : '–'}</td>
+                <td style={td}>{p.lead_status ? <Pill bg={STATUS[p.lead_status].bg} cor={STATUS[p.lead_status].cor}>{STATUS[p.lead_status].rotulo}</Pill> : '–'}</td>
+              </tr>
+            ))}
+            {visiveis.length === 0 && <tr><td style={{ ...td, color: CINZA }} colSpan={8}>Ninguém com esse filtro.</td></tr>}
+          </tbody>
+        </table>
+      </div>
+      <span style={{ fontSize: 14, color: CINZA }}>Quem treina sem cadastro não aparece aqui: o progresso dessas pessoas fica só no navegador delas.</span>
+    </>
+  );
+}
+
+// ---------------------------------------------------------------- RELATÓRIO DE UMA PESSOA
+function RelatorioPessoa({ id, fechar }: { id: string; fechar: () => void }) {
+  const { dados: r, erro } = useRpc<Relatorio>('admin_usuario', { p_id: id });
+  useEffect(() => {
+    const f = (e: KeyboardEvent) => { if (e.key === 'Escape') fechar(); };
+    window.addEventListener('keydown', f); return () => window.removeEventListener('keydown', f);
+  }, [fechar]);
+  const c = useMemo(() => (r ? calcular(r.ultimas.map((u) => ({ id: u.id, ok: u.ok }))) : null), [r]);
+  const nome = r?.perfil?.nome || r?.email || '';
+  const dias = diasAte(r?.perfil?.data_prova || null);
+  const zap = r?.leads.find((l) => l.whatsapp)?.whatsapp;
+
+  // Mapa de calor: últimas 17 semanas
+  const calor = useMemo(() => {
+    if (!r) return [];
+    const m = new Map(r.atividade.map((a) => [a.d, a.n]));
+    const hoje = new Date(); const out: { d: string; n: number }[] = [];
+    for (let i = 118; i >= 0; i--) { const d = new Date(hoje.getTime() - i * 86400000); const k = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(d); out.push({ d: k, n: m.get(k) || 0 }); }
+    return out;
+  }, [r]);
+  const maxCalor = Math.max(1, ...calor.map((x) => x.n));
+  const erros = r ? r.ultimas.filter((u) => !u.ok).slice(0, 8) : [];
+
+  return (
+    <div className="modal-fundo" role="dialog" aria-modal="true" aria-label={`Relatório de ${nome}`} onClick={fechar} style={{ justifyContent: 'flex-end', alignItems: 'stretch', padding: 0 }}>
+      <div onClick={(e) => e.stopPropagation()} style={{ width: 'min(760px, 100%)', background: '#FAF7F2', height: '100%', overflowY: 'auto', padding: 28, display: 'flex', flexDirection: 'column', gap: 18 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <span style={{ fontSize: 14, fontWeight: 700, color: CINZA, letterSpacing: 1 }}>RELATÓRIO</span>
+          <button className="btn btn-line" onClick={fechar} style={{ height: 40, fontSize: 15 }}>Fechar</button>
+        </div>
+        {erro && <div style={card}>{erro}</div>}
+        {!r || !c ? !erro && <div style={card}>Carregando…</div> : (
+          <>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
+              <span className="gs" style={{ width: 64, height: 64, borderRadius: 99, background: VINHO, color: '#FFFFFF', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 28, fontWeight: 700 }}>{nome[0]?.toUpperCase()}</span>
+              <span style={{ flex: 1, minWidth: 200 }}>
+                <span style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 24, fontWeight: 700 }} className="gs">{r.perfil?.nacionalidade && <Flag pos={posBandeira(r.perfil.nacionalidade)} />}{r.perfil?.nome || 'Sem nome'}</span>
+                <span style={{ display: 'block', fontSize: 15, color: CINZA, marginTop: 4, overflowWrap: 'anywhere' }}>
+                  {r.perfil?.nacionalidade && `${nomePais(r.perfil.nacionalidade, 'pt')} · `}{r.email}
+                </span>
+                <span style={{ display: 'block', fontSize: 14, color: CINZA, marginTop: 4 }}>Conta criada em {data(r.criado)} · último acesso {quando(r.ultimo_login)} · idioma {(r.perfil?.idioma || 'pt').toUpperCase()}</span>
+              </span>
+              {zap && <a className="btn" href={waLink(zap, r.perfil?.nome || null)} target="_blank" rel="noopener noreferrer" style={{ background: VERDE, color: '#FFFFFF', height: 46, fontSize: 15 }}>Chamar no WhatsApp</a>}
+            </div>
+
+            <div className="grid-auto" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(min(150px, 100%), 1fr))', gap: 12 }}>
+              <Kpi destaque rotulo="Nota hoje" valor={c.temNota ? `${c.nota}` : '–'} sub={c.temNota ? (c.nota >= NOTA_PASSA ? 'APTO' : `faltam ${NOTA_PASSA - c.nota}`) : 'sem respostas'} />
+              <Kpi rotulo="Perguntas vistas" valor={`${c.vistas}`} sub={`de 300 · ${r.tentativas} respostas`} />
+              <Kpi rotulo="Provas de treino" valor={r.provas.length} sub={r.provas.length ? `melhor: ${Math.max(...r.provas.map((p) => p.s))}` : 'nenhuma'} />
+              <Kpi rotulo="Data da prova" valor={dias == null ? '–' : dias < 0 ? 'passou' : `${dias} d`} sub={r.perfil?.data_prova ? data(r.perfil.data_prova) : 'não informou'} />
+            </div>
+
+            <div style={{ ...card, display: 'flex', flexDirection: 'column', gap: 10 }}>
+              <h3 style={{ margin: 0, fontSize: 18 }}>Por assunto</h3>
+              {c.tarefas.map((t) => (
+                <div key={t.n} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                  <span style={{ width: 150, fontSize: 15, fontWeight: 600 }}>{t.curto}</span>
+                  <div style={{ flex: 1, height: 12, background: '#F0EFEF', borderRadius: 99, overflow: 'hidden' }}><div style={{ height: '100%', width: `${Math.round(t.acc * 100)}%`, background: t.acc >= 0.8 ? VERDE : t.acc >= 0.6 ? AMARELO : VERMELHO }} /></div>
+                  <span style={{ width: 120, fontSize: 13, color: CINZA, textAlign: 'right' }}>{t.seen ? `${Math.round(t.acc * 100)}% · ${t.seen}/${t.total}` : 'não estudou'}</span>
+                </div>
+              ))}
+            </div>
+
+            <div className="grid-auto" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(min(300px, 100%), 1fr))', gap: 16 }}>
+              <div style={{ ...card, display: 'flex', flexDirection: 'column', gap: 10 }}>
+                <h3 style={{ margin: 0, fontSize: 18 }}>Provas de treino</h3>
+                {r.provas.length === 0 ? <span style={{ color: CINZA }}>Ainda não fez nenhuma.</span> : (
+                  <div style={{ position: 'relative', display: 'flex', alignItems: 'flex-end', gap: 8, height: 120, borderBottom: '2px solid #E2E0E0' }}>
+                    <div style={{ position: 'absolute', left: 0, right: 0, bottom: `${(15 / 25) * 100}%`, borderTop: `2px dashed ${VERDE}` }} />
+                    {r.provas.slice(-10).map((p, i) => <div key={i} title={`${data(p.em)}: ${p.s}`} style={{ flex: 1, maxWidth: 40, height: `${(p.s / 25) * 100}%`, background: p.s >= NOTA_PASSA ? VERDE : '#961B29', borderRadius: '6px 6px 0 0' }} />)}
+                  </div>
+                )}
+              </div>
+              <div style={{ ...card, display: 'flex', flexDirection: 'column', gap: 10 }}>
+                <h3 style={{ margin: 0, fontSize: 18 }}>Constância (17 semanas)</h3>
+                <div style={{ display: 'grid', gridTemplateRows: 'repeat(7, 12px)', gridAutoFlow: 'column', gap: 3 }} aria-label="Dias com estudo">
+                  {calor.map((x) => <span key={x.d} title={`${data(x.d)}: ${x.n} respostas`} style={{ width: 12, height: 12, borderRadius: 3, background: x.n ? `rgba(237,28,42,${0.25 + 0.75 * (x.n / maxCalor)})` : '#F0EFEF' }} />)}
+                </div>
+                <span style={{ fontSize: 13, color: CINZA }}>{(() => { const n = calor.filter((x) => x.n).length; return n === 1 ? '1 dia com estudo' : `${n} dias com estudo`; })()}</span>
+              </div>
+            </div>
+
+            <div style={{ ...card, display: 'flex', flexDirection: 'column', gap: 8 }}>
+              <h3 style={{ margin: 0, fontSize: 18 }}>Erra hoje ({c.errIds.length})</h3>
+              {erros.length === 0 && <span style={{ color: CINZA }}>Nenhum erro pendente.</span>}
+              {erros.map((e) => <span key={e.id} lang="es" style={{ fontSize: 15, padding: '6px 0', borderBottom: '1px solid #F0EFEF' }}>{BY[e.id]?.[1]} <span style={{ color: '#918B8B', fontSize: 13 }}>· {T.find((t) => t.n === Math.floor(e.id / 1000))?.curto}</span></span>)}
+            </div>
+
+            {r.leads.length > 0 && (
+              <div style={{ ...card, display: 'flex', flexDirection: 'column', gap: 8 }}>
+                <h3 style={{ margin: 0, fontSize: 18 }}>Pedidos</h3>
+                {r.leads.map((l) => (
+                  <div key={l.id} style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap', fontSize: 15 }}>
+                    <Pill bg={STATUS[l.status].bg} cor={STATUS[l.status].cor}>{STATUS[l.status].rotulo}</Pill>
+                    <span>{l.kind === 'ajuda' ? 'Pediu ajuda' : 'Guardou progresso'} em {data(l.created_at)}</span>
+                    {l.whatsapp && <span style={{ color: CINZA }}>{l.whatsapp}</span>}
+                    {l.tempo_espanha && <span style={{ color: CINZA }}>· {l.tempo_espanha}</span>}
+                    {l.dele && <span style={{ color: CINZA }}>· DELE: {l.dele}</span>}
+                  </div>
+                ))}
+              </div>
+            )}
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------- LEADS (quadro)
+function Leads({ lista, mudou, abrir }: { lista: Lead[]; mudou: () => void; abrir: (id: string) => void }) {
+  const [salvando, setSalvando] = useState<number | null>(null);
+  const mover = async (l: Lead, status: string) => {
+    setSalvando(l.id);
+    await supabase.rpc('admin_lead_status', { p_id: l.id, p_status: status });
+    setSalvando(null); mudou();
+  };
+  return (
+    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(250px, 100%), 1fr))', gap: 14, alignItems: 'start' }}>
+      {Object.entries(STATUS).map(([k, s]) => {
+        const col = lista.filter((l) => l.status === k);
+        return (
+          <div key={k} style={{ background: '#F0EFEF', borderRadius: 18, padding: 12, display: 'flex', flexDirection: 'column', gap: 10, minHeight: 160, maxHeight: '75vh', overflowY: 'auto' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '2px 4px' }}>
+              <Pill bg={s.bg} cor={s.cor}>{s.rotulo}</Pill><strong>{col.length}</strong>
+            </div>
+            {col.map((l) => (
+              <div key={l.id} style={{ background: '#FFFFFF', borderRadius: 14, padding: 14, display: 'flex', flexDirection: 'column', gap: 6, opacity: salvando === l.id ? 0.5 : 1 }}>
+                <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>{l.nacionalidade && <Flag pos={posBandeira(l.nacionalidade)} />}<strong style={{ fontSize: 16 }}>{l.nome || 'Sem nome'}</strong></span>
+                <span style={{ fontSize: 13, color: CINZA }}>{l.kind === 'ajuda' ? 'Quer ajuda' : 'Guardou progresso'} · {quando(l.created_at)}</span>
+                <span style={{ fontSize: 14 }}>{[l.tempo_espanha, l.dele && `DELE: ${l.dele}`, l.nota != null && `nota ${l.nota}`].filter(Boolean).join(' · ') || '–'}</span>
+                <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 4 }}>
+                  {l.whatsapp && <a href={waLink(l.whatsapp, l.nome)} target="_blank" rel="noopener noreferrer" style={{ fontSize: 13, fontWeight: 700, color: '#FFFFFF', background: VERDE, borderRadius: 8, padding: '6px 10px', textDecoration: 'none' }}>WhatsApp</a>}
+                  {l.user_id && <button onClick={() => abrir(l.user_id!)} style={{ fontSize: 13, fontWeight: 700, color: VINHO, background: '#F2E3EB', border: 0, borderRadius: 8, padding: '6px 10px' }}>Relatório</button>}
+                  <select aria-label="Mudar situação" value={l.status} onChange={(e) => mover(l, e.target.value)} style={{ fontSize: 13, borderRadius: 8, border: '1px solid #B5B1B1', padding: '5px 6px', color: VINHO, background: '#FFFFFF' }}>
+                    {Object.entries(STATUS).map(([k2, s2]) => <option key={k2} value={k2}>{s2.rotulo}</option>)}
+                  </select>
+                </div>
+              </div>
+            ))}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------- PERGUNTAS
+function Perguntas() {
+  const { dados } = useRpc<{ id: number; tentativas: number; acerto: number }[]>('admin_perguntas', { p_minimo: 3 });
+  const lista = dados || [];
+  const porAssunto = T.map((t) => {
+    const qs = lista.filter((q) => Math.floor(q.id / 1000) === t.n);
+    const tent = qs.reduce((a, q) => a + q.tentativas, 0);
+    const ac = tent ? Math.round(qs.reduce((a, q) => a + q.acerto * q.tentativas, 0) / tent) : null;
+    return { ...t, ac, tent };
+  });
+  return (
+    <>
+      <div className="grid-auto" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(min(190px, 100%), 1fr))', gap: 14 }}>
+        {porAssunto.map((t) => (
+          <div key={t.n} style={{ ...card, display: 'flex', flexDirection: 'column', gap: 6 }}>
+            <span style={{ fontSize: 15, fontWeight: 700 }}>{t.curto}</span>
+            <span className="gs" style={{ fontSize: 32, fontWeight: 700 }}>{t.ac == null ? '–' : `${t.ac}%`}</span>
+            <span style={{ fontSize: 13, color: CINZA }}>de acerto · {t.tent} respostas · {t.noExame} na prova</span>
+          </div>
+        ))}
+      </div>
+      <div style={{ ...card, display: 'flex', flexDirection: 'column', gap: 4 }}>
+        <h2 style={{ margin: '0 0 8px', fontSize: 20 }}>As que mais derrubam</h2>
+        <span style={{ fontSize: 14, color: CINZA, marginBottom: 8 }}>Perguntas com pelo menos 3 respostas, da menor para a maior taxa de acerto. Boas candidatas a uma explicação melhor ou a um post.</span>
+        {lista.length === 0 && <span style={{ color: CINZA }}>Ainda não há respostas suficientes.</span>}
+        {lista.slice(0, 20).map((q) => {
+          const p = BY[q.id];
+          return (
+            <div key={q.id} style={{ display: 'flex', gap: 12, alignItems: 'center', padding: '10px 0', borderBottom: '1px solid #F0EFEF', flexWrap: 'wrap' }}>
+              <span style={{ width: 56, fontWeight: 800, color: q.acerto < 50 ? '#961B29' : VINHO }} className="gs">{q.acerto}%</span>
+              <span style={{ flex: 1, minWidth: 240 }}>
+                <span lang="es" style={{ display: 'block', fontWeight: 600 }}>{p?.[1]}</span>
+                <span style={{ fontSize: 13, color: CINZA }}>Certa: <span lang="es">{p ? p[2][p[3]] : ''}</span> · {T.find((t) => t.n === Math.floor(q.id / 1000))?.curto} · {q.tentativas} respostas</span>
+              </span>
+            </div>
+          );
+        })}
+      </div>
+    </>
+  );
+}
