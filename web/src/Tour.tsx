@@ -101,7 +101,8 @@ export function Guia({ lang, fechar }: { lang: Lang; fechar: () => void }) {
   return (
     <div role="dialog" aria-modal="true" aria-labelledby="guia-titulo" style={{ position: 'fixed', inset: 0, zIndex: 80 }}>
       {ret ? (
-        <div aria-hidden style={{ position: 'fixed', top: ret.top - folga, left: ret.left - folga, width: ret.width + folga * 2, height: ret.height + folga * 2, borderRadius: 16, boxShadow: '0 0 0 9999px rgba(35,8,22,0.62)', outline: '3px solid #FEBE10', transition: 'all .25s ease', pointerEvents: 'none' }} />
+        // Destaque sempre dentro da tela: no celular a barra de baixo encosta na borda e o contorno cortava
+        <div aria-hidden style={{ position: 'fixed', top: Math.max(4, ret.top - folga), left: Math.max(4, ret.left - folga), width: Math.min(tela.w - 4, ret.right + folga) - Math.max(4, ret.left - folga), height: Math.min(tela.h - 4, ret.bottom + folga) - Math.max(4, ret.top - folga), borderRadius: 16, boxShadow: '0 0 0 9999px rgba(35,8,22,0.62)', outline: '3px solid #FEBE10', transition: 'all .25s ease', pointerEvents: 'none' }} />
       ) : <div aria-hidden style={{ position: 'fixed', inset: 0, background: 'rgba(35,8,22,0.62)' }} />}
       <div style={{ position: 'fixed', ...estiloCartao, width: largura, background: '#FFFFFF', borderRadius: 20, padding: 22, boxShadow: '0 18px 50px rgba(0,0,0,.25)', display: 'flex', flexDirection: 'column', gap: 10, color: '#65103B' }}>
         <span style={{ fontSize: 13, fontWeight: 700, color: '#4A4344' }}>{i + 1} {b.de} {passos.length}</span>

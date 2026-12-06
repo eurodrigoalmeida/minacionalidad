@@ -5,7 +5,7 @@ import { TX } from './textos';
 import { BY, IDS_T, QS, T, calcular, corrigir, escolher, montarProva, perguntaDoDia, shuffle, type Resultado, type Sessao } from './logic';
 import { Dados, Login } from './Entrada';
 import { Ajuda, Assuntos, Cadastro, Compartilhar, Conta, Erros, Evolucao, Inicio, Pergunta, Privacidade, ResultadoTela, type Acoes } from './telas';
-import { Icone, NomeMarca } from './ui';
+import { Bandeira, Icone, NomeMarca } from './ui';
 import { Admin } from './Admin';
 import { Guia, guiaVisto } from './Tour';
 import { supabase } from './supabase';
@@ -96,7 +96,7 @@ export default function App() {
     return () => window.clearTimeout(id);
   }, [prontoParaGuia]);
 
-  if (modo === 'loading') return <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Icone s={64} /></div>;
+  if (modo === 'loading') return <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Bandeira h={56} /></div>;
   if (modo === 'out') return <><Login avisar={avisar} />{toast && <div className="toast" role="status">{toast}</div>}</>;
   if (!perfil.nome.trim() || !perfil.nac || tela === 'dados') return <Dados onPronto={() => ir('inicio')} />;
 
@@ -141,7 +141,7 @@ export default function App() {
         </div>
       </nav>
       <header className="topo-mobile">
-        <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}><Icone s={30} /><NomeMarca size={18} /></span>
+        <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}><Bandeira h={24} /><NomeMarca size={18} /></span>
         <button onClick={() => ir('conta')} aria-label={tx.conta} className="gs" style={{ width: 36, height: 36, borderRadius: 99, border: 0, background: '#65103B', color: '#FFFFFF', fontWeight: 700, fontSize: 16 }}>{perfil.nome.trim()[0]?.toUpperCase() || 'V'}</button>
       </header>
       <nav className="abas" aria-label="Menu">
