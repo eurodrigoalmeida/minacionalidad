@@ -24,21 +24,17 @@ export function Icone({ s }: { s: number }) {
   );
 }
 
-/** Nome tudo junto em duas cores, na ordem da bandeira: "Mi" vermelho e "Nacionalidad" laranja.
- * Laranja #D35400: 3,9:1 sobre o creme, acima do mínimo de 3:1 para texto grande. */
-export const LARANJA = '#D35400';
-export function NomeMarca({ size, color }: { size: number; color?: string }) {
-  const c = (color || '').toUpperCase();
-  const [mi, resto] = c === '#FFFFFF' ? [AMARELO, '#FFFFFF'] : c === '#65103B' ? [VERMELHO, '#65103B'] : [VERMELHO, LARANJA];
+/** Nome numa cor só, com um respiro entre "Mi" e "Nacionalidad" para o i não ficar espremido. */
+export function NomeMarca({ size, color = VERMELHO }: { size: number; color?: string }) {
   return (
-    <span className="gs" style={{ fontWeight: 500, fontSize: size, letterSpacing: '-0.01em', lineHeight: 1, color: resto }}>
-      <span style={{ color: mi, fontWeight: 700 }}>Mi</span>Nacionalidad
+    <span className="gs" role="img" aria-label="MiNacionalidad" style={{ fontWeight: 500, fontSize: size, letterSpacing: '-0.01em', lineHeight: 1, color, whiteSpace: 'nowrap' }}>
+      <span aria-hidden style={{ marginRight: '0.24em' }}>Mi</span><span aria-hidden>Nacionalidad</span>
     </span>
   );
 }
 
 /** Logo completo. `tile` usa o ícone no quadrado branco (para fundo vermelho ou amarelo). */
-export function Logo({ h, size, color, tile = false }: { h: number; size: number; color?: string; tile?: boolean }) {
+export function Logo({ h, size, color = VERMELHO, tile = false }: { h: number; size: number; color?: string; tile?: boolean }) {
   return (
     <span role="img" aria-label="MiNacionalidad" style={{ display: 'inline-flex', alignItems: 'center', gap: tile ? 10 : 8 }}>
       {tile ? <Icone s={h} /> : <Bandeira h={h} />}<NomeMarca size={size} color={color} />

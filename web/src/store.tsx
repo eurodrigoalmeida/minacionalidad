@@ -188,4 +188,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
   return <C.Provider value={value}>{children}</C.Provider>;
 }
 
-export const ligado = (flags: Record<string, boolean>, k: string) => flags[k] !== false;
+// Recursos que só aparecem depois de ligados no painel (não piscam na tela enquanto carrega)
+const DESLIGADOS_ATE_LIGAR = ['ajuda'];
+export const ligado = (flags: Record<string, boolean>, k: string) => (k in flags ? flags[k] : !DESLIGADOS_ATE_LIGAR.includes(k));
