@@ -600,6 +600,7 @@ const EXPLICA: Record<string, string> = {
   assuntos: 'Tela de estudo por assunto.',
   erros: 'Lista de perguntas erradas para revisar.',
   evolucao: 'Gráficos de provas e acerto por assunto.',
+  instalar_app: 'No celular, convida quem já tem conta a pôr o site na tela de início (como um app). Quem diz "agora não" só vê de novo depois de 5 dias.',
 };
 function Recursos() {
   const [lista, setLista] = useState<Recurso[] | null>(null);
@@ -617,7 +618,7 @@ function Recursos() {
     if (error) setAviso('Não deu para salvar. Tente de novo.');
     else { setAviso('Salvo. Vale para quem abrir o site a partir de agora.'); carregar(); }
   };
-  const ordem = ['assinatura', 'ajuda', 'estudar', 'prova', 'assuntos', 'erros', 'evolucao'];
+  const ordem = ['assinatura', 'ajuda', 'estudar', 'prova', 'assuntos', 'erros', 'evolucao', 'instalar_app'];
   const ordenada = (lista || []).slice().sort((a, b) => (ordem.indexOf(a.key) + 99) % 99 - (ordem.indexOf(b.key) + 99) % 99);
   return (
     <div style={{ ...card, display: 'flex', flexDirection: 'column', gap: 4 }}>

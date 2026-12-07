@@ -9,6 +9,7 @@ import { Avatar, Bandeira, Icone, NomeMarca } from './ui';
 import { AdminApp } from './Admin';
 import { Guia, guiaVisto } from './Tour';
 import { supabase } from './supabase';
+import { ConviteInstalar } from './Instalar';
 
 const TELAS = ['inicio', 'assuntos', 'pergunta', 'resultado', 'erros', 'evolucao', 'cadastro', 'ajuda', 'conta', 'dados', 'privacidade'];
 const lerHash = () => { const h = window.location.hash.replace(/^#\/?/, ''); return TELAS.includes(h) ? h : 'inicio'; };
@@ -194,6 +195,7 @@ export default function App() {
       </main>
       {share && resultado && <Compartilhar score={resultado.score} onFechar={() => setShare(false)} />}
       {guia && t === 'inicio' && <Guia lang={lang} fechar={() => setGuia(false)} />}
+      <ConviteInstalar lang={lang} ativo={modo === 'user' && t === 'inicio' && !guia && !mais && !share && guiaVisto() && ligado(flags, 'instalar_app')} />
       {toast && <div className="toast" role="status">{toast}</div>}
     </div>
   );
