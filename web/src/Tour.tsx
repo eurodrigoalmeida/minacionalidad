@@ -9,7 +9,7 @@ const marcarVisto = () => { try { localStorage.setItem(CHAVE_GUIA, '1'); } catch
 
 type Passo = { alvo?: string; titulo: Record<Lang, string>; texto: Record<Lang, string> };
 const PASSOS: Passo[] = [
-  { titulo: { pt: 'Bem-vindo à MiNacionalidad', en: 'Welcome to MiNacionalidad', es: 'Bienvenido a MiNacionalidad' },
+  { titulo: { pt: 'Bem-vindo à Mi Nacionalidad', en: 'Welcome to Mi Nacionalidad', es: 'Bienvenido a Mi Nacionalidad' },
     texto: { pt: 'Em menos de um minuto te mostro onde fica cada coisa. Você pode pular quando quiser.', en: 'In under a minute I will show you around. You can skip anytime.', es: 'En menos de un minuto te enseño dónde está cada cosa. Puedes saltarlo cuando quieras.' } },
   { alvo: 'nota', titulo: { pt: 'Sua nota', en: 'Your score', es: 'Tu nota' },
     texto: { pt: 'É a nota da sua última prova de treino. Para passar, são 15 de 25. Fez outra prova, a nota atualiza.', en: 'It is the score of your last practice test. You pass with 15 out of 25. Take another test to update it.', es: 'Es la nota de tu último examen de práctica. Se aprueba con 15 de 25. Haz otro examen para actualizarla.' } },

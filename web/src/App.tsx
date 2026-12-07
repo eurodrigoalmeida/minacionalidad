@@ -5,10 +5,11 @@ import { TX } from './textos';
 import { BY, IDS_T, QS, T, calcular, corrigir, escolher, montarProva, perguntaDoDia, shuffle, type Resultado, type Sessao } from './logic';
 import { Dados, Login } from './Entrada';
 import { Ajuda, Assuntos, Cadastro, Compartilhar, Conta, Erros, Evolucao, Inicio, Pergunta, Privacidade, ResultadoTela, type Acoes } from './telas';
-import { Bandeira, Icone, NomeMarca } from './ui';
+import { Avatar, Bandeira, Icone, NomeMarca } from './ui';
 import { AdminApp } from './Admin';
 import { Guia, guiaVisto } from './Tour';
 import { supabase } from './supabase';
+import { ConviteInstalar } from './Instalar';
 
 const TELAS = ['inicio', 'assuntos', 'pergunta', 'resultado', 'erros', 'evolucao', 'cadastro', 'ajuda', 'conta', 'dados', 'privacidade'];
 const lerHash = () => { const h = window.location.hash.replace(/^#\/?/, ''); return TELAS.includes(h) ? h : 'inicio'; };
@@ -100,7 +101,7 @@ export default function App() {
 
   if (modo === 'loading') return <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Bandeira h={56} /></div>;
   if (modo === 'user' && admin === null) return <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Bandeira h={56} /></div>;
-  if (modo === 'user' && admin) return <AdminApp email={app.email} sair={app.sair} />;
+  if (modo === 'user' && admin) return <AdminApp email={app.email} sair={app.sair} foto={app.foto} nome={perfil.nome} />;
   if (modo === 'out') return <><Login avisar={avisar} />{toast && <div className="toast" role="status">{toast}</div>}</>;
   if (!perfil.nome.trim() || !perfil.nac || tela === 'dados') return <Dados onPronto={() => ir('inicio')} />;
 
@@ -140,13 +141,14 @@ export default function App() {
           </button>
         )}
         <div className="menu-extra" style={{ marginTop: 'auto', padding: '18px 8px 0', display: 'flex', alignItems: 'center', gap: 12, borderTop: '1px solid rgba(255,255,255,0.18)' }}>
-          <span className="gs" style={{ width: 42, height: 42, flex: 'none', borderRadius: 99, background: '#FFFFFF', color: '#65103B', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: 19 }}>{perfil.nome.trim()[0]?.toUpperCase() || 'V'}</span>
+          <Avatar foto={app.foto} nome={perfil.nome} s={42} fundo="#FFFFFF" cor="#65103B" fonte={19} />
           <span style={{ minWidth: 0 }}><span style={{ display: 'block', fontWeight: 700, fontSize: 16 }}>{perfil.nome.trim() || 'Visitante'}</span><span style={{ display: 'block', fontSize: 13, color: '#E7C9D8' }}>{modo === 'user' ? 'Progresso guardado' : 'Progresso só neste navegador'}</span></span>
         </div>
+        <button className="menu-extra nav" onClick={app.sair} style={{ marginTop: 10 }}><svg {...sv}><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><path d="M16 17l5-5-5-5M21 12H9" /></svg><span style={{ flex: 1 }}>Sair da conta</span></button>
       </nav>
       <header className="topo-mobile">
         <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}><Bandeira h={24} /><NomeMarca size={18} /></span>
-        <button onClick={() => ir('conta')} aria-label={tx.conta} className="gs" style={{ width: 36, height: 36, borderRadius: 99, border: 0, background: '#65103B', color: '#FFFFFF', fontWeight: 700, fontSize: 16 }}>{perfil.nome.trim()[0]?.toUpperCase() || 'V'}</button>
+        <button onClick={() => ir('conta')} aria-label={tx.conta} style={{ width: 36, height: 36, borderRadius: 99, border: 0, padding: 0, background: 'transparent' }}><Avatar foto={app.foto} nome={perfil.nome} s={36} fundo="#65103B" cor="#FFFFFF" fonte={16} /></button>
       </header>
       <nav className="abas" aria-label="Menu">
         {aba('inicio', 'Início', () => ir('inicio'), <svg {...sv}><path d="M3 11 12 4l9 7" /><path d="M5 10v10h14V10" /></svg>)}
@@ -169,6 +171,7 @@ export default function App() {
                 <span style={{ fontSize: 16, fontWeight: 800 }}>{tx.ajuda}</span><span style={{ fontSize: 14, lineHeight: 1.4 }}>{tx.ajudaSub}</span>
               </button>
             )}
+            <button className="folha-item" onClick={() => { setMais(false); app.sair(); }}><svg {...sv}><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><path d="M16 17l5-5-5-5M21 12H9" /></svg>Sair da conta</button>
             <button className="btn btn-line" onClick={() => setMais(false)} style={{ marginTop: 8 }}>Fechar</button>
           </div>
         </div>
@@ -192,6 +195,7 @@ export default function App() {
       </main>
       {share && resultado && <Compartilhar score={resultado.score} onFechar={() => setShare(false)} />}
       {guia && t === 'inicio' && <Guia lang={lang} fechar={() => setGuia(false)} />}
+      <ConviteInstalar lang={lang} ativo={modo === 'user' && t === 'inicio' && !guia && !mais && !share && guiaVisto() && ligado(flags, 'instalar_app')} />
       {toast && <div className="toast" role="status">{toast}</div>}
     </div>
   );
