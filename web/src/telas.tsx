@@ -6,8 +6,9 @@ import {
   BY, EXP, L, NOTA_PASSA, SIM_SECONDS, calcular, eIbero, notaDaProva, hojeMadrid, nomePais, perguntaDoDia,
   type Resultado, type Sessao,
 } from './logic';
-import { supabase } from './supabase';
+import { entrarCom, supabase } from './supabase';
 import { EmailForm } from './EmailForm';
+import { temGoogleDireto, useGoogleLogin } from './GoogleBotao';
 import { AppleIco, GoogleIco, Logo, Titulo } from './ui';
 
 export type Acoes = {
@@ -451,11 +452,14 @@ async function enviarLead(kind: 'cadastro' | 'ajuda', d: { nome: string; whatsap
 
 // ---------- CADASTRO (guardar progresso) ----------
 export function Cadastro({ a }: { a: Acoes }) {
-  const { modo, perfil, log, lang, email } = useApp();
+  const { modo, perfil, log, lang, email, flags } = useApp();
   const [wa, setWa] = useState('');
   const [qual, setQual] = useState<Record<string, string>>({});
   const [aceito, setAceito] = useState(false);
-  const embreve = () => a.avisar('Esse jeito de entrar chega em breve. Por enquanto, use o e-mail.');
+  const entrar = (p: 'google' | 'apple') => entrarCom(p).catch(() => a.avisar('Não deu para entrar agora. Tente de novo ou use o e-mail.'));
+  const entrarGoogle = useGoogleLogin(ligado(flags, 'login_google') && temGoogleDireto(), () => a.avisar('Não deu para entrar com o Google. Tente de novo ou use o e-mail.'));
+  const google = () => (temGoogleDireto() ? entrarGoogle() : entrar('google'));
+  const sociais = ligado(flags, 'login_apple') || ligado(flags, 'login_google');
 
   async function depoisDaConta() {
     if (wa.trim() && aceito) {
@@ -484,11 +488,15 @@ export function Cadastro({ a }: { a: Acoes }) {
         ))}
       </div>
       <div style={{ flex: '1.3 1 420px', ...card, padding: 32, display: 'flex', flexDirection: 'column', gap: 18 }}>
-        <div className="grid-auto" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12 }}>
-          <button onClick={embreve} className="btn" style={{ height: 56, background: '#000', color: '#FFF', fontWeight: 600, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10 }}><AppleIco c="#FFF" />Entrar com Apple</button>
-          <button onClick={embreve} className="btn btn-line" style={{ height: 56, fontWeight: 600, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10 }}><GoogleIco />Entrar com Google</button>
-        </div>
-        <div style={{ textAlign: 'center', fontSize: 15, color: '#4A4344' }}>ou com o seu e-mail:</div>
+        {sociais && (
+          <>
+            <div className="grid-auto" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12 }}>
+              {ligado(flags, 'login_apple') && <button onClick={() => entrar('apple')} className="btn" style={{ height: 56, background: '#000', color: '#FFF', fontWeight: 600, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10 }}><AppleIco c="#FFF" />Entrar com Apple</button>}
+              {ligado(flags, 'login_google') && (<button onClick={google} className="btn btn-line" style={{ height: 56, fontWeight: 600, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10 }}><GoogleIco />Entrar com Google</button>)}
+            </div>
+            <div style={{ textAlign: 'center', fontSize: 15, color: '#4A4344' }}>ou com o seu e-mail:</div>
+          </>
+        )}
         <label className="rot" style={{ fontSize: 16 }}>Seu WhatsApp (opcional)
           <input className="campo" type="tel" inputMode="tel" placeholder="+34 600 000 000" value={wa} onChange={(e) => setWa(e.target.value)} />
         </label>
