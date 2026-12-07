@@ -1,4 +1,4 @@
--- Painel de administração da MiNacionalidad: quem é admin, situação dos leads e leituras do painel.
+-- Painel de administração da Mi Nacionalidad: quem é admin, situação dos leads e leituras do painel.
 -- Toda leitura passa por função SECURITY DEFINER que confere is_admin() por dentro.
 
 create table public.admin_emails (

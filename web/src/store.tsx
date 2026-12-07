@@ -29,6 +29,8 @@ type Ctx = {
   modo: Modo_;
   session: Session | null;
   email: string;
+  /** Foto da conta Google (vazia para quem entrou com e-mail). */
+  foto: string;
   perfil: Perfil;
   log: Resposta[];
   history: ProvaFeita[];
@@ -36,7 +38,6 @@ type Ctx = {
   lang: Lang;
   erro: string;
   setLang: (l: Lang) => void;
-  entrarVisitante: () => void;
   salvarPerfil: (p: Partial<Perfil>) => Promise<void>;
   registrarResposta: (id: number, ok: boolean, mode: Modo) => void;
   registrarProva: (score: number, respostas: Resposta[]) => void;
@@ -115,11 +116,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
       if (!ativo) return;
       setSession(data.session);
       if (data.session) carregarConta(data.session);
-      else {
-        const g = lerGuest();
-        if (g) { setPerfil(g.perfil); setLog(g.log); setHistory(g.history); setLangState(g.perfil.idioma); setModo('guest'); }
-        else setModo('out');
-      }
+      // Sem conta não se usa o site: cadastro é obrigatório. Quem treinou como visitante antes
+      // guarda o progresso no navegador, e ele vai para a conta quando a pessoa entrar.
+      else setModo('out');
     });
     const { data: sub } = supabase.auth.onAuthStateChange((ev, s) => {
       setSession(s);
@@ -142,12 +141,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
     if (uid) guardar(naFila(() => supabase.from('profiles').update({ idioma: l }).eq('id', uid)));
   }, []);
 
-  const entrarVisitante = useCallback(() => {
-    const g = lerGuest();
-    if (g) { setPerfil(g.perfil); setLog(g.log); setHistory(g.history); }
-    else setPerfil(PERFIL_VAZIO(lang));
-    setModo('guest');
-  }, [lang]);
 
   const salvarPerfil = useCallback(async (p: Partial<Perfil>) => {
     setPerfil((old) => ({ ...old, ...p }));
@@ -196,11 +189,18 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, [modo, lang]);
 
   const value = useMemo<Ctx>(() => ({
-    modo, session, email: session?.user.email || '', perfil, log, history, flags, lang, erro,
-    setLang, entrarVisitante, salvarPerfil, registrarResposta, registrarProva, zerar, sair,
-  }), [modo, session, perfil, log, history, flags, lang, erro, setLang, entrarVisitante, salvarPerfil, registrarResposta, registrarProva, zerar, sair]);
+    modo, session, email: session?.user.email || '', foto: fotoDe(session), perfil, log, history, flags, lang, erro,
+    setLang, salvarPerfil, registrarResposta, registrarProva, zerar, sair,
+  }), [modo, session, perfil, log, history, flags, lang, erro, setLang, salvarPerfil, registrarResposta, registrarProva, zerar, sair]);
 
   return <C.Provider value={value}>{children}</C.Provider>;
+}
+
+/** Foto do Google (picture/avatar_url), em tamanho maior que o padrão de 96px. */
+function fotoDe(s: Session | null) {
+  const md = s?.user.user_metadata || {};
+  const u = String(md.avatar_url || md.picture || '');
+  return u.startsWith('https://') ? u.replace(/=s\d+-c$/, '=s200-c') : '';
 }
 
 // Recursos que só aparecem depois de ligados no painel (não piscam na tela enquanto carrega)
