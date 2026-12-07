@@ -143,6 +143,7 @@ export default function App() {
           <Avatar foto={app.foto} nome={perfil.nome} s={42} fundo="#FFFFFF" cor="#65103B" fonte={19} />
           <span style={{ minWidth: 0 }}><span style={{ display: 'block', fontWeight: 700, fontSize: 16 }}>{perfil.nome.trim() || 'Visitante'}</span><span style={{ display: 'block', fontSize: 13, color: '#E7C9D8' }}>{modo === 'user' ? 'Progresso guardado' : 'Progresso só neste navegador'}</span></span>
         </div>
+        <button className="menu-extra nav" onClick={app.sair} style={{ marginTop: 10 }}><svg {...sv}><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><path d="M16 17l5-5-5-5M21 12H9" /></svg><span style={{ flex: 1 }}>Sair da conta</span></button>
       </nav>
       <header className="topo-mobile">
         <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}><Bandeira h={24} /><NomeMarca size={18} /></span>
@@ -169,6 +170,7 @@ export default function App() {
                 <span style={{ fontSize: 16, fontWeight: 800 }}>{tx.ajuda}</span><span style={{ fontSize: 14, lineHeight: 1.4 }}>{tx.ajudaSub}</span>
               </button>
             )}
+            <button className="folha-item" onClick={() => { setMais(false); app.sair(); }}><svg {...sv}><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><path d="M16 17l5-5-5-5M21 12H9" /></svg>Sair da conta</button>
             <button className="btn btn-line" onClick={() => setMais(false)} style={{ marginTop: 8 }}>Fechar</button>
           </div>
         </div>
