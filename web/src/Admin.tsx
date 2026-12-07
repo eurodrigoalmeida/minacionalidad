@@ -58,7 +58,7 @@ function diasAte(iso: string | null) {
   return Math.round((new Date(iso + 'T12:00:00').getTime() - Date.now()) / 86400000);
 }
 function waLink(numero: string, nome: string | null) {
-  const msg = `Olá${nome ? ', ' + nome.split(' ')[0] : ''}! Vi que você está treinando para a prova CCSE no MiNacionalidad. Posso te ajudar com o processo de nacionalidade espanhola?`;
+  const msg = `Olá${nome ? ', ' + nome.split(' ')[0] : ''}! Vi que você está treinando para a prova CCSE no Mi Nacionalidad. Posso te ajudar com o processo de nacionalidade espanhola?`;
   return `https://wa.me/${numero.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(msg)}`;
 }
 const Pill = ({ children, bg, cor }: { children: ReactNode; bg: string; cor: string }) => (
@@ -187,7 +187,7 @@ export function AdminApp({ email, sair }: { email: string; sair: () => void }) {
   );
 }
 const SUBS: Record<Secao, string> = {
-  geral: 'Como o MiNacionalidad está indo, em uma tela.',
+  geral: 'Como o Mi Nacionalidad está indo, em uma tela.',
   aovivo: 'Tudo o que acontece, do mais recente para o mais antigo.',
   pessoas: 'Quem tem conta, como está estudando e quem está pronto.',
   leads: 'Quem pediu ajuda ou deixou contato.',
