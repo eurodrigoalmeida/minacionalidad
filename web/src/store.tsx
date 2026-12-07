@@ -29,6 +29,8 @@ type Ctx = {
   modo: Modo_;
   session: Session | null;
   email: string;
+  /** Foto da conta Google (vazia para quem entrou com e-mail). */
+  foto: string;
   perfil: Perfil;
   log: Resposta[];
   history: ProvaFeita[];
@@ -187,11 +189,18 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, [modo, lang]);
 
   const value = useMemo<Ctx>(() => ({
-    modo, session, email: session?.user.email || '', perfil, log, history, flags, lang, erro,
+    modo, session, email: session?.user.email || '', foto: fotoDe(session), perfil, log, history, flags, lang, erro,
     setLang, salvarPerfil, registrarResposta, registrarProva, zerar, sair,
   }), [modo, session, perfil, log, history, flags, lang, erro, setLang, salvarPerfil, registrarResposta, registrarProva, zerar, sair]);
 
   return <C.Provider value={value}>{children}</C.Provider>;
+}
+
+/** Foto do Google (picture/avatar_url), em tamanho maior que o padrão de 96px. */
+function fotoDe(s: Session | null) {
+  const md = s?.user.user_metadata || {};
+  const u = String(md.avatar_url || md.picture || '');
+  return u.startsWith('https://') ? u.replace(/=s\d+-c$/, '=s200-c') : '';
 }
 
 // Recursos que só aparecem depois de ligados no painel (não piscam na tela enquanto carrega)

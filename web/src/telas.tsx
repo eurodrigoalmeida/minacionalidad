@@ -9,7 +9,7 @@ import {
 import { entrarCom, supabase } from './supabase';
 import { EmailForm } from './EmailForm';
 import { temGoogleDireto, useGoogleLogin } from './GoogleBotao';
-import { AppleIco, GoogleIco, Logo, Titulo } from './ui';
+import { AppleIco, Avatar, GoogleIco, Logo, Titulo } from './ui';
 
 export type Acoes = {
   ir: (tela: string) => void;
@@ -592,7 +592,7 @@ export function Ajuda({ a }: { a: Acoes }) {
 
 // ---------- CONTA ----------
 export function Conta({ a }: { a: Acoes }) {
-  const { perfil, lang, setLang, salvarPerfil, modo, email, zerar, sair } = useApp();
+  const { perfil, lang, setLang, salvarPerfil, modo, email, foto, zerar, sair } = useApp();
   const nome = perfil.nome.trim();
   const [confirmar, setConfirmar] = useState(false);
   return (
@@ -600,7 +600,7 @@ export function Conta({ a }: { a: Acoes }) {
       <h1 style={{ fontSize: 36 }}>Minha conta</h1>
       <div className="grid-auto" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))' }}>
         <div style={{ ...card, padding: 24, display: 'flex', gap: 16, alignItems: 'center' }}>
-          <span className="gs" style={{ width: 60, height: 60, flex: 'none', borderRadius: 99, background: '#65103B', color: '#FFFFFF', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: 26 }}>{nome ? nome[0].toUpperCase() : 'V'}</span>
+          <Avatar foto={foto} nome={nome} s={60} fundo="#65103B" cor="#FFFFFF" fonte={26} />
           <span style={{ minWidth: 0 }}>
             <span style={{ display: 'block', fontWeight: 700, fontSize: 20 }}>{nome || 'Visitante'}</span>
             <span style={{ display: 'block', fontSize: 15, color: '#4A4344', marginTop: 2, overflowWrap: 'anywhere' }}>{modo === 'user' ? email : 'Progresso só neste navegador'}</span>
