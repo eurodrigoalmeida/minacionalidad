@@ -101,7 +101,7 @@ export default function App() {
 
   if (modo === 'loading') return <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Bandeira h={56} /></div>;
   if (modo === 'user' && admin === null) return <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Bandeira h={56} /></div>;
-  if (modo === 'user' && admin) return <AdminApp email={app.email} sair={app.sair} />;
+  if (modo === 'user' && admin) return <AdminApp email={app.email} sair={app.sair} foto={app.foto} nome={perfil.nome} />;
   if (modo === 'out') return <><Login avisar={avisar} />{toast && <div className="toast" role="status">{toast}</div>}</>;
   if (!perfil.nome.trim() || !perfil.nac || tela === 'dados') return <Dados onPronto={() => ir('inicio')} />;
 

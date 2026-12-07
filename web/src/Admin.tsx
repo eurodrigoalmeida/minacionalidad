@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { supabase } from './supabase';
 import { BY, NOTA_PASSA, T, calcular, eIbero, nomePais, posBandeira } from './logic';
-import { Bandeira, Flag, Icone, NomeMarca, Titulo } from './ui';
+import { Avatar, Bandeira, Flag, Icone, NomeMarca, Titulo } from './ui';
 
 type Serie = { d: string; novos: number; ativos: number; respostas: number; provas: number };
 type Resumo = {
@@ -97,7 +97,7 @@ const ICONES: Record<Secao, JSX.Element> = {
 };
 const ROTULOS: Record<Secao, string> = { geral: 'Visão geral', aovivo: 'Ao vivo', pessoas: 'Pessoas', leads: 'Leads', perguntas: 'Perguntas', recursos: 'Ligar e desligar', exportar: 'Exportar' };
 
-export function AdminApp({ email, sair }: { email: string; sair: () => void }) {
+export function AdminApp({ email, sair, foto = '', nome = '' }: { email: string; sair: () => void; foto?: string; nome?: string }) {
   const [secao, setSecao] = useState<Secao>(lerSecao());
   const [pessoa, setPessoa] = useState<string | null>(null);
   const [mais, setMais] = useState(false);
@@ -132,7 +132,10 @@ export function AdminApp({ email, sair }: { email: string; sair: () => void }) {
         <span style={{ padding: '0 8px 20px', fontSize: 13, fontWeight: 700, letterSpacing: 1, color: '#E7C9D8' }}>PAINEL DE ADMINISTRAÇÃO</span>
         {SECOES.map(item)}
         <div style={{ marginTop: 'auto', padding: '18px 8px 0', display: 'flex', flexDirection: 'column', gap: 10, borderTop: '1px solid rgba(255,255,255,0.18)' }}>
-          <span style={{ fontSize: 13, color: '#E7C9D8', overflowWrap: 'anywhere' }}>{email}</span>
+          <span style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
+            <Avatar foto={foto} nome={nome || email} s={36} fundo="#FFFFFF" cor={VINHO} fonte={16} />
+            <span style={{ fontSize: 13, color: '#E7C9D8', overflowWrap: 'anywhere', minWidth: 0 }}>{email}</span>
+          </span>
           <button onClick={sair} style={{ alignSelf: 'flex-start', border: '1px solid rgba(255,255,255,.4)', background: 'transparent', color: '#FFFFFF', borderRadius: 10, height: 38, padding: '0 14px', fontWeight: 600, fontSize: 14 }}>Sair</button>
         </div>
       </nav>
