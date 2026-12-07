@@ -139,3 +139,15 @@ export function listaPaises(lang: Lang, busca: string) {
 }
 export function eIbero(c: string) { return IBERO.includes(c); }
 export { LOCALE };
+
+/** A nota do cartão principal é a da última prova de treino; o estudo depois dela aparece como estimativa. */
+export function notaDaProva(log: Resposta[], history: ProvaFeita[]) {
+  const ult = history.reduce<ProvaFeita | null>((x, h) => (!x || Date.parse(h.at || '') >= Date.parse(x.at || '') ? h : x), null);
+  if (!ult) return null;
+  const t = Date.parse(ult.at || '') || 0;
+  const depois = t ? log.filter((r) => r.at && Date.parse(r.at) > t).length : 0;
+  const diaDe = (ms: number) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(new Date(ms));
+  const dias = t ? Math.round((Date.parse(diaDe(Date.now())) - Date.parse(diaDe(t))) / 86400000) : 0;
+  return { nota: ult.s, dias, depois, refazer: dias >= 3 || depois >= 30 };
+}
+

@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { ligado, useApp } from './store';
 import { TX, type Lang } from './textos';
 import {
-  BY, EXP, L, NOTA_PASSA, SIM_SECONDS, calcular, eIbero, hojeMadrid, nomePais, perguntaDoDia,
+  BY, EXP, L, NOTA_PASSA, SIM_SECONDS, calcular, eIbero, notaDaProva, hojeMadrid, nomePais, perguntaDoDia,
   type Resultado, type Sessao,
 } from './logic';
 import { supabase } from './supabase';
@@ -31,18 +31,32 @@ function textoProva(dataProva: string, meta: number) {
 }
 
 // ---------- INÍCIO ----------
+const TN = {
+  pt: { titulo: 'Sua nota na última prova', semProva: 'Faça sua primeira prova de treino para ver sua nota.', primeira: 'Fazer a primeira prova', nova: 'Fazer nova prova', hoje: 'Prova feita hoje', ontem: 'Prova feita ontem', ha: 'Prova feita há {n} dias', desde: 'Pelo que você estudou desde então, hoje tiraria uns {n}.', velha: 'Sua nota pode ter mudado. Faça outra prova para atualizar.', folga: 'Na última prova você passou com folga!', limite: 'Na última prova você passou, mas no limite. Continue!', falta: 'Na última prova faltaram {n} acertos para passar.' },
+  en: { titulo: 'Your score on your last test', semProva: 'Take your first practice test to see your score.', primeira: 'Take my first test', nova: 'Take a new test', hoje: 'Test taken today', ontem: 'Test taken yesterday', ha: 'Test taken {n} days ago', desde: 'Based on what you studied since, today you would get about {n}.', velha: 'Your score may have changed. Take another test to update it.', folga: 'You passed your last test comfortably!', limite: 'You passed your last test, but only just. Keep going!', falta: 'On your last test you were {n} correct answers short.' },
+  es: { titulo: 'Tu nota en el último examen', semProva: 'Haz tu primer examen de práctica para ver tu nota.', primeira: 'Hacer el primer examen', nova: 'Hacer otro examen', hoje: 'Examen hecho hoy', ontem: 'Examen hecho ayer', ha: 'Examen hecho hace {n} días', desde: 'Por lo que estudiaste desde entonces, hoy sacarías unos {n}.', velha: 'Tu nota puede haber cambiado. Haz otro examen para actualizarla.', folga: '¡En el último examen aprobaste con holgura!', limite: 'En el último examen aprobaste, pero justo. ¡Sigue así!', falta: 'En el último examen te faltaron {n} aciertos para aprobar.' },
+};
+
 export function Inicio({ a }: { a: Acoes }) {
-  const { lang, perfil, log, flags, modo } = useApp();
+  const { lang, perfil, log, history, flags, modo } = useApp();
   const tx = TX[lang];
+  const tn = TN[lang];
   const c = calcular(log);
-  const apto = c.nota >= NOTA_PASSA;
-  const msg = c.nota >= 20 ? tx.msgFolga : apto ? tx.msgLimite : tx.msgFalta.replace('{n}', String(NOTA_PASSA - c.nota));
+  const comProva = ligado(flags, 'prova');
+  const np = comProva ? notaDaProva(log, history) : null;
+  // Sem prova de treino ligada, volta a mostrar a estimativa pelas respostas
+  const nota = comProva ? np?.nota ?? null : c.temNota ? c.nota : null;
+  const vazio = nota == null;
+  const apto = !vazio && nota >= NOTA_PASSA;
+  const [mF, mL, mX] = comProva ? [tn.folga, tn.limite, tn.falta] : [tx.msgFolga, tx.msgLimite, tx.msgFalta];
+  const msg = vazio ? '' : nota >= 20 ? mF : apto ? mL : mX.replace('{n}', String(NOTA_PASSA - nota));
   const primeiro = perfil.nome.trim().split(' ')[0];
   const dia = perguntaDoDia();
   const pv = textoProva(perfil.dataProva, perfil.meta);
   let hoje = '';
   try { hoje = new Intl.DateTimeFormat(lang === 'pt' ? 'pt-BR' : lang, { timeZone: 'Europe/Madrid', weekday: 'long', day: 'numeric', month: 'long' }).format(new Date()); hoje = hoje.charAt(0).toUpperCase() + hoje.slice(1); } catch { /* */ }
-  const vazio = !c.temNota;
+  const quando = np ? (np.dias <= 0 ? tn.hoje : np.dias === 1 ? tn.ontem : tn.ha.replace('{n}', String(np.dias))) : '';
+  const mostrarEstimativa = !!np && np.depois > 0 && c.temNota && c.nota !== np.nota;
 
   return (
     <>
@@ -51,21 +65,30 @@ export function Inicio({ a }: { a: Acoes }) {
         <h1 style={{ fontSize: 40, lineHeight: 1.1 }}>{primeiro ? `${tx.ola}, ${primeiro}!` : `${tx.ola}!`}</h1>
       </div>
 
-      <div className="grid-auto" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))' }}>
-        <button className="card-btn" onClick={() => a.ir(ligado(flags, 'evolucao') ? 'evolucao' : 'inicio')} style={{ textAlign: 'left', border: 0, background: '#65103B', color: '#FFFFFF', borderRadius: 24, padding: 28, display: 'flex', flexDirection: 'column', gap: 14 }}>
-          <span style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%' }}>
-            <span style={{ fontSize: 17, color: '#F2E3EB' }}>{tx.nota}</span>
-            {!vazio && <span style={{ fontSize: 16, fontWeight: 800, letterSpacing: 0.5, padding: '6px 12px', borderRadius: 99, border: `2px solid ${apto ? '#FEBE10' : '#FFFFFF'}`, background: apto ? '#FEBE10' : 'transparent', color: apto ? '#65103B' : '#FFFFFF' }}>{apto ? '✓ APTO' : 'NO APTO'}</span>}
+      <div className="grid-auto" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(min(300px, 100%), 1fr))' }}>
+        <div style={{ background: '#65103B', color: '#FFFFFF', borderRadius: 24, padding: 28, display: 'flex', flexDirection: 'column', gap: 14 }}>
+          <span style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%', gap: 10 }}>
+            <span style={{ fontSize: 17, color: '#F2E3EB' }}>{comProva ? tn.titulo : tx.nota}</span>
+            {!vazio && <span style={{ fontSize: 16, fontWeight: 800, letterSpacing: 0.5, padding: '6px 12px', borderRadius: 99, border: `2px solid ${apto ? '#FEBE10' : '#FFFFFF'}`, background: apto ? '#FEBE10' : 'transparent', color: apto ? '#65103B' : '#FFFFFF', whiteSpace: 'nowrap' }}>{apto ? '✓ APTO' : 'NO APTO'}</span>}
           </span>
-          <span className="gs" data-tour="nota" style={{ fontSize: 72, fontWeight: 700, lineHeight: 1 }}>{vazio ? '–' : c.nota}<span style={{ fontSize: 28, color: '#E7C9D8' }}> {tx.de25}</span></span>
+          <span className="gs" data-tour="nota" style={{ fontSize: 72, fontWeight: 700, lineHeight: 1 }}>{vazio ? '–' : nota}<span style={{ fontSize: 28, color: '#E7C9D8' }}> {tx.de25}</span></span>
           <span style={{ display: 'block', position: 'relative', width: '100%', height: 14, background: 'rgba(255,255,255,0.22)', borderRadius: 99 }}>
-            <span style={{ display: 'block', height: '100%', borderRadius: 99, background: '#FEBE10', width: `${vazio ? 0 : c.readiness}%` }} />
+            <span style={{ display: 'block', height: '100%', borderRadius: 99, background: '#FEBE10', width: `${vazio ? 0 : Math.round((nota / 25) * 100)}%` }} />
             <span style={{ position: 'absolute', left: '60%', top: -5, width: 3, height: 24, background: '#FFFFFF', borderRadius: 2 }} />
           </span>
-          <span style={{ fontSize: 14, color: '#E7C9D8' }}>{tx.linha}{!vazio && (lang === 'en' ? ` Based on ${c.vistas} questions you have answered.` : lang === 'es' ? ` Según ${c.vistas} preguntas que respondiste.` : ` Calculada com ${c.vistas} ${c.vistas === 1 ? 'pergunta respondida' : 'perguntas respondidas'}.`)}</span>
-          <span style={{ fontSize: 19, fontWeight: 600, lineHeight: 1.4 }}>{vazio ? 'Responda algumas perguntas e a gente calcula a sua nota.' : msg}</span>
-          {ligado(flags, 'evolucao') && <span style={{ fontSize: 15, fontWeight: 600, textDecoration: 'underline' }}>{tx.verEvol}</span>}
-        </button>
+          <span style={{ fontSize: 14, color: '#E7C9D8' }}>{tx.linha}{np && ` ${quando}.`}</span>
+          <span style={{ fontSize: 19, fontWeight: 600, lineHeight: 1.4 }}>{vazio ? (comProva ? tn.semProva : 'Responda algumas perguntas e a gente calcula a sua nota.') : msg}</span>
+          {mostrarEstimativa && <span style={{ fontSize: 15, color: '#F2E3EB', lineHeight: 1.45, background: 'rgba(255,255,255,0.1)', borderRadius: 12, padding: '10px 12px' }}>{tn.desde.replace('{n}', String(c.nota))}</span>}
+          {np?.refazer && !mostrarEstimativa && <span style={{ fontSize: 15, color: '#F2E3EB' }}>{tn.velha}</span>}
+          <span style={{ display: 'flex', gap: 14, alignItems: 'center', flexWrap: 'wrap', marginTop: 2 }}>
+            {comProva && (
+              <button onClick={a.prova} className={vazio || np?.refazer ? 'btn btn-yellow' : 'btn'} style={vazio || np?.refazer ? { height: 48, fontSize: 16 } : { height: 48, fontSize: 16, background: 'transparent', color: '#FFFFFF', border: '2px solid rgba(255,255,255,0.6)' }}>
+                {vazio ? tn.primeira : tn.nova}
+              </button>
+            )}
+            {ligado(flags, 'evolucao') && !vazio && <button onClick={() => a.ir('evolucao')} style={{ border: 0, background: 'transparent', color: '#FFFFFF', padding: 0, fontSize: 15, fontWeight: 600, textDecoration: 'underline' }}>{tx.verEvol}</button>}
+          </span>
+        </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
           {ligado(flags, 'estudar') && (
