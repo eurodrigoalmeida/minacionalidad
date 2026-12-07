@@ -188,7 +188,7 @@ export function Assuntos({ a }: { a: Acoes }) {
 export function Pergunta({ s, setS, onResposta, onFim, a }: {
   s: Sessao; setS: (s: Sessao) => void; onResposta: (id: number, ok: boolean) => void; onFim: () => void; a: Acoes;
 }) {
-  const { lang } = useApp();
+  const { lang, flags } = useApp();
   const t_ = useT();
   const [agora, setAgora] = useState(Date.now());
   const sim = s.mode === 'simulado';
@@ -235,9 +235,9 @@ export function Pergunta({ s, setS, onResposta, onFim, a }: {
         <div style={{ flex: '999 1 520px', minWidth: 0, background: '#FFFFFF', borderRadius: 24, padding: 'clamp(20px, 3vw, 32px)', display: 'flex', flexDirection: 'column', gap: 20 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 20, flexWrap: 'wrap' }}>
             <h2 lang="es" style={{ fontFamily: 'Inter, system-ui, sans-serif', fontSize: 'clamp(22px, 2.4vw, 28px)', lineHeight: 1.35, fontWeight: 700, flex: '1 1 300px' }}>{q[1]}</h2>
-            <button onClick={ouvir} style={{ flex: 'none', height: 46, padding: '0 18px', borderRadius: 99, border: '2px solid #65103B', background: '#FFFFFF', color: '#65103B', fontWeight: 700, fontSize: 16, display: 'flex', alignItems: 'center', gap: 8 }}>
+            {ligado(flags, 'ouvir') && <button onClick={ouvir} style={{ flex: 'none', height: 46, padding: '0 18px', borderRadius: 99, border: '2px solid #65103B', background: '#FFFFFF', color: '#65103B', fontWeight: 700, fontSize: 16, display: 'flex', alignItems: 'center', gap: 8 }}>
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#65103B" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" /><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" /></svg>{t_('ouvir')}
-            </button>
+            </button>}
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             {q[2].map((texto, k) => {
