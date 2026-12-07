@@ -94,7 +94,15 @@ export function AppProvider({ children }: { children: ReactNode }) {
     const d = pr.data;
     if (!d) await supabase.from('profiles').insert({ id: uid, idioma: lang });
     const idioma = (d?.idioma as Lang) || lang;
-    setPerfil({ nome: d?.nome || '', nac: d?.nacionalidade || '', idioma, dataProva: d?.data_prova || '', meta: d?.meta_diaria || 20 });
+    // Quem entra com Google/Apple já traz o nome: usamos o primeiro nome se o perfil ainda não tem.
+    let nome = d?.nome || '';
+    if (!nome) {
+      const md = s.user.user_metadata || {};
+      const cheio = String(md.given_name || md.full_name || md.name || '').trim();
+      const primeiro = cheio.split(/\s+/)[0] || '';
+      if (primeiro) { nome = primeiro; await supabase.from('profiles').update({ nome }).eq('id', uid); }
+    }
+    setPerfil({ nome, nac: d?.nacionalidade || '', idioma, dataProva: d?.data_prova || '', meta: d?.meta_diaria || 20 });
     setLangState(idioma);
     setLog((an.data || []).map((r) => ({ id: r.question_id, ok: r.correct, at: r.created_at })));
     setHistory((me.data || []).map((m) => ({ s: m.score, d: diaMes(m.created_at), at: m.created_at })));
@@ -196,5 +204,5 @@ export function AppProvider({ children }: { children: ReactNode }) {
 }
 
 // Recursos que só aparecem depois de ligados no painel (não piscam na tela enquanto carrega)
-const DESLIGADOS_ATE_LIGAR = ['ajuda', 'assinatura'];
+const DESLIGADOS_ATE_LIGAR = ['ajuda', 'assinatura', 'login_google', 'login_apple'];
 export const ligado = (flags: Record<string, boolean>, k: string) => (k in flags ? flags[k] : !DESLIGADOS_ATE_LIGAR.includes(k));

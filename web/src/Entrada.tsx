@@ -1,16 +1,17 @@
 // Login e "Falta pouco!" (nome e nacionalidade).
 import { useState } from 'react';
-import { useApp } from './store';
+import { ligado, useApp } from './store';
+import { entrarCom } from './supabase';
 import { TX, type Lang } from './textos';
 import { capitalizar, listaPaises, nomePais, posBandeira } from './logic';
 import { EmailForm } from './EmailForm';
 import { AppleIco, Flag, GoogleIco, Logo, MailIco } from './ui';
 
 export function Login({ avisar }: { avisar: (m: string) => void }) {
-  const { lang, setLang, entrarVisitante } = useApp();
+  const { lang, setLang, entrarVisitante, flags } = useApp();
   const tx = TX[lang];
   const [email, setEmail] = useState(false);
-  const embreve = () => avisar('Esse jeito de entrar chega em breve. Por enquanto, use o e-mail ou comece sem cadastro.');
+  const entrar = (p: 'google' | 'apple') => entrarCom(p).catch(() => avisar('Não deu para entrar agora. Tente de novo ou use o e-mail.'));
 
   return (
     <div className="login">
@@ -31,8 +32,8 @@ export function Login({ avisar }: { avisar: (m: string) => void }) {
 
           {!email ? (
             <>
-              <button onClick={embreve} style={{ height: 58, border: 0, borderRadius: 16, background: '#FFFFFF', color: '#000', fontSize: 18, fontWeight: 600, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10 }}><AppleIco />{tx.apple}</button>
-              <button onClick={embreve} style={{ height: 58, border: 0, borderRadius: 16, background: '#FFFFFF', color: '#65103B', fontSize: 18, fontWeight: 600, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10 }}><GoogleIco />{tx.google}</button>
+              {ligado(flags, 'login_apple') && <button onClick={() => entrar('apple')} style={{ height: 58, border: 0, borderRadius: 16, background: '#FFFFFF', color: '#000', fontSize: 18, fontWeight: 600, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10 }}><AppleIco />{tx.apple}</button>}
+              {ligado(flags, 'login_google') && <button onClick={() => entrar('google')} style={{ height: 58, border: 0, borderRadius: 16, background: '#FFFFFF', color: '#65103B', fontSize: 18, fontWeight: 600, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10 }}><GoogleIco />{tx.google}</button>}
               <button onClick={() => setEmail(true)} style={{ height: 58, border: '2px solid #FFFFFF', borderRadius: 16, background: 'transparent', color: '#FFFFFF', fontSize: 18, fontWeight: 600, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10 }}><MailIco c="#FFFFFF" />{lang === 'en' ? 'Continue with email' : lang === 'es' ? 'Continuar con e-mail' : 'Continuar com e-mail'}</button>
               <button onClick={entrarVisitante} style={{ height: 46, border: 0, background: 'transparent', color: '#FFFFFF', fontSize: 17, fontWeight: 600, textDecoration: 'underline' }}>{tx.semCadastro}</button>
             </>
