@@ -188,6 +188,8 @@ with sync_playwright() as p:
     a.click("nav.menu >> text=Ligar e desligar"); a.wait_for_selector("[role=switch]")
     sw = a.locator("[role=switch][aria-label='Quero ajuda com a nacionalidade']")
     ok("ajuda aparece desligada no painel", sw.get_attribute("aria-checked") == "false")
+    ok("assinatura by HolaNomad desligada no painel", a.locator("[role=switch][aria-label='Assinatura \"by HolaNomad\"']").get_attribute("aria-checked") == "false")
+    ok("site sem by HolaNomad com a assinatura desligada", pg.locator("text=HolaNomad").count() == 0)
     ev = a.locator("[role=switch][aria-label='Minha evolução']")
     ev.click(); a.wait_for_selector("text=Salvo."); a.wait_for_timeout(500)
     ok("desligar recurso salva", ev.get_attribute("aria-checked") == "false")
@@ -206,6 +208,24 @@ with sync_playwright() as p:
     ok("pessoa comum não vê Painel", pg.locator("nav >> text=Ao vivo").count() == 0)
     pg.goto(BASE + "/#/painel/geral"); pg.wait_for_timeout(1500)
     ok("pessoa comum em #/admin não vê dados", pg.locator("text=Pessoas com conta").count() == 0)
+    # Assinatura ligada (simulada: o banco de produção não é alterado)
+    def com_assinatura(route):
+        resp = route.fetch(); dados = resp.json()
+        for f in dados:
+            if f.get("key") == "assinatura": f["enabled"] = True
+        route.fulfill(response=resp, json=dados)
+    for w, h, nome in [(1280, 860, "computador"), (390, 844, "celular")]:
+        cx = b.new_context(viewport={"width": w, "height": h}, locale="pt-BR"); px = cx.new_page()
+        px.route("**/rest/v1/feature_flags*", com_assinatura)
+        px.goto(BASE); px.wait_for_selector("text=by"); ok(f"by HolaNomad aparece com a assinatura ligada ({nome}, login)")
+        px.screenshot(path=f"{OUT}/30-assinatura-login-{nome}.png")
+        px.click("text=Começar sem cadastro"); px.fill("input[placeholder='Seu nome']", "Ana Teste"); px.fill("#busca-pais", "bras"); px.click("button:has-text('Brasil')"); px.click("text=Começar a treinar")
+        px.wait_for_selector("text=Olá, Ana!")
+        try: px.wait_for_selector("[aria-labelledby=guia-titulo]", timeout=3000); px.click("text=Pular guia")
+        except Exception: pass
+        ok(f"by HolaNomad no menu ({nome})", px.locator("[aria-label='MiNacionalidad by HolaNomad']:visible").count() >= 1)
+        px.screenshot(path=f"{OUT}/31-assinatura-inicio-{nome}.png")
+        cx.close()
     # painel no celular
     c5 = b.new_context(viewport={"width": 390, "height": 844}, locale="pt-BR", storage_state=c4.storage_state()); am = c5.new_page()
     am.on("pageerror", lambda e: errs.append(str(e)))

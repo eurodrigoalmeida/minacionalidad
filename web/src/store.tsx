@@ -44,6 +44,8 @@ type Ctx = {
   sair: () => Promise<void>;
 };
 const C = createContext<Ctx | null>(null);
+/** "by HolaNomad" debaixo do nome: só quando ligado no painel. Funciona fora do provider (fica desligado). */
+export const useAssinatura = () => { const v = useContext(C); return v ? ligado(v.flags, 'assinatura') : false; };
 export const useApp = () => { const v = useContext(C); if (!v) throw new Error('fora do provider'); return v; };
 
 export function AppProvider({ children }: { children: ReactNode }) {
@@ -194,5 +196,5 @@ export function AppProvider({ children }: { children: ReactNode }) {
 }
 
 // Recursos que só aparecem depois de ligados no painel (não piscam na tela enquanto carrega)
-const DESLIGADOS_ATE_LIGAR = ['ajuda'];
+const DESLIGADOS_ATE_LIGAR = ['ajuda', 'assinatura'];
 export const ligado = (flags: Record<string, boolean>, k: string) => (k in flags ? flags[k] : !DESLIGADOS_ATE_LIGAR.includes(k));

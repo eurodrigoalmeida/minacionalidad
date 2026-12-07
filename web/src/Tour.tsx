@@ -45,11 +45,13 @@ function achar(alvo?: string): HTMLElement | null {
 
 export function Guia({ lang, fechar }: { lang: Lang; fechar: () => void }) {
   // Só passos cujo alvo existe na tela (um recurso desligado some do guia)
-  const [passos] = useState(() => PASSOS.filter((p) => !p.alvo || achar(p.alvo)));
+  // Calculado depois que a tela está montada: durante a renderização os alvos ainda não existem
+  const [passos, setPassos] = useState<Passo[]>(() => PASSOS.filter((p) => !p.alvo));
   const [i, setI] = useState(0);
+  useLayoutEffect(() => { setPassos(PASSOS.filter((p) => !p.alvo || achar(p.alvo))); }, []);
   const [ret, setRet] = useState<DOMRect | null>(null);
   const [tela, setTela] = useState({ w: window.innerWidth, h: window.innerHeight });
-  const p = passos[i];
+  const p = passos[Math.min(i, passos.length - 1)];
   const b = BOTOES[lang];
   const ultimo = i === passos.length - 1;
 
