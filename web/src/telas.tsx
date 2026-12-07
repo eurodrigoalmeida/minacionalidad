@@ -1,4 +1,5 @@
 // Telas internas: início, assuntos, pergunta, resultado, erros, evolução, cadastro, ajuda e conta.
+import { ouvirPergunta, pararAudio } from './audio';
 import { useEffect, useState } from 'react';
 import { ligado, useApp, useT } from './store';
 import { tr, type Chave } from './i18n';
@@ -201,7 +202,7 @@ export function Pergunta({ s, setS, onResposta, onFim, a }: {
   }, [sim]);
   const rest = Math.max(0, SIM_SECONDS - Math.floor((agora - s.start) / 1000));
   useEffect(() => { if (sim && rest <= 0) onFim(); }, [sim, rest, onFim]);
-  useEffect(() => () => { try { window.speechSynthesis.cancel(); } catch { /* */ } }, []);
+  useEffect(() => () => pararAudio(), []);
 
   const id = s.ids[s.i]; const q = BY[id]; const escolhida = s.ans[id];
   const respondida = escolhida != null; const revela = !sim && respondida; const ultima = s.i === s.ids.length - 1; const acertou = escolhida === q[3];
@@ -213,16 +214,10 @@ export function Pergunta({ s, setS, onResposta, onFim, a }: {
     if (!sim) onResposta(id, k === q[3]);
   }
   function proxima() {
-    try { window.speechSynthesis.cancel(); } catch { /* */ }
+    pararAudio();
     if (!ultima) setS({ ...s, i: s.i + 1 }); else onFim();
   }
-  function ouvir() {
-    const texto = q[1].replace(/…/g, '...') + '. ' + q[2].map((o, k) => `${L[k]}. ${o}`).join(' ');
-    try {
-      const synth = window.speechSynthesis; synth.cancel();
-      const u = new SpeechSynthesisUtterance(texto); u.lang = 'es-ES'; u.rate = 0.85; synth.speak(u);
-    } catch { a.avisar(t_('semVoz')); }
-  }
+  function ouvir() { ouvirPergunta(id, q[1], () => a.avisar(t_('semVoz'))); }
   const proxOk = sim || respondida;
 
   return (

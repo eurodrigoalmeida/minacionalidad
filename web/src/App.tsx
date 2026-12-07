@@ -1,4 +1,5 @@
 // Navegação: login → nome e nacionalidade → app com menu lateral.
+import { pararAudio } from './audio';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ligado, useApp, useT } from './store';
 import { TX } from './textos';
@@ -44,7 +45,7 @@ export default function App() {
   useEffect(() => { if (erro) avisar(erro); }, [erro, avisar]);
 
   const ir = useCallback((t: string) => {
-    try { window.speechSynthesis.cancel(); } catch { /* */ }
+    pararAudio();
     setShare(false);
     setMais(false);
     if (window.location.hash !== '#/' + t) window.location.hash = '/' + t;
