@@ -9,7 +9,7 @@ import { temGoogleDireto, useGoogleLogin } from './GoogleBotao';
 import { AppleIco, Flag, GoogleIco, Logo, MailIco } from './ui';
 
 export function Login({ avisar }: { avisar: (m: string) => void }) {
-  const { lang, setLang, entrarVisitante, flags } = useApp();
+  const { lang, setLang, flags } = useApp();
   const tx = TX[lang];
   const [email, setEmail] = useState(false);
   const entrar = (p: 'google' | 'apple') => entrarCom(p).catch(() => avisar('Não deu para entrar agora. Tente de novo ou use o e-mail.'));
@@ -38,7 +38,6 @@ export function Login({ avisar }: { avisar: (m: string) => void }) {
               {ligado(flags, 'login_apple') && <button onClick={() => entrar('apple')} style={{ height: 58, border: 0, borderRadius: 16, background: '#FFFFFF', color: '#000', fontSize: 18, fontWeight: 600, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10 }}><AppleIco />{tx.apple}</button>}
               {ligado(flags, 'login_google') && (<button onClick={google} style={{ height: 58, border: 0, borderRadius: 16, background: '#FFFFFF', color: '#65103B', fontSize: 18, fontWeight: 600, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10 }}><GoogleIco />{tx.google}</button>)}
               <button onClick={() => setEmail(true)} style={{ height: 58, border: '2px solid #FFFFFF', borderRadius: 16, background: 'transparent', color: '#FFFFFF', fontSize: 18, fontWeight: 600, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10 }}><MailIco c="#FFFFFF" />{lang === 'en' ? 'Continue with email' : lang === 'es' ? 'Continuar con e-mail' : 'Continuar com e-mail'}</button>
-              <button onClick={entrarVisitante} style={{ height: 46, border: 0, background: 'transparent', color: '#FFFFFF', fontSize: 17, fontWeight: 600, textDecoration: 'underline' }}>{tx.semCadastro}</button>
             </>
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
