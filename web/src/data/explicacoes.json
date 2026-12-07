@@ -1,36 +1,1202 @@
 {
-"1001":"A Espanha é uma monarquia parlamentar: o rei é o chefe de Estado e quem governa é o Governo, que sai do Parlamento. Não é república nem federação.",
-"1002":"A lei fundamental da Espanha é a Constituição de 1978. \"Ley básica\" é pegadinha.",
-"1003":"Segundo a Constituição, a soberania nacional está no povo espanhol, e é dele que vêm todos os poderes do Estado.",
-"1004":"O Instituto de las Mujeres é um organismo público espanhol, ligado ao Ministério de Igualdade.",
-"1009":"Os três poderes são o executivo, o legislativo e o judicial. Igual ao Brasil.",
-"1011":"O chefe de Estado é o rei. O presidente do Governo comanda o Executivo, mas não é o chefe de Estado. É a diferença que mais confunde brasileiro.",
-"1013":"Adolfo Suárez foi o primeiro presidente do Governo da democracia, depois do fim do franquismo. Rajoy e Zapatero vieram bem depois.",
-"1016":"O Senado é a câmara de representação territorial. O Congresso dos Deputados representa a população.",
-"1018":"A Constituição foi aprovada pelos espanhóis em referendo, em 6 de dezembro de 1978.",
-"1024":"As Cortes Generales (Congresso + Senado) representam o povo espanhol.",
-"1027":"A Espanha tem 17 comunidades autônomas, além das cidades autônomas de Ceuta e Melilla.",
-"1045":"A democracia foi restaurada com o rei Juan Carlos I, depois da morte de Franco.",
-"1069":"O rei atual é Felipe VI, filho de Juan Carlos I.",
-"1097":"A Espanha tem 50 províncias.",
-"1112":"Na Espanha se vota a partir dos 18 anos. Diferente do Brasil, não existe voto aos 16.",
-"1116":"O Congresso dos Deputados tem 350 membros.",
-"2001":"Falso. A Espanha não tem religião oficial e ninguém é obrigado a praticar uma.",
-"2002":"Falso. Quem vira espanhol passa a ter os mesmos direitos de qualquer espanhol, inclusive o voto, sem prazo de espera.",
-"2010":"Verdadeiro. O sigilo das comunicações é garantido, a não ser que um juiz decida o contrário.",
-"2021":"Falso. A Espanha é um Estado aconfessional: não existe religião oficial.",
-"3001":"Cáceres e Badajoz são as duas províncias da Extremadura.",
-"3005":"O parque nacional de Ordesa y Monte Perdido fica nos Pirineus de Aragão.",
-"3010":"O Júcar deságua no Mediterrâneo. O Tajo e o Duero atravessam Portugal e vão para o Atlântico.",
-"3024":"A capital da Extremadura é Mérida, mesmo sendo menor que Cáceres e Badajoz. Pegadinha clássica.",
-"4001":"Sancho Panza é o escudeiro de Dom Quixote. Don Juan e Doña Inés são personagens de outra obra.",
-"4010":"A Mesquita de Córdoba é Patrimônio da Humanidade.",
-"4020":"La Liga e a Copa del Rey são competições de futebol.",
-"4024":"Na virada do ano os espanhóis comem 12 uvas, uma a cada badalada da meia-noite.",
-"5001":"O estrangeiro precisa da TIE (Tarjeta de Identidad de Extranjero). O DNI é só para espanhóis.",
-"5004":"A idade mínima para dirigir carro na Espanha é 18 anos.",
-"5027":"O pequeno comércio costuma fechar aos domingos.",
-"5052":"O 112 é o número único para qualquer emergência na Espanha e na União Europeia.",
-"5063":"Quem defende uma tese de doutorado recebe o título de Doutor.",
-"5082":"O Informe de vida laboral mostra todo o tempo que você contribuiu para a Seguridad Social."
+"1001": {
+"p": "O rei é o chefe de Estado, mas quem governa é o Governo, escolhido pelo Parlamento. Por isso é monarquia e parlamentar ao mesmo tempo. A Espanha não é federação: é dividida em comunidades autônomas.",
+"l": "Rei que reina, Parlamento que governa: monarquia parlamentar."
+},
+"1002": {
+"p": "A norma que está acima de todas as outras leis se chama Constituição. A atual foi aprovada em 1978, depois do fim da ditadura de Franco.",
+"l": "No Brasil também é Constituição. \"Ley básica\" é pegadinha."
+},
+"1003": {
+"p": "O artigo 1 da Constituição diz que a soberania nacional está no povo espanhol, e é dele que saem todos os poderes do Estado. Governo e Congresso só exercem o poder em nome do povo.",
+"l": "Democracia: o poder vem do povo."
+},
+"1004": {
+"p": "O Instituto de las Mujeres é um órgão do governo espanhol, ligado ao Ministério de Igualdade. Trabalha pela igualdade entre mulheres e homens dentro da Espanha.",
+"l": "Tem nome em espanhol e trabalha na Espanha: é espanhol, não europeu nem ONG."
+},
+"1005": {
+"p": "A sede eletrônica é o site oficial da Administração para fazer trâmites pela internet. Funciona 24 horas por dia, todos os dias do ano, inclusive fins de semana.",
+"l": "Internet não fecha: sede eletrônica é 24 horas."
+},
+"1006": {
+"p": "O artigo 3 da Constituição diz que o castelhano é a língua oficial de todo o Estado. Nas comunidades com língua própria, as duas são oficiais ao mesmo tempo, mas o castelhano vale em todo lugar.",
+"l": "Castelhano vale de norte a sul. Portugal fica fora: a península não é só Espanha."
+},
+"1007": {
+"p": "A Polícia Foral é a polícia própria de Navarra, ou seja, de uma comunidade autônoma. A Guardia Civil atua em toda a Espanha e a polícia local, só no município.",
+"l": "\"Foral\" vem dos foros, os direitos históricos de Navarra."
+},
+"1008": {
+"p": "O Cuerpo Nacional de Policía atua em todo o território. Mossos d'Esquadra (Catalunha) e Polícia Foral (Navarra) são polícias de uma comunidade só.",
+"l": "Nacional = nação inteira."
+},
+"1009": {
+"p": "A Constituição divide o poder em três: o legislativo faz as leis, o executivo governa e o judicial julga. A ideia, de Montesquieu, é um poder vigiar o outro.",
+"l": "Os mesmos três poderes do Brasil."
+},
+"1010": {
+"p": "Uma lei de 1981 manda a bandeira da Espanha ficar do lado de fora e em lugar de destaque em todos os edifícios públicos, todos os dias, e não só em feriados.",
+"l": "Prédio público espanhol tem bandeira o ano inteiro."
+},
+"1011": {
+"p": "O chefe de Estado é o rei, hoje Felipe VI. O presidente do Governo é o chefe do governo, quem governa no dia a dia.",
+"l": "Na Espanha, chefe de Estado e chefe de governo são pessoas diferentes; no Brasil, o presidente é os dois."
+},
+"1012": {
+"p": "A saúde pública foi transferida do Estado para as comunidades autônomas; a última transferência foi em 2002. Cada comunidade tem seu serviço de saúde, como o SERMAS em Madri.",
+"l": "O cartão de saúde é emitido pela sua comunidade, não pelo Estado."
+},
+"1013": {
+"p": "Adolfo Suárez presidiu o Governo de 1976 a 1981 e foi o primeiro eleito nas eleições democráticas de 1977. Ele conduziu a Transição depois de Franco.",
+"l": "O aeroporto de Madri se chama Adolfo Suárez Madrid-Barajas em homenagem a ele."
+},
+"1014": {
+"p": "Quem interpreta a Constituição e decide se uma lei está de acordo com ela é o Tribunal Constitucional, que fica fora do poder judicial comum.",
+"l": "Dúvida sobre a Constituição vai para o Tribunal Constitucional, como o STF no Brasil."
+},
+"1015": {
+"p": "O artigo 56 da Constituição diz que o rei arbitra e modera o funcionamento regular das instituições. Ele não governa, mas é o árbitro que garante que tudo funcione.",
+"l": "Rei = árbitro: modera, não manda."
+},
+"1016": {
+"p": "O Senado é a câmara de representação territorial: representa províncias, ilhas e comunidades autônomas. O Congresso representa a população.",
+"l": "Senado = território; Congresso = pessoas."
+},
+"1017": {
+"p": "Para fazer trâmites pela internet, a Administração precisa ter certeza de quem você é. Isso se faz com uma identificação eletrônica, como o certificado digital ou o sistema Cl@ve.",
+"l": "Na internet, a assinatura também precisa ser eletrônica."
+},
+"1018": {
+"p": "A Constituição foi aprovada pelo povo em referendo no dia 6 de dezembro de 1978. Por isso 6 de dezembro é feriado nacional, o Dia da Constituição.",
+"l": "6 de dezembro: o povo votou sim à Constituição."
+},
+"1019": {
+"p": "Cada comunidade autônoma tem seu Estatuto de Autonomia, a sua lei principal, abaixo apenas da Constituição. Ele define as instituições e as competências da comunidade.",
+"l": "Estatuto de Autonomia é a \"constituição\" de cada comunidade."
+},
+"1020": {
+"p": "O que está perto do cidadão, como piscinas, ginásios, bibliotecas e centros culturais municipais, é responsabilidade do ayuntamiento, a prefeitura.",
+"l": "Piscina do bairro é coisa da prefeitura."
+},
+"1021": {
+"p": "O artigo 97 da Constituição dá ao Governo a direção da administração civil e militar e da defesa do Estado. O ministro da Defesa faz parte do Governo.",
+"l": "Quem administra o exército é o Governo; o rei tem o comando supremo simbólico."
+},
+"1022": {
+"p": "Nas Ilhas Baleares, cada ilha tem um Consell insular, que faz o papel da diputación provincial. Os Cabildos são o equivalente nas Canárias.",
+"l": "Baleares = Consells; Canárias = Cabildos. B de Baleares, C de Canárias, na ordem do alfabeto."
+},
+"1023": {
+"p": "Barcelona tem cerca de 1,7 milhão de habitantes e é a segunda maior cidade da Espanha, depois de Madri. Sevilha e Saragoça têm menos da metade disso.",
+"l": "Pódio das cidades: Madri, Barcelona, Valência."
+},
+"1024": {
+"p": "As Cortes Generales (Congresso e Senado) representam o povo espanhol, que elege seus membros. Elas não representam os partidos nem os ministros.",
+"l": "Quem vota escolhe as Cortes, então elas representam quem vota."
+},
+"1025": {
+"p": "Congresso e Senado formam as Cortes Generales, que fazem as leis. Fazer leis é o poder legislativo.",
+"l": "Legislativo vem de \"lei\": quem faz a lei."
+},
+"1026": {
+"p": "A Iniciativa Legislativa Popular permite que os cidadãos levem uma proposta de lei ao Congresso com pelo menos 500.000 assinaturas.",
+"l": "Meio milhão de assinaturas: 500 mil."
+},
+"1027": {
+"p": "A Espanha tem 17 comunidades autônomas, além das cidades autônomas de Ceuta e Melilla.",
+"l": "17 comunidades + 2 cidades autônomas."
+},
+"1028": {
+"p": "A bandeira tem três faixas horizontais, vermelha, amarela e vermelha, e a amarela tem o dobro da largura. Foi escolhida por Carlos III em 1785 para os navios espanhóis serem vistos de longe no mar.",
+"l": "As cores da bandeira são as da logo do MiNacionalidad."
+},
+"1029": {
+"p": "O Governo da Espanha fica em Madri, a capital. O presidente mora e trabalha no Palácio da Moncloa, em Madri.",
+"l": "Capital = sede do Governo = Madri."
+},
+"1030": {
+"p": "A bandeira azul com 12 estrelas amarelas é a da União Europeia. As 12 estrelas não são o número de países: representam união e perfeição.",
+"l": "A Espanha está na UE desde 1986, e as estrelas continuam 12."
+},
+"1031": {
+"p": "Nas eleições municipais votam-se as listas de vereadores (concejales) de cada município, e eles escolhem o prefeito (alcalde). Ministros não são eleitos pelo voto direto.",
+"l": "Município = alcalde e concejales."
+},
+"1032": {
+"p": "No País Basco, a língua cooficial é o euskera (basco), uma das línguas mais antigas da Europa e sem parentesco com o latim. Bable é de Astúrias e aragonês é de Aragão.",
+"l": "Euskera, Euskadi: os dois começam com Eusk."
+},
+"1033": {
+"p": "O artigo 3 da Constituição diz que todos os espanhóis têm o dever de conhecer o castelhano, a língua oficial do Estado, e o direito de usá-lo.",
+"l": "Castelhano: dever de conhecer e direito de usar."
+},
+"1034": {
+"p": "O aranês é a variante do occitano falada no Vale de Aran, nos Pirineus da Catalunha. Lá é oficial, junto com o catalão e o castelhano.",
+"l": "Aranês vem de Aran, um vale da Catalunha."
+},
+"1035": {
+"p": "Cada comunidade autônoma tem três instituições: a assembleia legislativa (o parlamento regional), o conselho de governo e o presidente.",
+"l": "É uma Espanha em miniatura: parlamento, governo e presidente."
+},
+"1036": {
+"p": "O galego é cooficial na Galícia. O aragonês e o \"murciano\" não são línguas cooficiais em nenhuma comunidade.",
+"l": "Línguas cooficiais: catalão, valenciano, galego, euskera e aranês."
+},
+"1037": {
+"p": "O Instituto Cervantes, criado em 1991, ensina espanhol e divulga a cultura hispânica no mundo. É ele que organiza o CCSE e o DELE.",
+"l": "É o mesmo instituto que faz a sua prova."
+},
+"1038": {
+"p": "A Real Academia Española, fundada em 1713, define as regras da língua e publica o dicionário. O lema dela é \"Limpia, fija y da esplendor\".",
+"l": "Dúvida de ortografia se resolve na RAE."
+},
+"1039": {
+"p": "O presidente do Governo mora no Palácio da Moncloa, em Madri. A Zarzuela é a casa do rei, e o Palácio Real é usado só em cerimônias.",
+"l": "MOncloa = Ministros; ZarZuela = rei."
+},
+"1040": {
+"p": "As Forças Armadas são o Exército de Terra, a Armada e o Exército do Ar e do Espaço. A Guardia Civil tem natureza militar, mas é força de segurança, não Forças Armadas.",
+"l": "Terra, Mar e Ar."
+},
+"1041": {
+"p": "O Governo é formado pelo presidente, pelos vice-presidentes e pelos ministros. Vereadores e prefeitos são da administração local.",
+"l": "Governo = presidente + ministros."
+},
+"1042": {
+"p": "O artigo 1 da Constituição define a Espanha como um Estado social e democrático de Direito: garante direitos sociais, eleições livres e lei acima de todos.",
+"l": "Social, democrático e de Direito: são as três palavras do artigo 1."
+},
+"1043": {
+"p": "PP é o Partido Popular. PIB é o Produto Interno Bruto e UE é a União Europeia.",
+"l": "Quem tem \"Partido\" no nome é partido político."
+},
+"1044": {
+"p": "A herdeira do trono tem o título de Princesa de Astúrias, usado desde 1388. Hoje é a princesa Leonor, filha de Felipe VI.",
+"l": "Leonor é a Princesa de Astúrias, o mesmo título que dá nome aos prêmios de Oviedo."
+},
+"1045": {
+"p": "Juan Carlos I virou rei em 1975, com a morte de Franco, e conduziu a Transição para a democracia.",
+"l": "Juan Carlos I é o pai de Felipe VI."
+},
+"1046": {
+"p": "A Constituição foi aprovada em referendo no dia 6 de dezembro de 1978 e está em vigor desde então.",
+"l": "1978: três anos depois da morte de Franco, em 1975."
+},
+"1047": {
+"p": "Todas as 17 comunidades autônomas têm bandeira própria, definida no seu Estatuto de Autonomia, e ela é usada junto com a da Espanha.",
+"l": "Todas: cada uma tem a sua."
+},
+"1048": {
+"p": "O Defensor del Pueblo recebe reclamações de qualquer pessoa sobre o mau funcionamento da Administração e investiga de forma independente.",
+"l": "É o ouvidor do povo: \"defensor do povo\"."
+},
+"1049": {
+"p": "A Espanha tem cerca de 506.000 km² e é o segundo maior país da União Europeia, atrás apenas da França.",
+"l": "França primeiro, Espanha em segundo."
+},
+"1050": {
+"p": "A Espanha faz parte do Fundo Monetário Internacional desde 1958. CEI e União Econômica Euroasiática reúnem países da antiga União Soviética.",
+"l": "Espanha está no FMI, na ONU, na UE e na OTAN."
+},
+"1051": {
+"p": "A Administração tem três níveis: central (o Estado), autonômico (as comunidades) e local (municípios e províncias).",
+"l": "Do maior para o menor: Estado, comunidade, município."
+},
+"1052": {
+"p": "O poder legislativo são as Cortes: deputados no Congresso e senadores no Senado. Os ministros são do executivo e os juízes, do judicial.",
+"l": "Quem faz a lei é quem foi eleito para o Parlamento."
+},
+"1053": {
+"p": "O rei mora no Palácio da Zarzuela, nos arredores de Madri. A Moncloa é a casa do presidente do Governo e La Moneda fica no Chile.",
+"l": "Zarzuela = rei; Moncloa = presidente."
+},
+"1054": {
+"p": "O nome oficial do Parlamento é Cortes Generales, formado por duas câmaras: o Congresso dos Deputados e o Senado.",
+"l": "Cortes Generales = Congresso + Senado."
+},
+"1055": {
+"p": "ICEX, Instituto de las Mujeres e Direção-Geral de Trânsito (DGT) estão ligados a ministérios: Comércio, Igualdade e Interior.",
+"l": "A DGT é do Ministério do Interior."
+},
+"1056": {
+"p": "A Constituição permite que homens e mulheres reinem. A princesa Leonor, filha de Felipe VI, será rainha.",
+"l": "Leonor será rainha: mulheres podem reinar."
+},
+"1057": {
+"p": "O Tribunal de Cuentas fiscaliza as contas públicas e depende diretamente das Cortes Generales, para ser independente do Governo que gasta o dinheiro.",
+"l": "Quem fiscaliza o Governo não pode depender do Governo."
+},
+"1058": {
+"p": "Na ordem de protocolo, depois do rei e do presidente do Governo vem o presidente do Congresso dos Deputados.",
+"l": "Rei, presidente do Governo, presidente do Congresso."
+},
+"1059": {
+"p": "Nas Ilhas Baleares, o catalão é cooficial com o castelhano. O galego é da Galícia e o euskera, do País Basco.",
+"l": "Baleares ficam em frente à Catalunha e falam catalão."
+},
+"1060": {
+"p": "O artigo 1 da Constituição lista os valores superiores: liberdade, justiça, igualdade e pluralismo político.",
+"l": "LIJIP: Liberdade, Justiça, Igualdade e Pluralismo."
+},
+"1061": {
+"p": "Muitas leis definem as regras gerais e precisam de normas de desenvolvimento, os regulamentos, para funcionar na prática.",
+"l": "A lei diz o quê; o regulamento diz como."
+},
+"1062": {
+"p": "A Espanha tem cerca de 49 milhões de habitantes, segundo o INE, o que arredonda para uns 50 milhões.",
+"l": "Quase 50 milhões, um pouco menos que a Colômbia."
+},
+"1063": {
+"p": "O Consejo de Estado é o órgão consultivo supremo do Governo: dá pareceres sobre leis e decisões importantes. O Tribunal Constitucional julga; não aconselha.",
+"l": "\"Consejo\" = conselho: quem aconselha."
+},
+"1064": {
+"p": "O artigo 97 da Constituição diz que o Governo dirige a política interior e exterior. O rei não governa e o Congresso controla o Governo.",
+"l": "Política, interior ou exterior, é com o Governo."
+},
+"1065": {
+"p": "O Defensor del Pueblo é um alto comissionado das Cortes Generales, eleito por elas, e não pelo Governo.",
+"l": "Defensor do Povo e Tribunal de Cuentas dependem das Cortes."
+},
+"1066": {
+"p": "O Instituto Etxepare divulga o euskera e a cultura basca. O nome homenageia Bernat Etxepare, autor do primeiro livro impresso em basco, em 1545.",
+"l": "Nome em basco, missão em basco."
+},
+"1067": {
+"p": "Málaga tem quase 600.000 habitantes e é a sexta maior cidade da Espanha. Cádiz e Albacete são bem menores.",
+"l": "Málaga está entre as 10 maiores: tem aeroporto grande e muito turismo."
+},
+"1068": {
+"p": "Qualquer cidadão pode fazer trâmites pela internet, com a identificação eletrônica. Não precisa ser juiz nem advogado.",
+"l": "Trâmite online é para todo mundo."
+},
+"1069": {
+"p": "O rei atual é Felipe VI, desde 2014. Juan Carlos I é o pai dele e Alfonso XIII, o bisavô.",
+"l": "Felipe VI: seis, o atual."
+},
+"1070": {
+"p": "O Consejo General del Poder Judicial (CGPJ) é o órgão de governo de juízes e magistrados: nomeia, promove e cuida da disciplina deles.",
+"l": "Governo dos juízes = Conselho Geral do Poder Judicial."
+},
+"1071": {
+"p": "O Governo prepara o orçamento, mas quem aprova é o Parlamento, as Cortes Generales, para controlar como o dinheiro público será gasto.",
+"l": "Governo propõe, Cortes aprovam."
+},
+"1072": {
+"p": "A Constituição é a lei fundamental, a mais importante. Nenhuma outra lei pode ir contra ela.",
+"l": "Fundamental = fundação, a base de tudo."
+},
+"1073": {
+"p": "As Cortes Generales são formadas por duas câmaras: o Congresso dos Deputados e o Senado.",
+"l": "Cortes = Congresso + Senado."
+},
+"1074": {
+"p": "O poder legislativo (Congresso e Senado) elabora e aprova as leis.",
+"l": "Legislativo, de lei."
+},
+"1075": {
+"p": "O artigo 8 da Constituição dá às Forças Armadas a missão de defender a soberania, a independência e a integridade territorial da Espanha.",
+"l": "Fronteira atacada de fora é com as Forças Armadas."
+},
+"1076": {
+"p": "Desde 1989, quando foi para Angola, a Espanha participa de missões de paz da ONU, os \"capacetes azuis\".",
+"l": "Capacete azul = ONU."
+},
+"1077": {
+"p": "A Guardia Civil vigia costas, fronteiras, portos e aeroportos, além das estradas e das zonas rurais.",
+"l": "Guardia Civil = campo, estrada e fronteira."
+},
+"1078": {
+"p": "O controle de passaportes nas fronteiras é feito pela Polícia Nacional, que também cuida de DNI, estrangeiros e imigração.",
+"l": "Passaporte e documento: Polícia Nacional. É ela que faz o seu TIE."
+},
+"1079": {
+"p": "José María Aznar, do PP, foi presidente do Governo de 1996 a 2004. Manuel Fraga fundou a Alianza Popular, mas nunca foi presidente, e Yolanda Díaz é vice-presidente.",
+"l": "Aznar governou na virada do milênio."
+},
+"1080": {
+"p": "A polícia da Catalunha se chama Mossos d'Esquadra, um corpo com origem no século XVIII. A Ertzaintza é a do País Basco.",
+"l": "Mossos = Catalunha; Ertzaintza = Euskadi."
+},
+"1081": {
+"p": "A polícia do País Basco é a Ertzaintza. O nome vem do basco: \"herri\" (povo) + \"zain\" (guardião).",
+"l": "Ertzaintza começa com E, de Euskadi."
+},
+"1082": {
+"p": "Felipe VI é rei desde junho de 2014, quando seu pai, Juan Carlos I, abdicou.",
+"l": "Felipe VI desde 2014, ano da Copa do Mundo no Brasil."
+},
+"1083": {
+"p": "Dentro das cidades e povoados, o trânsito é controlado pela Polícia Local, que depende da prefeitura.",
+"l": "Rua da cidade = Polícia Local; estrada = Guardia Civil."
+},
+"1084": {
+"p": "Qualquer pessoa pode reclamar ao Defensor del Pueblo, espanhola ou estrangeira, com ou sem residência e de qualquer idade.",
+"l": "Defensor do Povo atende todo mundo."
+},
+"1085": {
+"p": "Na Espanha votar é um direito, não uma obrigação: quem não vota não leva multa.",
+"l": "Diferente do Brasil, onde o voto é obrigatório."
+},
+"1086": {
+"p": "Nas estradas, o trânsito é vigiado pela Agrupação de Trânsito da Guardia Civil.",
+"l": "Estrada = Guardia Civil."
+},
+"1087": {
+"p": "Quem arrecada os impostos é a Agencia Tributaria (AEAT), que também recebe a declaração de renda.",
+"l": "A Agencia Tributaria é a Receita Federal espanhola."
+},
+"1088": {
+"p": "As leis nacionais são publicadas no Boletín Oficial del Estado (BOE), que vem da antiga Gaceta de Madrid, de 1661.",
+"l": "BOE é o Diário Oficial da Espanha."
+},
+"1089": {
+"p": "Cada ilha das Canárias tem um Cabildo, o órgão de governo da ilha. Nas Baleares, o equivalente são os Consells insulares.",
+"l": "Canárias = Cabildos."
+},
+"1090": {
+"p": "Impostos se pagam online na sede eletrônica. DNI e passaporte exigem ir pessoalmente, por causa de foto e digitais.",
+"l": "Documento com digital é presencial; imposto é online."
+},
+"1091": {
+"p": "O 060 é o telefone de informação da Administração Geral do Estado. O 010 costuma ser o da prefeitura e o 091, o da Polícia Nacional.",
+"l": "060: o número da Administração."
+},
+"1092": {
+"p": "A Espanha é organizada em comunidades autônomas, além de províncias e municípios. Cantões são da Suíça e estados federais, da Alemanha ou do Brasil.",
+"l": "Espanha = comunidades autônomas."
+},
+"1093": {
+"p": "O pluralismo político é um valor da Constituição, então existem muitos partidos, como PSOE, PP, Vox, Sumar e partidos regionais.",
+"l": "Democracia tem muitos partidos."
+},
+"1094": {
+"p": "O presidente do Governo é escolhido no Congresso dos Deputados, na votação de investidura. Os cidadãos votam nos deputados, não diretamente no presidente.",
+"l": "Investidura acontece no Congresso."
+},
+"1095": {
+"p": "O artigo 62 da Constituição dá ao rei o comando supremo das Forças Armadas. Na prática, quem dirige a defesa é o Governo.",
+"l": "Rei: mando supremo das Forças Armadas."
+},
+"1096": {
+"p": "O delegado do Governo representa o Governo da Espanha em cada comunidade autônoma. O presidente da comunidade representa a própria comunidade.",
+"l": "Delegado = representa o Estado lá."
+},
+"1097": {
+"p": "A Espanha tem 50 províncias, uma divisão criada em 1833 que dura até hoje.",
+"l": "50 províncias e 17 comunidades."
+},
+"1098": {
+"p": "O ensino das línguas cooficiais, como catalão, galego e euskera, é competência de cada comunidade autônoma.",
+"l": "Língua própria = comunidade própria."
+},
+"1099": {
+"p": "O poder executivo, que governa e executa as leis, é do Governo do Estado.",
+"l": "Executivo executa: o Governo."
+},
+"1100": {
+"p": "O Parlamento é bicameral: o Congresso dos Deputados e o Senado.",
+"l": "Duas câmaras, como no Brasil."
+},
+"1101": {
+"p": "Água encanada e iluminação pública são serviços básicos do município, por isso cabem à prefeitura.",
+"l": "O poste da sua rua é da prefeitura."
+},
+"1102": {
+"p": "Nacionalidade, imigração, emigração e estrangeiros são competência exclusiva do Estado, pelo artigo 149 da Constituição.",
+"l": "Sua nacionalidade é decidida pelo Estado, em Madri."
+},
+"1103": {
+"p": "Até hoje nenhuma mulher foi presidenta do Governo da Espanha. Já houve vice-presidentas.",
+"l": "Presidenta do Governo: nenhuma até agora."
+},
+"1104": {
+"p": "As relações internacionais são competência exclusiva do Estado: embaixadas e tratados são assunto do Governo central.",
+"l": "Falar com outros países é coisa do Estado."
+},
+"1105": {
+"p": "O ayuntamiento, a prefeitura, é formado pelo alcalde e pelos concejales. Deputados e senadores são das Cortes.",
+"l": "Prefeitura = alcalde + concejales."
+},
+"1106": {
+"p": "O governo de uma comunidade é formado pelo presidente e pelos conselheiros (consejeros). Ministros são só do Governo central.",
+"l": "Comunidade tem consejeros; o Estado tem ministros."
+},
+"1107": {
+"p": "O órgão de governo do município é o ayuntamiento, a prefeitura. A diputación governa a província e o cabildo, a ilha.",
+"l": "Município = ayuntamiento."
+},
+"1108": {
+"p": "As províncias são governadas pelas diputaciones provinciales, menos nas ilhas, que têm cabildos e consells.",
+"l": "Província = diputación."
+},
+"1109": {
+"p": "O órgão superior do poder executivo é o Governo. As Cortes são o legislativo e as Forças Armadas não governam.",
+"l": "Executivo máximo = Governo."
+},
+"1110": {
+"p": "O espanhol também se chama castelhano porque nasceu em Castela, na Idade Média. Aragonês e leonês são outras falas antigas.",
+"l": "Castelhano vem de Castela."
+},
+"1111": {
+"p": "Nas eleições europeias escolhem-se os eurodeputados, os membros do Parlamento Europeu. A Espanha elege 61.",
+"l": "Parlamento Europeu = eurodeputados."
+},
+"1112": {
+"p": "O voto começa aos 18 anos, a maioridade na Espanha.",
+"l": "No Brasil é a partir dos 16; na Espanha, só aos 18."
+},
+"1113": {
+"p": "Alguns estrangeiros, como cidadãos da UE e de países com acordo de reciprocidade, podem votar nas eleições municipais.",
+"l": "Estrangeiro, quando vota, é no município."
+},
+"1114": {
+"p": "O Tribunal de Cuentas fiscaliza receitas e gastos do Estado. A Agencia Tributaria arrecada e o Banco de España cuida do sistema financeiro.",
+"l": "Quem confere as contas é o Tribunal de Cuentas."
+},
+"1115": {
+"p": "Nas eleições gerais elegem-se deputados e senadores, as Cortes Generales.",
+"l": "Gerais = Cortes Generales."
+},
+"1116": {
+"p": "O Congresso dos Deputados tem 350 membros.",
+"l": "350 cadeiras no Congresso."
+},
+"1117": {
+"p": "Municípios e províncias formam a Administração local, o nível mais próximo do cidadão.",
+"l": "Local = municípios e províncias."
+},
+"1118": {
+"p": "A Andaluzia é a comunidade mais populosa, com cerca de 8,5 milhões de habitantes, à frente da Catalunha e de Madri.",
+"l": "Andaluzia: a maior em gente."
+},
+"1119": {
+"p": "Os sindicatos defendem os trabalhadores. Os dois maiores da Espanha são CCOO e UGT.",
+"l": "Sindicato = trabalhador."
+},
+"1120": {
+"p": "Quem elege o presidente do Governo é o Congresso dos Deputados, na votação de investidura.",
+"l": "Investidura no Congresso; depois, o rei o nomeia."
+},
+"2001": {
+"p": "A Espanha é um Estado laico: o artigo 16 da Constituição garante a liberdade religiosa, inclusive a de não ter religião. Ninguém é obrigado a praticar nenhuma.",
+"l": "Liberdade religiosa inclui não ter religião."
+},
+"2002": {
+"p": "Quem vira espanhol, por residência ou de outro jeito, tem os mesmos direitos de quem nasceu espanhol, inclusive votar logo na eleição seguinte. Não existe espera de três anos.",
+"l": "Espanhol é espanhol: votou desde o primeiro dia."
+},
+"2003": {
+"p": "O artigo 15 da Constituição proíbe a tortura e as penas ou tratos desumanos e aboliu a pena de morte.",
+"l": "Artigo 15: direito à vida e à integridade."
+},
+"2004": {
+"p": "O artigo 6 da Constituição exige que a estrutura interna e o funcionamento dos partidos sejam democráticos.",
+"l": "Partido que pede voto tem de ser democrático por dentro."
+},
+"2005": {
+"p": "O artigo 16 diz que ninguém pode ser obrigado a declarar sua ideologia, religião ou crenças.",
+"l": "O que você pensa e em que acredita é só seu."
+},
+"2006": {
+"p": "O artigo 19 garante o direito de entrar e sair da Espanha livremente. A lei não pode limitar isso por motivos políticos ou ideológicos.",
+"l": "Ninguém fica preso no país pelo que pensa."
+},
+"2007": {
+"p": "O ensino primário, dos 6 aos 12 anos, é obrigatório e gratuito na escola pública.",
+"l": "Primária: dos 6 aos 12, obrigatória e grátis."
+},
+"2008": {
+"p": "O artigo 47 da Constituição reconhece o direito a uma moradia digna e adequada. É um princípio que orienta os governos, mas não dá uma casa automática.",
+"l": "Artigo 47: moradia digna."
+},
+"2009": {
+"p": "O domicílio é inviolável (artigo 18). A polícia só entra com autorização do morador, ordem judicial ou em flagrante delito.",
+"l": "Casa só se entra com permissão, ordem do juiz ou flagrante."
+},
+"2010": {
+"p": "O artigo 18 garante o sigilo das comunicações, como telefone, cartas e mensagens. Só um juiz pode autorizar quebrá-lo.",
+"l": "Grampo só com ordem do juiz."
+},
+"2011": {
+"p": "O artigo 22 reconhece o direito de associação: qualquer um pode criar ou entrar em associações com fins legais.",
+"l": "Associar-se é livre."
+},
+"2012": {
+"p": "O artigo 20 garante a liberdade de cátedra: o professor ensina com liberdade, respeitando a Constituição.",
+"l": "Liberdade de cátedra = liberdade do professor."
+},
+"2013": {
+"p": "A Constituição reconhece direitos fundamentais também para os estrangeiros. Muitos, como vida, liberdade e tutela judicial, valem para todas as pessoas.",
+"l": "Direitos fundamentais protegem você antes mesmo de virar espanhol."
+},
+"2014": {
+"p": "O artigo 118 obriga a cumprir as sentenças e a colaborar com juízes e tribunais quando eles pedirem, por exemplo como testemunha.",
+"l": "Juiz chamou, tem de colaborar."
+},
+"2015": {
+"p": "A lei de proteção de dados (e o RGPD europeu) limita quem pode acessar e usar seus dados pessoais.",
+"l": "Seus dados são seus: é a LGPD da Europa."
+},
+"2016": {
+"p": "A liberdade de imprensa existe, mas o artigo 20 coloca como limites o direito à honra, à intimidade e à própria imagem.",
+"l": "Pode informar, mas não pode difamar."
+},
+"2017": {
+"p": "Separação e divórcio são regulados por lei, pelo Código Civil. O divórcio é legal na Espanha desde 1981.",
+"l": "Divórcio na Espanha: lei de 1981."
+},
+"2018": {
+"p": "A saúde pública é para toda a população, e não só para quem tem mais de 65 anos.",
+"l": "Saúde pública é universal, como o SUS."
+},
+"2019": {
+"p": "O artigo 14 garante que todos são iguais perante a lei, sem discriminação por sexo.",
+"l": "Artigo 14: igualdade."
+},
+"2020": {
+"p": "O ensino obrigatório tem duas etapas: primária (6 a 12 anos) e ESO, a Educação Secundária Obrigatória (12 a 16).",
+"l": "Obrigatório dos 6 aos 16: primária + ESO."
+},
+"2021": {
+"p": "A Espanha não tem religião oficial: o artigo 16 diz que nenhuma confissão terá caráter estatal.",
+"l": "Estado laico: nenhuma religião oficial."
+},
+"2022": {
+"p": "A saúde pública é gratuita no momento do atendimento, porque é paga com impostos e contribuições.",
+"l": "Você não paga na consulta: já pagou nos impostos."
+},
+"2023": {
+"p": "O ensino básico é para todas as crianças, espanholas e estrangeiras, e é obrigatório e gratuito.",
+"l": "Escola é para todas as crianças."
+},
+"2024": {
+"p": "O direito de associação está no artigo 22 da Constituição.",
+"l": "Associação: direito reconhecido."
+},
+"2025": {
+"p": "O artigo 37 garante a força vinculante dos convênios coletivos, os acordos entre empresas e sindicatos.",
+"l": "Convênio coletivo tem força de lei entre as partes."
+},
+"2026": {
+"p": "O artigo 28 reconhece o direito de greve dos trabalhadores para defender seus interesses.",
+"l": "Greve é um direito."
+},
+"2027": {
+"p": "A liberdade ideológica vale em todo o território, sem exceção (artigo 16).",
+"l": "Direito fundamental não muda de região."
+},
+"2028": {
+"p": "A Seguridade Social é para todos e protege justamente quem está desempregado, com prestações como o seguro-desemprego (paro).",
+"l": "O desempregado é quem mais precisa da Seguridade Social."
+},
+"2029": {
+"p": "O artigo 45 reconhece o direito a um meio ambiente adequado e o dever de conservá-lo.",
+"l": "Direito e dever: aproveitar e cuidar."
+},
+"2030": {
+"p": "O artigo 43 manda os poderes públicos protegerem a saúde e fomentarem a educação física e o esporte.",
+"l": "Saúde e esporte, no mesmo artigo."
+},
+"2031": {
+"p": "O ensino básico é obrigatório e gratuito, como diz o artigo 27.",
+"l": "Básico = obrigatório e gratuito."
+},
+"2032": {
+"p": "O artigo 14 proíbe a discriminação por nascimento, raça, sexo, religião, opinião ou qualquer outra condição pessoal ou social.",
+"l": "\"Qualquer outra condição\": a lista não acaba."
+},
+"2033": {
+"p": "O artigo 19 garante a livre circulação: você pode viajar por todo o território sem pedir permissão.",
+"l": "Pode ir de Madri a Barcelona sem pedir nada."
+},
+"2034": {
+"p": "Os juízes são independentes e só obedecem à lei (artigo 117), não ao Governo.",
+"l": "Juiz segue a lei, não o Governo."
+},
+"2035": {
+"p": "O artigo 30 diz que, em casos de catástrofe ou calamidade pública, a lei pode impor deveres aos cidadãos para ajudar.",
+"l": "Em catástrofe, todos ajudam."
+},
+"2036": {
+"p": "O artigo 19 garante escolher livremente a residência dentro da Espanha.",
+"l": "Mora onde quiser."
+},
+"3001": {
+"p": "Cáceres e Badajoz são as duas províncias da Extremadura, no oeste, na fronteira com Portugal.",
+"l": "Extremadura tem só duas províncias: Cáceres e Badajoz."
+},
+"3002": {
+"p": "A capital da Comunidade Valenciana é Valência. Alicante e Castellón são as outras duas províncias.",
+"l": "O nome da comunidade já diz a capital."
+},
+"3003": {
+"p": "As Ilhas Baleares (Mallorca, Menorca, Ibiza e Formentera) ficam no Mediterrâneo, em frente à costa leste. As Canárias é que estão no Atlântico.",
+"l": "Baleares no Mediterrâneo; Canárias no Atlântico."
+},
+"3004": {
+"p": "A Meseta é a grande planície alta do centro da península, onde ficam Madri e as duas Castelas.",
+"l": "Meseta = mesa: plana e alta."
+},
+"3005": {
+"p": "O Parque Nacional de Ordesa y Monte Perdido fica nos Pirineus de Huesca, em Aragão.",
+"l": "Ordesa: Pirineus aragoneses."
+},
+"3006": {
+"p": "Guadalajara e Cuenca são províncias de Castilla-La Mancha, a terra de Dom Quixote.",
+"l": "La Mancha: Toledo, Cuenca, Guadalajara, Albacete, Ciudad Real."
+},
+"3007": {
+"p": "Santiago de Compostela é a capital da Galícia e o ponto final do Caminho de Santiago.",
+"l": "Caminho de Santiago termina na capital da Galícia."
+},
+"3008": {
+"p": "Almería é uma das oito províncias da Andaluzia, no sudeste, com o deserto de Tabernas.",
+"l": "Andaluzia: Almería, Cádiz, Córdoba, Granada, Huelva, Jaén, Málaga e Sevilha."
+},
+"3009": {
+"p": "A capital da Andaluzia é Sevilha, onde fica o governo andaluz.",
+"l": "Sevilha, terra da Giralda e da Feria de Abril."
+},
+"3010": {
+"p": "O Júcar deságua no Mediterrâneo, perto de Valência. Tejo e Douro vão para o Atlântico, passando por Portugal.",
+"l": "Tejo e Douro desembocam em Lisboa e no Porto, no Atlântico."
+},
+"3011": {
+"p": "O Aneto, com 3.404 metros, é a montanha mais alta dos Pirineus.",
+"l": "Aneto = topo dos Pirineus."
+},
+"3012": {
+"p": "Vitoria-Gasteiz é a sede do Governo e do Parlamento bascos.",
+"l": "Vitoria-Gasteiz tem nome duplo: castelhano e basco."
+},
+"3013": {
+"p": "A Espanha se divide em 17 comunidades autônomas e 2 cidades autônomas (Ceuta e Melilla).",
+"l": "Comunidades + cidades autônomas."
+},
+"3014": {
+"p": "O Parque Nacional de Aigüestortes i Estany de Sant Maurici fica nos Pirineus da Catalunha. O nome em catalão já dá a pista.",
+"l": "Nome em catalão = Catalunha."
+},
+"3015": {
+"p": "Ceuta e Melilla são as duas cidades espanholas no norte da África.",
+"l": "Ceuta e Melilla, sempre juntas."
+},
+"3016": {
+"p": "Madri tem clima continental: inverno frio e verão muito quente, porque fica no interior e longe do mar.",
+"l": "Longe do mar, o clima é extremo."
+},
+"3017": {
+"p": "O Guadalquivir passa por Córdoba e Sevilha e deságua no Atlântico, perto de Cádiz. O Manzanares passa por Madri e o Júcar vai para o Mediterrâneo.",
+"l": "Guadalquivir: Sevilha, saída para o Atlântico."
+},
+"3018": {
+"p": "Burgos faz parte de Castilla y León. Huesca é de Aragão e Guadalajara, de Castilla-La Mancha.",
+"l": "Burgos: catedral e Caminho de Santiago, em Castela e Leão."
+},
+"3019": {
+"p": "Huesca é uma das três províncias de Aragão, com Saragoça e Teruel.",
+"l": "Aragão: Huesca, Saragoça e Teruel."
+},
+"3020": {
+"p": "As Canárias têm clima subtropical: temperaturas amenas o ano todo, por estarem perto da África.",
+"l": "Canárias: primavera o ano inteiro."
+},
+"3021": {
+"p": "O Ebro é o maior rio que desemboca no Mediterrâneo, formando um delta na Catalunha. Douro e Tejo vão para o Atlântico.",
+"l": "Ebro deu nome à Península Ibérica."
+},
+"3022": {
+"p": "A Espanha é um dos países mais montanhosos da Europa, com muitas serras e uma altitude média alta.",
+"l": "Depois da Suíça, um dos mais montanhosos."
+},
+"3023": {
+"p": "O Parque Nacional de Monfragüe fica em Cáceres, na Extremadura, e é famoso pelas aves de rapina.",
+"l": "Monfragüe: Extremadura e abutres."
+},
+"3024": {
+"p": "A capital da Extremadura é Mérida, cidade romana com teatro antigo. Cáceres e Badajoz são as províncias.",
+"l": "Mérida: a pegadinha, porque não é nenhuma das duas províncias."
+},
+"4001": {
+"p": "Dom Quixote, o cavaleiro sonhador, viaja com seu escudeiro Sancho Panza, um camponês prático. Don Juan e Doña Inés são de outra obra, o Don Juan Tenorio.",
+"l": "Dom Quixote alto e magro; Sancho Panza baixo e gordinho: \"panza\" é barriga."
+},
+"4002": {
+"p": "Margarita Salas foi uma bioquímica que descobriu uma enzima usada no mundo todo para copiar DNA. Almudena Grandes era escritora e Montserrat Caballé, cantora de ópera.",
+"l": "Salas = laboratório: a cientista da lista."
+},
+"4003": {
+"p": "La casa de Bernarda Alba é a última peça de Federico García Lorca, terminada em 1936, pouco antes de ele ser assassinado na Guerra Civil.",
+"l": "Lorca: poeta e dramaturgo de Granada."
+},
+"4004": {
+"p": "Nada, de Carmen Laforet, ganhou o primeiro Prêmio Nadal em 1944 e retrata a Barcelona triste do pós-guerra.",
+"l": "Nada, Nadal: os dois começam com Nad."
+},
+"4005": {
+"p": "El amor brujo (1915) é do compositor andaluz Manuel de Falla e tem a famosa Danza ritual del fuego.",
+"l": "Falla, fuego: amor bruxo com dança do fogo."
+},
+"4006": {
+"p": "Na noite de 23 de junho, véspera de São João, acendem-se fogueiras, sobretudo nas praias, para celebrar o início do verão.",
+"l": "Como a festa junina, mas com fogueira na praia."
+},
+"4007": {
+"p": "O instrumento símbolo do flamenco é o violão (guitarra), junto com o cante e as palmas. A gaita é da Galícia e das Astúrias.",
+"l": "Paco de Lucía tocava flamenco no violão."
+},
+"4008": {
+"p": "Isabel Coixet é uma diretora de cinema catalã, ganhadora de vários prêmios Goya.",
+"l": "Coixet = câmera: diretora."
+},
+"4009": {
+"p": "Rosalía é a cantora espanhola mais famosa hoje no mundo, misturando flamenco e pop. Marisol e Lola Flores foram estrelas de décadas passadas.",
+"l": "Rosalía: a atual da lista."
+},
+"4010": {
+"p": "A Mesquita-Catedral de Córdoba foi construída no período muçulmano e é Patrimônio da Humanidade desde 1984.",
+"l": "Córdoba: mesquita com catedral dentro."
+},
+"4011": {
+"p": "A Alhambra, palácio dos reis muçulmanos nazaríes, fica em Granada.",
+"l": "Alhambra, Granada: as duas têm \"a\" muitas vezes."
+},
+"4012": {
+"p": "Pilar Miró modernizou o cinema espanhol com filmes críticos, como El crimen de Cuenca. Sara Baras é bailarina e Penélope Cruz, atriz.",
+"l": "Miró, \"mirar\": a diretora que olha com olhar crítico."
+},
+"4013": {
+"p": "El infinito en un junco, de Irene Vallejo, conta a história dos livros na Antiguidade e foi um enorme sucesso. El tiempo entre costuras é de María Dueñas.",
+"l": "Junco = papiro: um livro sobre livros."
+},
+"4014": {
+"p": "O CSIC é o maior órgão público de pesquisa científica da Espanha. A RAE cuida da língua e a SGAE, dos direitos autorais.",
+"l": "C de Científicas."
+},
+"4015": {
+"p": "Paco de Lucía foi um dos maiores violonistas de flamenco da história.",
+"l": "Paco de Lucía = violão."
+},
+"4016": {
+"p": "24 de dezembro é a Nochebuena, a ceia de Natal em família. Carnaval é em fevereiro e San Juan, em junho.",
+"l": "Nochebuena = noite boa, a véspera de Natal."
+},
+"4017": {
+"p": "A jota se dança e se canta em quase toda a Espanha, com origem em Aragão. A sardana é catalã e a muñeira, galega.",
+"l": "Jota está em todo lugar; as outras são regionais."
+},
+"4018": {
+"p": "Clara Campoamor defendeu nas Cortes, em 1931, o direito de voto das mulheres, que foi aprovado.",
+"l": "Clara Campoamor = voto feminino."
+},
+"4019": {
+"p": "Os villancicos são as canções típicas de Natal.",
+"l": "Villancico = canção de Natal."
+},
+"4020": {
+"p": "La Liga e a Copa del Rey são as grandes competições do futebol espanhol.",
+"l": "Real Madrid e Barça disputam a Liga."
+},
+"4021": {
+"p": "Vicente Aleixandre, poeta da Geração de 27, ganhou o Nobel de Literatura em 1977. Picasso era pintor.",
+"l": "Aleixandre: o poeta do Nobel de 1977."
+},
+"4022": {
+"p": "Os Sanfermines, em Pamplona, começam em 6 de julho e têm os encierros, as corridas diante dos touros, toda manhã a partir de 7 de julho.",
+"l": "Pamplona, julho, roupa branca e lenço vermelho."
+},
+"4023": {
+"p": "Teresa Perales (natação) e Daniel Molina (paratriatlo) são campeões paralímpicos. Perales é uma das atletas com mais medalhas paralímpicas da história.",
+"l": "Para-atletas: paralímpicos."
+},
+"4024": {
+"p": "À meia-noite de 31 de dezembro come-se uma uva a cada badalada do relógio, 12 no total, para ter sorte no ano novo.",
+"l": "12 badaladas, 12 uvas."
+},
+"4025": {
+"p": "A verbena é da pintora Maruja Mallo, da Geração de 27. Carmen Maura e Clara Lago são atrizes.",
+"l": "Maruja Mallo: a pintora da lista."
+},
+"4026": {
+"p": "Guernica, de Picasso, sobre o bombardeio de 1937, está no Museu Reina Sofía, em Madri. O Prado guarda pintura antiga, como Velázquez e Goya.",
+"l": "Arte moderna = Reina Sofía."
+},
+"4027": {
+"p": "Mercè Rodoreda escreveu em catalão, por exemplo La plaça del Diamant. As outras escreviam em castelhano.",
+"l": "Mercè, com acento catalão: escrevia em catalão."
+},
+"4028": {
+"p": "Na Idade Média conviveram na Espanha cristãos, judeus e muçulmanos: a Espanha das três culturas.",
+"l": "Três religiões do mesmo Deus de Abraão."
+},
+"4029": {
+"p": "6 de dezembro é o Dia da Constituição, porque nesse dia, em 1978, ela foi aprovada em referendo.",
+"l": "6 de dezembro: o povo votou a Constituição."
+},
+"4030": {
+"p": "No Califado de Córdoba, a cidade foi a maior da Europa ocidental e um centro de ciência, medicina e astronomia.",
+"l": "Córdoba: a capital de Al-Ándalus."
+},
+"4031": {
+"p": "O Museu Guggenheim, de titânio e desenhado por Frank Gehry, fica em Bilbao e mudou a cidade desde 1997.",
+"l": "Guggenheim = Bilbao."
+},
+"4032": {
+"p": "O Prêmio Cervantes é o mais importante da literatura em espanhol, dado a escritores, e leva o nome do autor de Dom Quixote.",
+"l": "Cervantes escrevia, então o prêmio é para quem escreve."
+},
+"4033": {
+"p": "Os Prêmios Goya são o \"Oscar\" do cinema espanhol e homenageiam o pintor Francisco de Goya.",
+"l": "Goya = cinema."
+},
+"4034": {
+"p": "Os Prêmios Princesa de Astúrias, entregues em Oviedo, reconhecem ciência, cultura, esporte e valores humanísticos.",
+"l": "Princesa de Astúrias = Leonor entrega os prêmios."
+},
+"4035": {
+"p": "O futebol é, de longe, o esporte mais popular da Espanha.",
+"l": "A Espanha foi campeã do mundo em 2010."
+},
+"4036": {
+"p": "Carlos Alcaraz é tenista, campeão de Grand Slams. Pau Gasol jogava basquete e Carlos Sainz é piloto.",
+"l": "Alcaraz = raquete."
+},
+"5001": {
+"p": "O estrangeiro com residência legal recebe a TIE, o cartão de identidade de estrangeiro, emitido pela Polícia Nacional. O DNI é só dos espanhóis e o empadronamiento só prova o endereço.",
+"l": "Quando virar espanhol, a TIE vira DNI."
+},
+"5002": {
+"p": "O certificado de empadronamiento, emitido pela prefeitura, prova onde você mora. É pedido para quase tudo, como saúde, escola e a própria nacionalidade.",
+"l": "Padrón = endereço oficial."
+},
+"5003": {
+"p": "Desde 2021, o Registro Civil é eletrônico e cada pessoa tem um registro individual, que substitui o antigo Libro de Familia em papel.",
+"l": "Do livro de papel para o registro digital."
+},
+"5004": {
+"p": "Para dirigir carro (carteira B) é preciso ter 18 anos. Com 16 já se pode tirar a de moto pequena.",
+"l": "Carro só aos 18, como no Brasil."
+},
+"5005": {
+"p": "A carteira de motorista é emitida pela Dirección General de Tráfico (DGT), que é o Detran espanhol.",
+"l": "DGT = Detran."
+},
+"5006": {
+"p": "Para tirar a carteira é preciso passar em uma prova teórica e uma prática.",
+"l": "Teoria + volante, as duas provas."
+},
+"5007": {
+"p": "O Libro de Familia era pedido no Registro Civil, que registra nascimentos, casamentos e óbitos.",
+"l": "Família = Registro Civil."
+},
+"5008": {
+"p": "Canal Sur é a TV pública da Andaluzia, uma TV autonômica. Telecinco é privada e nacional.",
+"l": "\"Sur\" = sul = Andaluzia."
+},
+"5009": {
+"p": "Quem tem filho menor de 12 anos pode pedir redução da jornada de trabalho, com redução proporcional do salário (Estatuto dos Trabalhadores).",
+"l": "Filho menor de 12: menos horas de trabalho."
+},
+"5010": {
+"p": "O limite geral é 0,5 gramas de álcool por litro de sangue. Para motoristas novatos e profissionais, é 0,3.",
+"l": "0,5: meio grama."
+},
+"5011": {
+"p": "A maioria dos espanhóis mora em apartamento (piso) dentro de prédios, sobretudo nas cidades.",
+"l": "Espanha é país de apartamento."
+},
+"5012": {
+"p": "A Andaluzia, sobretudo Jaén, é a maior produtora de azeite de oliva do mundo.",
+"l": "Jaén: mar de oliveiras."
+},
+"5013": {
+"p": "A ITV é a inspeção técnica obrigatória dos veículos. IBI é o imposto sobre imóveis e ITE, a inspeção de edifícios.",
+"l": "ITV, V de veículo."
+},
+"5014": {
+"p": "Tapa é o petisco que acompanha a bebida. Diz a lenda que vem de \"tapar\" o copo com uma fatia de pão ou presunto para as moscas não entrarem.",
+"l": "Tapa tapava o copo."
+},
+"5015": {
+"p": "A tarjeta sanitaria se pede no centro de saúde do seu bairro, junto com o padrón.",
+"l": "Saúde = centro de saúde."
+},
+"5016": {
+"p": "A família numerosa tem pelo menos 3 filhos (ou 2, em alguns casos, como deficiência) e recebe descontos e benefícios.",
+"l": "3 filhos = numerosa."
+},
+"5017": {
+"p": "Desde 2005 a Espanha permite o casamento entre pessoas do mesmo sexo e de sexos diferentes. Foi um dos primeiros países do mundo.",
+"l": "Casamento igualitário desde 2005."
+},
+"5018": {
+"p": "Os cachorros devem ser registrados no censo de animais da prefeitura, além de ter microchip.",
+"l": "Cachorro também se empadrona."
+},
+"5019": {
+"p": "A tortilla española é de ovos e batatas, com ou sem cebola, uma polêmica nacional.",
+"l": "Tortilla de patatas."
+},
+"5020": {
+"p": "O gazpacho, sopa fria de tomate da Andaluzia, é famoso no mundo todo. Pizza e massa são italianas.",
+"l": "Gazpacho: sopa gelada do verão."
+},
+"5021": {
+"p": "La 1 é o canal público da RTVE. Telecinco e Antena 3 são privados.",
+"l": "La 1 = a primeira, a pública."
+},
+"5022": {
+"p": "Em prédios, a regra básica é não fazer barulho, sobretudo nas horas de descanso.",
+"l": "Vizinho bom é vizinho silencioso."
+},
+"5023": {
+"p": "A paella valenciana é feita de arroz, com frango, coelho e vagem. Chorizo na paella é considerado heresia.",
+"l": "Paella = arroz."
+},
+"5024": {
+"p": "A sidra é a bebida típica das Astúrias e é servida \"escanciada\": derramada do alto, com a garrafa acima da cabeça.",
+"l": "Sidra, Astúrias, maçã."
+},
+"5025": {
+"p": "Desde 2017 os pais escolhem a ordem dos sobrenomes: o primeiro pode ser o da mãe ou o do pai.",
+"l": "A ordem é escolha dos pais."
+},
+"5026": {
+"p": "A Festa Nacional é 12 de outubro, o Dia da Hispanidade, data da chegada de Colombo à América em 1492.",
+"l": "12 de outubro, como o Dia de Nossa Senhora Aparecida no Brasil."
+},
+"5027": {
+"p": "A maioria do comércio pequeno fecha aos domingos.",
+"l": "Domingo, a loja descansa."
+},
+"5028": {
+"p": "O passaporte espanhol se faz na delegacia da Polícia Nacional, com cita prévia.",
+"l": "Passaporte e DNI: Polícia Nacional."
+},
+"5029": {
+"p": "O Ministério de Igualdade combate a violência de gênero e a discriminação.",
+"l": "Igualdade = contra a discriminação."
+},
+"5030": {
+"p": "O cava, espumante espanhol, é feito sobretudo na Catalunha, na região do Penedès.",
+"l": "Cava = champanhe catalão."
+},
+"5031": {
+"p": "Para ser atendido na saúde pública você apresenta a tarjeta sanitaria.",
+"l": "Sem tarjeta sanitaria, é como estar sem o cartão do SUS."
+},
+"5032": {
+"p": "As Canárias têm uma hora a menos que a Península. A TV sempre avisa: \"una hora menos en Canarias\".",
+"l": "\"Una hora menos en Canarias.\""
+},
+"5033": {
+"p": "A prova para entrar na universidade se chama hoje PAU, Prova de Acesso à Universidade. \"Selectividad\" é o nome antigo e popular.",
+"l": "PAU é o vestibular espanhol."
+},
+"5034": {
+"p": "A Espanha quase não tem petróleo e precisa importar. Azeite ela produz e exporta.",
+"l": "Petróleo vem de fora; azeite vai para fora."
+},
+"5035": {
+"p": "Pagam-se os dois tipos: diretos, sobre o que você ganha (IRPF), e indiretos, sobre o que você compra (IVA).",
+"l": "Direto na renda, indireto na compra."
+},
+"5036": {
+"p": "Quem não tem bachillerato pode entrar na universidade com uma prova especial para maiores de 25 anos.",
+"l": "Maiores de 25."
+},
+"5037": {
+"p": "\"Não pisar na grama, nem arrancar flores\" é aviso de parques e jardins, zonas de lazer.",
+"l": "Grama e flores = parque."
+},
+"5038": {
+"p": "O bachillerato tem dois anos (dos 16 aos 18) e não é obrigatório.",
+"l": "Bachillerato = ensino médio de 2 anos."
+},
+"5039": {
+"p": "O IVA é um imposto indireto: incide sobre o que você consome, e não sobre a sua renda.",
+"l": "IVA: você paga no caixa."
+},
+"5040": {
+"p": "No primeiro emprego você recebe o número de afiliação à Seguridade Social, que vale para toda a vida.",
+"l": "Número da Seguridad Social = seu \"PIS\" espanhol."
+},
+"5041": {
+"p": "As escolas públicas são gratuitas e não escolhem livremente os professores, que são funcionários públicos.",
+"l": "Pública = gratuita."
+},
+"5042": {
+"p": "Algeciras, no Estreito de Gibraltar, é um dos maiores portos da Espanha e do Mediterrâneo.",
+"l": "Algeciras: porta entre Europa e África."
+},
+"5043": {
+"p": "A escola concertada é privada, mas recebe dinheiro público, por isso costuma ser gratuita ou mais barata.",
+"l": "Concertada = privada com acordo com o governo."
+},
+"5044": {
+"p": "A maior parte das exportações espanholas vai para países da União Europeia, como França, Alemanha e Portugal.",
+"l": "Vende para os vizinhos da UE."
+},
+"5045": {
+"p": "As bibliotecas públicas são gratuitas para todos.",
+"l": "Biblioteca pública: todo mundo entra."
+},
+"5046": {
+"p": "A Espanha exporta mais calçado do que importa, por exemplo de Elche e das Ilhas Baleares. Gás ela importa.",
+"l": "Sapato espanhol vai para o mundo."
+},
+"5047": {
+"p": "Adultos podem tirar o diploma da ESO em um Centro de Educação de Pessoas Adultas (CEPA).",
+"l": "Adulto estuda no CEPA."
+},
+"5048": {
+"p": "A formação profissional (FP) tem grau médio e grau superior, além do básico. Não é obrigatória.",
+"l": "FP: médio e superior."
+},
+"5049": {
+"p": "O médico de família e o pediatra atendem no centro de saúde do bairro. O hospital é para casos mais graves.",
+"l": "Consulta normal = centro de saúde."
+},
+"5050": {
+"p": "O cartão sanitário europeu (TSE), emitido na Espanha, vale dois anos.",
+"l": "TSE: dois anos."
+},
+"5051": {
+"p": "Na Espanha se janta tarde, por volta das 21h ou 22h.",
+"l": "Jantar espanhol é tarde, depois das 21h."
+},
+"5052": {
+"p": "O 112 é o número único de emergências em toda a União Europeia, que funciona até sem crédito. O 911 é dos EUA.",
+"l": "112 serve na Espanha e em toda a UE."
+},
+"5053": {
+"p": "El País é um jornal nacional. El Diario Vasco e La Voz de Galicia são regionais, e o nome já diz a região.",
+"l": "País = nacional."
+},
+"5054": {
+"p": "Cartas e pacotes se enviam nas agências de Correos.",
+"l": "Correos, os correios espanhóis."
+},
+"5055": {
+"p": "O 016 funciona 24 horas por dia, todos os dias do ano.",
+"l": "Violência não tem horário, e o 016 também não."
+},
+"5056": {
+"p": "A ONCE, fundada em 1938, trabalha pela inclusão das pessoas cegas e é famosa pelo cupom de loteria vendido nas ruas.",
+"l": "ONCE = cupom + pessoas cegas."
+},
+"5057": {
+"p": "O Caminho de Santiago é Patrimônio da Humanidade pela UNESCO desde 1993. Foi o primeiro itinerário cultural reconhecido assim.",
+"l": "Peregrinos até Santiago: Patrimônio da Humanidade."
+},
+"5058": {
+"p": "O Canal 24 Horas, da RTVE, transmite notícias o dia inteiro. O nome já diz.",
+"l": "Notícia 24 horas = Canal 24 Horas."
+},
+"5059": {
+"p": "O 016 foi criado em 2007 para atender vítimas de violência de gênero. É gratuito, atende em muitas línguas e não aparece na conta de telefone, para proteger quem liga.",
+"l": "016 não aparece na conta: ninguém em casa fica sabendo da ligação."
+},
+"5060": {
+"p": "Os trens são de longa distância, de média distância e de cercanías (trens urbanos e metropolitanos).",
+"l": "Cercanías = de perto."
+},
+"5061": {
+"p": "É proibido fumar dentro de escolas e também nas suas entradas, para proteger as crianças.",
+"l": "Perto de criança, sem cigarro."
+},
+"5062": {
+"p": "Quem termina um ciclo de grau médio de FP recebe o título de Técnico. No grau superior, Técnico Superior.",
+"l": "Grau médio = Técnico."
+},
+"5063": {
+"p": "Quem defende uma tese de doutorado recebe o título de Doutor, o mais alto da universidade, acima do Máster e do Graduado.",
+"l": "Graduado, Máster, Doctor: do menor para o maior."
+},
+"5064": {
+"p": "Remédios com receita se compram na farmácia, com a receita eletrônica do seu cartão de saúde.",
+"l": "Receita = farmácia."
+},
+"5065": {
+"p": "\"Não pisar na grama\" é uma recomendação típica de parques. As outras são de transporte.",
+"l": "Grama = parque."
+},
+"5066": {
+"p": "Todo carro em circulação precisa ter seguro obrigatório de responsabilidade civil. Garagem e alarme são opcionais.",
+"l": "Sem seguro, o carro não pode rodar."
+},
+"5067": {
+"p": "O aeroporto Adolfo Suárez Madrid-Barajas é o principal de Madri e leva o nome do primeiro presidente da democracia.",
+"l": "Suárez = Madri."
+},
+"5068": {
+"p": "O cinto de segurança é obrigatório em todos os assentos, na frente e atrás.",
+"l": "Todo mundo de cinto."
+},
+"5069": {
+"p": "O limite em autopistas e autovías é 120 km/h.",
+"l": "120: o máximo nas estradas espanholas."
+},
+"5070": {
+"p": "Ceder o lugar a pessoas com mobilidade reduzida é norma do transporte público, com assentos reservados.",
+"l": "Ônibus e metrô: assentos preferenciais."
+},
+"5071": {
+"p": "O táxi livre acende uma luz verde no teto.",
+"l": "Luz verde = táxi livre."
+},
+"5072": {
+"p": "Quem tem cachorro deve colocar microchip e manter as vacinas em dia, como a da raiva.",
+"l": "Chip e vacina."
+},
+"5073": {
+"p": "Na UE, os espanhóis viajam só com o DNI. Para a China, que fica fora da UE, precisam de passaporte.",
+"l": "Fora da Europa, passaporte."
+},
+"5074": {
+"p": "A idade mínima para trabalhar é 16 anos, e menores de 18 têm restrições.",
+"l": "Trabalho a partir dos 16."
+},
+"5075": {
+"p": "Os serviços, como turismo, comércio e transporte, são mais de 70% da economia.",
+"l": "A Espanha vive de serviços."
+},
+"5076": {
+"p": "A Espanha é referência em energias renováveis, sobretudo eólica e solar.",
+"l": "Muito sol e muito vento."
+},
+"5077": {
+"p": "A principal lei trabalhista é o Estatuto dos Trabalhadores, de 1980, que equivale à CLT brasileira.",
+"l": "Estatuto dos Trabalhadores = CLT."
+},
+"5078": {
+"p": "Há sempre farmácias de plantão (farmacia de guardia) abertas 24 horas, em rodízio.",
+"l": "Farmácia de plantão."
+},
+"5079": {
+"p": "A educação infantil tem dois ciclos, de 0 a 3 e de 3 a 6 anos, e não é obrigatória.",
+"l": "Infantil: dois ciclos, não obrigatória."
+},
+"5080": {
+"p": "O ano letivo começa em setembro e termina em junho.",
+"l": "Setembro a junho: o verão é de férias."
+},
+"5081": {
+"p": "As Escolas Oficiais de Idiomas são públicas e para maiores de 16 anos (ou 14 para estudar outra língua diferente da da escola).",
+"l": "EOI: pública, a partir dos 16."
+},
+"5082": {
+"p": "O informe de vida laboral mostra todo o tempo em que você contribuiu para a Seguridade Social e em quais empresas.",
+"l": "Vida laboral = sua carteira de trabalho digital."
+},
+"5083": {
+"p": "Os convênios coletivos definem as condições de trabalho, como salário, jornada e férias.",
+"l": "Convênio = condições de trabalho."
+},
+"5084": {
+"p": "A Espanha é um dos países mais visitados do mundo, e o turismo é um dos motores da economia.",
+"l": "Sol, praia e cultura: turismo."
+}
 }

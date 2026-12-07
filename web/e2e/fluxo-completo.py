@@ -59,6 +59,7 @@ with sync_playwright() as p:
         if i == 0:
             pg.wait_for_selector("[role=status]"); pg.screenshot(path=f"{OUT}/04-pergunta.png")
             ok("feedback com resposta certa aparece", pg.locator("text=A certa é").is_visible())
+            ok("explicação com por quê e dica para lembrar", pg.locator("text=Por quê").is_visible() and pg.locator("text=Para lembrar:").is_visible())
         pg.click("button:has-text('Próxima'), button:has-text('Ver meu resultado')")
     pg.wait_for_selector("text=Acertou"); ok("resultado do estudo")
     pg.screenshot(path=f"{OUT}/05-resultado-estudo.png")
