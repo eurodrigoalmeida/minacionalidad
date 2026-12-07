@@ -1,5 +1,6 @@
 // Marca e peças pequenas reutilizadas pelas telas.
 import type { ReactNode } from 'react';
+import { useAssinatura } from './store';
 
 const VERMELHO = '#ED1C2A';
 const AMARELO = '#FEBE10';
@@ -24,11 +25,22 @@ export function Icone({ s }: { s: number }) {
   );
 }
 
-/** Nome numa cor só, com um respiro entre "Mi" e "Nacionalidad" (vermelho no claro, branco no vinho). */
+/** Nome numa cor só, com um respiro entre "Mi" e "Nacionalidad" (vermelho no claro, branco no vinho).
+ * Com a assinatura ligada no painel, aparece "by HolaNomad" embaixo, alinhado à direita. */
 export function NomeMarca({ size, color = VERMELHO }: { size: number; color?: string }) {
-  return (
-    <span className="gs" role="img" aria-label="MiNacionalidad" style={{ fontWeight: 500, fontSize: size, letterSpacing: '-0.01em', lineHeight: 1, whiteSpace: 'nowrap', color }}>
+  const assinatura = useAssinatura();
+  const nome = (
+    <span className="gs" style={{ fontWeight: 500, fontSize: size, letterSpacing: '-0.01em', lineHeight: 1, whiteSpace: 'nowrap', color }}>
       <span aria-hidden style={{ marginRight: '0.24em' }}>Mi</span><span aria-hidden>Nacionalidad</span>
+    </span>
+  );
+  if (!assinatura) return <span role="img" aria-label="MiNacionalidad" style={{ display: 'inline-flex' }}>{nome}</span>;
+  return (
+    <span role="img" aria-label="MiNacionalidad by HolaNomad" style={{ display: 'inline-flex', flexDirection: 'column', alignItems: 'flex-end', lineHeight: 1 }}>
+      {nome}
+      <span aria-hidden className="gs" style={{ fontSize: Math.max(11, Math.round(size * 0.42)), marginTop: Math.round(size * 0.18), whiteSpace: 'nowrap', color: color.toUpperCase() === '#FFFFFF' ? '#F2B8CF' : '#65103B' }}>
+        <span style={{ fontWeight: 400 }}>by </span><span style={{ fontWeight: 500 }}>HolaNomad</span>
+      </span>
     </span>
   );
 }

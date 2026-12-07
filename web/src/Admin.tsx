@@ -593,6 +593,7 @@ function Perguntas() {
 // ---------------------------------------------------------------- LIGAR E DESLIGAR
 type Recurso = { key: string; enabled: boolean; descricao: string | null };
 const EXPLICA: Record<string, string> = {
+  assinatura: 'Mostra "by HolaNomad" embaixo do nome, em todas as telas. Desligado, ninguém sabe quem fez.',
   ajuda: 'Chamada para ajuda com a nacionalidade (menu, botão amarelo e formulário de WhatsApp). Desligada, o site parece só um treino gratuito.',
   estudar: 'Sessões de 10 perguntas com explicação.',
   prova: 'Prova de treino com 25 perguntas e 45 minutos.',
@@ -616,7 +617,7 @@ function Recursos() {
     if (error) setAviso('Não deu para salvar. Tente de novo.');
     else { setAviso('Salvo. Vale para quem abrir o site a partir de agora.'); carregar(); }
   };
-  const ordem = ['ajuda', 'estudar', 'prova', 'assuntos', 'erros', 'evolucao'];
+  const ordem = ['assinatura', 'ajuda', 'estudar', 'prova', 'assuntos', 'erros', 'evolucao'];
   const ordenada = (lista || []).slice().sort((a, b) => (ordem.indexOf(a.key) + 99) % 99 - (ordem.indexOf(b.key) + 99) % 99);
   return (
     <div style={{ ...card, display: 'flex', flexDirection: 'column', gap: 4 }}>
