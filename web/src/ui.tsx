@@ -36,9 +36,10 @@ export function NomeMarca({ size, color = VERMELHO }: { size: number; color?: st
   );
   if (!assinatura) return <span role="img" aria-label="MiNacionalidad" style={{ display: 'inline-flex' }}>{nome}</span>;
   return (
-    <span role="img" aria-label="MiNacionalidad by HolaNomad" style={{ display: 'inline-flex', flexDirection: 'column', alignItems: 'flex-end', lineHeight: 1 }}>
+    // A assinatura fica pendurada embaixo, fora do fluxo: o nome não sai do lugar quando ela aparece
+    <span role="img" aria-label="MiNacionalidad by HolaNomad" style={{ display: 'inline-flex', position: 'relative', lineHeight: 1 }}>
       {nome}
-      <span aria-hidden className="gs" style={{ fontSize: Math.max(11, Math.round(size * 0.42)), marginTop: Math.round(size * 0.18), whiteSpace: 'nowrap', color: color.toUpperCase() === '#FFFFFF' ? '#F2B8CF' : '#65103B' }}>
+      <span aria-hidden className="gs" style={{ position: 'absolute', right: 0, top: '100%', marginTop: Math.round(size * 0.18), lineHeight: 1, fontSize: Math.max(11, Math.round(size * 0.42)), whiteSpace: 'nowrap', color: color.toUpperCase() === '#FFFFFF' ? '#F2B8CF' : '#65103B' }}>
         <span style={{ fontWeight: 400 }}>by </span><span style={{ fontWeight: 500 }}>HolaNomad</span>
       </span>
     </span>
@@ -47,8 +48,10 @@ export function NomeMarca({ size, color = VERMELHO }: { size: number; color?: st
 
 /** Logo completo. `tile` usa o ícone no quadrado branco (para fundo vermelho ou amarelo). */
 export function Logo({ h, size, color = VERMELHO, tile = false }: { h: number; size: number; color?: string; tile?: boolean }) {
+  // Com a assinatura, o logo ganha espaço embaixo para ela; bandeira e nome ficam onde estavam
+  const assinatura = useAssinatura();
   return (
-    <span role="img" aria-label="MiNacionalidad" style={{ display: 'inline-flex', alignItems: 'center', gap: tile ? 10 : 8 }}>
+    <span role="img" aria-label="MiNacionalidad" style={{ display: 'inline-flex', alignItems: 'center', gap: tile ? 10 : 8, paddingBottom: assinatura ? Math.round(size * 0.62) : 0 }}>
       {tile ? <Icone s={h} /> : <Bandeira h={h} />}<NomeMarca size={size} color={color} />
     </span>
   );
