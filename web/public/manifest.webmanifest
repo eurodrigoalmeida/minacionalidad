@@ -1,7 +1,8 @@
 {
   "name": "Mi Nacionalidad",
   "short_name": "Mi Nacionalidad",
-  "description": "Treino grátis para a prova CCSE da nacionalidade espanhola.",
+  "description": "Prepara gratis el examen CCSE de la nacionalidad española.",
+  "lang": "es",
   "id": "/",
   "start_url": "/",
   "scope": "/",
