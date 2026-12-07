@@ -16,7 +16,7 @@ const lerHash = () => { const h = window.location.hash.replace(/^#\/?/, ''); ret
 
 export default function App() {
   const app = useApp();
-  const { modo, perfil, log, flags, lang, erro } = app;
+  const { modo, perfil, log, flags, flagsProntas, lang, erro } = app;
   const [tela, setTela] = useState(lerHash());
   const [sessao, setSessao] = useState<Sessao | null>(null);
   const [resultado, setResultado] = useState<Resultado | null>(null);
@@ -92,7 +92,7 @@ export default function App() {
     ir('resultado');
   }, [app, ir]);
 
-  const prontoParaGuia = modo !== 'loading' && modo !== 'out' && admin === false && !!perfil.nome.trim() && !!perfil.nac && tela === 'inicio';
+  const prontoParaGuia = flagsProntas && modo !== 'loading' && modo !== 'out' && admin === false && !!perfil.nome.trim() && !!perfil.nac && tela === 'inicio';
   useEffect(() => {
     if (!prontoParaGuia || guiaVisto()) return;
     const id = window.setTimeout(() => setGuia(true), 400);
@@ -194,7 +194,7 @@ export default function App() {
         </div>
       </main>
       {share && resultado && <Compartilhar score={resultado.score} onFechar={() => setShare(false)} />}
-      {guia && t === 'inicio' && <Guia lang={lang} fechar={() => setGuia(false)} />}
+      {guia && t === 'inicio' && <Guia lang={lang} flags={flags} fechar={() => setGuia(false)} />}
       <ConviteInstalar lang={lang} ativo={modo === 'user' && t === 'inicio' && !guia && !mais && !share && guiaVisto() && ligado(flags, 'instalar_app')} />
       {toast && <div className="toast" role="status">{toast}</div>}
     </div>
