@@ -24,14 +24,11 @@ export function Icone({ s }: { s: number }) {
   );
 }
 
-/** Nome tudo junto em duas cores (opção A): "Mi" vinho em negrito e "Nacionalidad" vermelho.
- * Sobre o vinho: "Mi" amarelo e o resto branco. Sobre o amarelo: "Mi" vermelho e o resto vinho. */
+/** Nome numa cor só, com um respiro entre "Mi" e "Nacionalidad" (vermelho no claro, branco no vinho). */
 export function NomeMarca({ size, color = VERMELHO }: { size: number; color?: string }) {
-  const c = color.toUpperCase();
-  const [mi, resto] = c === '#FFFFFF' ? [AMARELO, '#FFFFFF'] : c === '#65103B' ? [VERMELHO, '#65103B'] : ['#65103B', VERMELHO];
   return (
-    <span className="gs" role="img" aria-label="MiNacionalidad" style={{ fontWeight: 500, fontSize: size, letterSpacing: '-0.01em', lineHeight: 1, whiteSpace: 'nowrap' }}>
-      <span aria-hidden style={{ color: mi, fontWeight: 700 }}>Mi</span><span aria-hidden style={{ color: resto }}>Nacionalidad</span>
+    <span className="gs" role="img" aria-label="MiNacionalidad" style={{ fontWeight: 500, fontSize: size, letterSpacing: '-0.01em', lineHeight: 1, whiteSpace: 'nowrap', color }}>
+      <span aria-hidden style={{ marginRight: '0.24em' }}>Mi</span><span aria-hidden>Nacionalidad</span>
     </span>
   );
 }
