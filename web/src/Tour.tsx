@@ -8,6 +8,14 @@ export const guiaVisto = () => { try { return localStorage.getItem(CHAVE_GUIA) =
 const marcarVisto = () => { try { localStorage.setItem(CHAVE_GUIA, '1'); } catch { /* */ } };
 
 type Passo = { alvo?: string; titulo: Record<Lang, string>; texto: Record<Lang, string> };
+
+/** O menu "Mais" só fala do que aparece nele: por assunto e evolução podem estar desligados. */
+function textoMais(assuntos: boolean, evolucao: boolean): Record<Lang, string> {
+  if (assuntos && evolucao) return { pt: 'Aqui ficam os assuntos, sua evolução e sua conta.', en: 'Topics, your progress and your account live here.', es: 'Aquí están los temas, tu evolución y tu cuenta.' };
+  if (assuntos) return { pt: 'Aqui ficam os assuntos e sua conta.', en: 'Topics and your account live here.', es: 'Aquí están los temas y tu cuenta.' };
+  if (evolucao) return { pt: 'Aqui ficam sua evolução e sua conta.', en: 'Your progress and your account live here.', es: 'Aquí están tu evolución y tu cuenta.' };
+  return { pt: 'Aqui fica a sua conta.', en: 'Your account lives here.', es: 'Aquí está tu cuenta.' };
+}
 const PASSOS: Passo[] = [
   { titulo: { pt: 'Bem-vindo à Mi Nacionalidad', en: 'Welcome to Mi Nacionalidad', es: 'Bienvenido a Mi Nacionalidad' },
     texto: { pt: 'Em menos de um minuto te mostro onde fica cada coisa. Você pode pular quando quiser.', en: 'In under a minute I will show you around. You can skip anytime.', es: 'En menos de un minuto te enseño dónde está cada cosa. Puedes saltarlo cuando quieras.' } },
@@ -23,8 +31,9 @@ const PASSOS: Passo[] = [
     texto: { pt: 'Toda pergunta que você errar vem para cá até você acertar.', en: 'Every question you miss lands here until you get it right.', es: 'Cada pregunta que falles llega aquí hasta que la aciertes.' } },
   { alvo: 'evolucao', titulo: { pt: 'Minha evolução', en: 'My progress', es: 'Mi evolución' },
     texto: { pt: 'Suas provas de treino e seu acerto em cada assunto ao longo do tempo.', en: 'Your practice exams and accuracy per topic over time.', es: 'Tus exámenes de práctica y tu acierto por tema con el tiempo.' } },
+  // O texto do "Mais" é montado em textoMais(), conforme o que está ligado
   { alvo: 'mais', titulo: { pt: 'Mais', en: 'More', es: 'Más' },
-    texto: { pt: 'Aqui ficam os assuntos, sua evolução e sua conta.', en: 'Topics, your progress and your account live here.', es: 'Aquí están los temas, tu evolución y tu cuenta.' } },
+    texto: { pt: '', en: '', es: '' } },
   { alvo: 'ajuda', titulo: { pt: 'Ajuda com a nacionalidade', en: 'Help with citizenship', es: 'Ayuda con la nacionalidad' },
     texto: { pt: 'A prova é só uma parte. Se quiser ajuda com o processo todo, é por aqui.', en: 'The exam is just one step. If you want help with the whole process, start here.', es: 'El examen es solo una parte. Si quieres ayuda con todo el proceso, es por aquí.' } },
   { titulo: { pt: 'Tudo pronto', en: 'All set', es: 'Todo listo' },
@@ -43,12 +52,14 @@ function achar(alvo?: string): HTMLElement | null {
   return els.find((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden'; }) || null;
 }
 
-export function Guia({ lang, fechar }: { lang: Lang; fechar: () => void }) {
+export function Guia({ lang, fechar, assuntos, evolucao }: { lang: Lang; fechar: () => void; assuntos: boolean; evolucao: boolean }) {
   // Só passos cujo alvo existe na tela (um recurso desligado some do guia)
   // Calculado depois que a tela está montada: durante a renderização os alvos ainda não existem
   const [passos, setPassos] = useState<Passo[]>(() => PASSOS.filter((p) => !p.alvo));
   const [i, setI] = useState(0);
-  useLayoutEffect(() => { setPassos(PASSOS.filter((p) => !p.alvo || achar(p.alvo))); }, []);
+  useLayoutEffect(() => {
+    setPassos(PASSOS.filter((p) => !p.alvo || achar(p.alvo)).map((p) => (p.alvo === 'mais' ? { ...p, texto: textoMais(assuntos, evolucao) } : p)));
+  }, [assuntos, evolucao]);
   const [ret, setRet] = useState<DOMRect | null>(null);
   const [tela, setTela] = useState({ w: window.innerWidth, h: window.innerHeight });
   const p = passos[Math.min(i, passos.length - 1)];

@@ -194,7 +194,7 @@ export default function App() {
         </div>
       </main>
       {share && resultado && <Compartilhar score={resultado.score} onFechar={() => setShare(false)} />}
-      {guia && t === 'inicio' && <Guia lang={lang} fechar={() => setGuia(false)} />}
+      {guia && t === 'inicio' && <Guia lang={lang} fechar={() => setGuia(false)} assuntos={ligado(flags, 'assuntos')} evolucao={ligado(flags, 'evolucao')} />}
       <ConviteInstalar lang={lang} ativo={modo === 'user' && t === 'inicio' && !guia && !mais && !share && guiaVisto() && ligado(flags, 'instalar_app')} />
       {toast && <div className="toast" role="status">{toast}</div>}
     </div>
