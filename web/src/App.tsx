@@ -91,7 +91,7 @@ export default function App() {
     ir('resultado');
   }, [app, ir]);
 
-  const prontoParaGuia = modo !== 'loading' && modo !== 'out' && !!perfil.nome.trim() && !!perfil.nac && tela === 'inicio';
+  const prontoParaGuia = modo !== 'loading' && modo !== 'out' && admin === false && !!perfil.nome.trim() && !!perfil.nac && tela === 'inicio';
   useEffect(() => {
     if (!prontoParaGuia || guiaVisto()) return;
     const id = window.setTimeout(() => setGuia(true), 400);
