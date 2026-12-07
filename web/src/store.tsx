@@ -35,6 +35,8 @@ type Ctx = {
   log: Resposta[];
   history: ProvaFeita[];
   flags: Record<string, boolean>;
+  /** true quando as chaves já vieram do banco (o guia espera por isso). */
+  flagsProntas: boolean;
   lang: Lang;
   erro: string;
   setLang: (l: Lang) => void;
@@ -57,7 +59,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [perfil, setPerfil] = useState<Perfil>(PERFIL_VAZIO(lang));
   const [log, setLog] = useState<Resposta[]>([]);
   const [history, setHistory] = useState<ProvaFeita[]>([]);
-  const [flags, setFlags] = useState<Record<string, boolean>>({});
+  // Começa com as últimas chaves vistas neste navegador: o menu não pisca com função desligada
+  const [flags, setFlags] = useState<Record<string, boolean>>(flagsGuardadas);
+  const [flagsProntas, setFlagsProntas] = useState(false);
   const [erro, setErro] = useState('');
   const userRef = useRef<string | null>(null);
   // Gravações em andamento: quem sai da conta espera elas terminarem.
@@ -70,8 +74,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
   // Chaves de função (liga e desliga sem mexer no código)
   useEffect(() => {
     supabase.from('feature_flags').select('key, enabled').then(({ data }) => {
-      if (data) setFlags(Object.fromEntries(data.map((f) => [f.key, f.enabled])));
-    });
+      if (data) {
+        const f = Object.fromEntries(data.map((x) => [x.key, x.enabled]));
+        setFlags(f);
+        try { localStorage.setItem(CHAVE_FLAGS, JSON.stringify(f)); } catch { /* */ }
+      }
+      setFlagsProntas(true);
+    }, () => setFlagsProntas(true));
   }, []);
 
   const carregarConta = useCallback(async (s: Session) => {
@@ -190,9 +199,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, [modo, lang]);
 
   const value = useMemo<Ctx>(() => ({
-    modo, session, email: session?.user.email || '', foto: fotoDe(session), perfil, log, history, flags, lang, erro,
+    modo, session, email: session?.user.email || '', foto: fotoDe(session), perfil, log, history, flags, flagsProntas, lang, erro,
     setLang, salvarPerfil, registrarResposta, registrarProva, zerar, sair,
-  }), [modo, session, perfil, log, history, flags, lang, erro, setLang, salvarPerfil, registrarResposta, registrarProva, zerar, sair]);
+  }), [modo, session, perfil, log, history, flags, flagsProntas, lang, erro, setLang, salvarPerfil, registrarResposta, registrarProva, zerar, sair]);
 
   return <C.Provider value={value}>{children}</C.Provider>;
 }
@@ -207,3 +216,8 @@ function fotoDe(s: Session | null) {
 // Recursos que só aparecem depois de ligados no painel (não piscam na tela enquanto carrega)
 const DESLIGADOS_ATE_LIGAR = ['ajuda', 'assinatura', 'login_google', 'login_apple', 'instalar_app'];
 export const ligado = (flags: Record<string, boolean>, k: string) => (k in flags ? flags[k] : !DESLIGADOS_ATE_LIGAR.includes(k));
+
+const CHAVE_FLAGS = 'minac.flags.v1';
+function flagsGuardadas(): Record<string, boolean> {
+  try { const v = JSON.parse(localStorage.getItem(CHAVE_FLAGS) || '{}'); return v && typeof v === 'object' ? v : {}; } catch { return {}; }
+}
