@@ -1,5 +1,5 @@
 // Marca e peças pequenas reutilizadas pelas telas.
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useAssinatura } from './store';
 
 const VERMELHO = '#ED1C2A';
@@ -82,4 +82,14 @@ export function MailIco({ c = '#65103B', s = 22 }: { c?: string; s?: number }) {
   return (
     <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke={c} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></svg>
   );
+}
+
+/** Bolinha da pessoa: a foto do Google quando houver; senão, a inicial do nome. */
+export function Avatar({ foto, nome, s, fundo, cor, fonte }: { foto?: string; nome: string; s: number; fundo: string; cor: string; fonte: number }) {
+  const [erro, setErro] = useState(false);
+  const base = { width: s, height: s, flex: 'none' as const, borderRadius: 99, overflow: 'hidden' as const };
+  if (foto && !erro) {
+    return <img src={foto} alt="" referrerPolicy="no-referrer" onError={() => setErro(true)} style={{ ...base, objectFit: 'cover', display: 'block' }} />;
+  }
+  return <span className="gs" style={{ ...base, background: fundo, color: cor, display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: fonte }}>{nome.trim()[0]?.toUpperCase() || 'V'}</span>;
 }
