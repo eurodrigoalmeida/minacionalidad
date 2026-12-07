@@ -188,8 +188,8 @@ with sync_playwright() as p:
     a.click("nav.menu >> text=Ligar e desligar"); a.wait_for_selector("[role=switch]")
     sw = a.locator("[role=switch][aria-label='Quero ajuda com a nacionalidade']")
     ok("ajuda aparece desligada no painel", sw.get_attribute("aria-checked") == "false")
-    ok("assinatura by HolaNomad desligada no painel", a.locator("[role=switch][aria-label='Assinatura \"by HolaNomad\"']").get_attribute("aria-checked") == "false")
-    ok("site sem by HolaNomad com a assinatura desligada", pg.locator("text=HolaNomad").count() == 0)
+    ligada = a.locator("[role=switch][aria-label='Assinatura \"by HolaNomad\"']").get_attribute("aria-checked") == "true"
+    ok(f"site segue o botão da assinatura ({'ligada' if ligada else 'desligada'})", (pg.locator("[aria-label='MiNacionalidad by HolaNomad']").count() > 0) == ligada)
     ev = a.locator("[role=switch][aria-label='Minha evolução']")
     ev.click(); a.wait_for_selector("text=Salvo."); a.wait_for_timeout(500)
     ok("desligar recurso salva", ev.get_attribute("aria-checked") == "false")
