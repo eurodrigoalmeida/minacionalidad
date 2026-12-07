@@ -255,7 +255,17 @@ export function Pergunta({ s, setS, onResposta, onFim, a }: {
             <div role="status" style={{ borderRadius: 18, padding: 20, display: 'flex', flexDirection: 'column', gap: 10, background: acertou ? '#E3F3E9' : '#FBE7E5' }}>
               <div style={{ fontWeight: 700, fontSize: 22, color: acertou ? '#1F8A4C' : '#961B29' }}>{acertou ? 'Acertou!' : 'Errou'}</div>
               <div style={{ fontSize: 17 }}>A certa é: <strong lang="es">{L[q[3]]}) {q[2][q[3]]}</strong></div>
-              {EXP[String(id)] && <div style={{ fontSize: 17, lineHeight: 1.55, color: '#4A4344' }}>{EXP[String(id)]}</div>}
+              {EXP[String(id)] && (
+                <>
+                  <div style={{ fontSize: 17, lineHeight: 1.55, color: '#4A4344' }}>
+                    <strong style={{ display: 'block', fontSize: 15, color: '#65103B', marginBottom: 2 }}>Por quê</strong>{EXP[String(id)].p}
+                  </div>
+                  <div style={{ fontSize: 16, lineHeight: 1.5, color: '#65103B', background: 'rgba(255,255,255,0.7)', borderRadius: 12, padding: '10px 14px', display: 'flex', gap: 10, alignItems: 'flex-start' }}>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#B08000" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flex: 'none', marginTop: 2 }}><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z" /></svg>
+                    <span><strong>Para lembrar:</strong> {EXP[String(id)].l}</span>
+                  </div>
+                </>
+              )}
             </div>
           )}
           <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 12, flexWrap: 'wrap' }}>

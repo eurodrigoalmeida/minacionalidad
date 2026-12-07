@@ -5,7 +5,9 @@ import { IBERO, SPRITE, TOPO, type Lang } from './textos';
 
 export type Pergunta = [number, string, string[], number];
 export const QS = perguntas as Pergunta[];
-export const EXP = explicacoes as Record<string, string>;
+/** Explicação de cada pergunta: p = por que essa é a resposta, l = dica para lembrar. */
+export type Explicacao = { p: string; l: string };
+export const EXP = explicacoes as Record<string, Explicacao>;
 export const BY: Record<number, Pergunta> = {};
 QS.forEach((q) => { BY[q[0]] = q; });
 
