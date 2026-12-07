@@ -8,6 +8,7 @@ import {
 } from './logic';
 import { entrarCom, supabase } from './supabase';
 import { EmailForm } from './EmailForm';
+import { GoogleBotao, temGoogleDireto } from './GoogleBotao';
 import { AppleIco, GoogleIco, Logo, Titulo } from './ui';
 
 export type Acoes = {
@@ -489,7 +490,7 @@ export function Cadastro({ a }: { a: Acoes }) {
           <>
             <div className="grid-auto" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12 }}>
               {ligado(flags, 'login_apple') && <button onClick={() => entrar('apple')} className="btn" style={{ height: 56, background: '#000', color: '#FFF', fontWeight: 600, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10 }}><AppleIco c="#FFF" />Entrar com Apple</button>}
-              {ligado(flags, 'login_google') && <button onClick={() => entrar('google')} className="btn btn-line" style={{ height: 56, fontWeight: 600, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10 }}><GoogleIco />Entrar com Google</button>}
+              {ligado(flags, 'login_google') && (temGoogleDireto() ? <GoogleBotao lang={lang} erro={() => a.avisar('Não deu para entrar com o Google. Tente de novo ou use o e-mail.')} /> : <button onClick={() => entrar('google')} className="btn btn-line" style={{ height: 56, fontWeight: 600, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10 }}><GoogleIco />Entrar com Google</button>)}
             </div>
             <div style={{ textAlign: 'center', fontSize: 15, color: '#4A4344' }}>ou com o seu e-mail:</div>
           </>
