@@ -1,16 +1,13 @@
 // Criar conta ou entrar com e-mail e senha.
 import { useState, type FormEvent } from 'react';
 import { criarContaEmail, supabase } from './supabase';
+import { useT } from './store';
+import type { Chave } from './i18n';
 
-const ERROS: Record<string, string> = {
-  exists: 'Já existe uma conta com esse e-mail. Toque em "Já tenho conta" para entrar.',
-  email: 'Confira o e-mail: parece que falta alguma coisa.',
-  password: 'A senha precisa ter pelo menos 8 caracteres.',
-  login: 'E-mail ou senha não conferem.',
-  server: 'Não conseguimos criar a conta agora. Tente de novo em alguns minutos.',
-};
+const ERROS: Record<string, Chave> = { exists: 'errExiste', email: 'errEmail', password: 'errSenha', login: 'errLogin', server: 'errServidor' };
 
 export function EmailForm({ inicial = 'criar', onPronto, escuro = false }: { inicial?: 'criar' | 'entrar'; onPronto?: () => void; escuro?: boolean }) {
+  const t = useT();
   const [aba, setAba] = useState<'criar' | 'entrar'>(inicial);
   const [email, setEmail] = useState('');
   const [senha, setSenha] = useState('');
@@ -24,8 +21,8 @@ export function EmailForm({ inicial = 'criar', onPronto, escuro = false }: { ini
     e.preventDefault();
     setErro('');
     const em = email.trim().toLowerCase();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)) { setErro(ERROS.email); return; }
-    if (senha.length < 8) { setErro(ERROS.password); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)) { setErro(t(ERROS.email)); return; }
+    if (senha.length < 8) { setErro(t(ERROS.password)); return; }
     setEnviando(true);
     try {
       if (aba === 'criar') await criarContaEmail(em, senha);
@@ -35,7 +32,7 @@ export function EmailForm({ inicial = 'criar', onPronto, escuro = false }: { ini
       }
       onPronto?.();
     } catch (err) {
-      setErro(ERROS[(err as Error).message] || ERROS.server);
+      setErro(t(ERROS[(err as Error).message] || ERROS.server));
     } finally { setEnviando(false); }
   }
 
@@ -45,24 +42,24 @@ export function EmailForm({ inicial = 'criar', onPronto, escuro = false }: { ini
         {(['criar', 'entrar'] as const).map((a) => (
           <button key={a} type="button" role="tab" aria-selected={aba === a} onClick={() => { setAba(a); setErro(''); }}
             style={{ flex: 1, height: 42, border: 0, borderRadius: 9, fontWeight: 700, fontSize: 15, background: aba === a ? '#FFFFFF' : 'transparent', color: aba === a ? '#65103B' : txt }}>
-            {a === 'criar' ? 'Criar conta' : 'Já tenho conta'}
+            {a === 'criar' ? t('criarConta') : t('jaTenhoConta')}
           </button>
         ))}
       </div>
-      <label className="rot" style={{ color: txt }}>E-mail
-        <input className="campo" type="email" autoComplete="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="seu@email.com" />
+      <label className="rot" style={{ color: txt }}>{t('email')}
+        <input className="campo" type="email" autoComplete="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder={t('emailPh')} />
       </label>
-      <label className="rot" style={{ color: txt }}>Senha
+      <label className="rot" style={{ color: txt }}>{t('senha')}
         <span style={{ position: 'relative', display: 'block' }}>
-          <input className="campo" type={ver ? 'text' : 'password'} autoComplete={aba === 'criar' ? 'new-password' : 'current-password'} value={senha} onChange={(e) => setSenha(e.target.value)} placeholder={aba === 'criar' ? 'Pelo menos 8 caracteres' : 'Sua senha'} style={{ paddingRight: 84 }} />
-          <button type="button" onClick={() => setVer(!ver)} style={{ position: 'absolute', right: 8, top: 8, height: 38, padding: '0 12px', border: 0, borderRadius: 8, background: '#F0EFEF', color: '#65103B', fontWeight: 600, fontSize: 14 }}>{ver ? 'Esconder' : 'Mostrar'}</button>
+          <input className="campo" type={ver ? 'text' : 'password'} autoComplete={aba === 'criar' ? 'new-password' : 'current-password'} value={senha} onChange={(e) => setSenha(e.target.value)} placeholder={aba === 'criar' ? t('senhaPhNova') : t('senhaPh')} style={{ paddingRight: 84 }} />
+          <button type="button" onClick={() => setVer(!ver)} style={{ position: 'absolute', right: 8, top: 8, height: 38, padding: '0 12px', border: 0, borderRadius: 8, background: '#F0EFEF', color: '#65103B', fontWeight: 600, fontSize: 14 }}>{ver ? t('esconder') : t('mostrar')}</button>
         </span>
       </label>
       {erro && <div role="alert" style={{ background: '#FBE7E5', color: '#961B29', borderRadius: 12, padding: '12px 14px', fontSize: 16, fontWeight: 600 }}>{erro}</div>}
       <button className="btn btn-red" type="submit" disabled={enviando} style={{ height: 56, opacity: enviando ? 0.7 : 1 }}>
-        {enviando ? 'Um momento...' : aba === 'criar' ? 'Criar minha conta' : 'Entrar'}
+        {enviando ? t('umMomento') : aba === 'criar' ? t('criarMinhaConta') : t('entrar')}
       </button>
-      {aba === 'entrar' && <p style={{ margin: 0, fontSize: 14, color: sub, textAlign: 'center' }}>Esqueceu a senha? Em breve você poderá trocar por aqui.</p>}
+      {aba === 'entrar' && <p style={{ margin: 0, fontSize: 14, color: sub, textAlign: 'center' }}>{t('esqueceu')}</p>}
     </form>
   );
 }
