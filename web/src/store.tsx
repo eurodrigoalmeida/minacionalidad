@@ -204,5 +204,5 @@ export function AppProvider({ children }: { children: ReactNode }) {
 }
 
 // Recursos que só aparecem depois de ligados no painel (não piscam na tela enquanto carrega)
-const DESLIGADOS_ATE_LIGAR = ['ajuda', 'assinatura', 'login_google', 'login_apple'];
+const DESLIGADOS_ATE_LIGAR = ['ajuda', 'assinatura', 'login_google', 'login_apple', 'instalar_app'];
 export const ligado = (flags: Record<string, boolean>, k: string) => (k in flags ? flags[k] : !DESLIGADOS_ATE_LIGAR.includes(k));
