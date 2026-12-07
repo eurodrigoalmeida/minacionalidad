@@ -460,7 +460,7 @@ function RelatorioPessoa({ id, fechar }: { id: string; fechar: () => void }) {
               <h3 style={{ margin: 0, fontSize: 18 }}>Por assunto</h3>
               {c.tarefas.map((t) => (
                 <div key={t.n} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                  <span style={{ width: 150, fontSize: 15, fontWeight: 600 }}>{t.curto}</span>
+                  <span style={{ width: 150, fontSize: 15, fontWeight: 600 }}>{t.curto.pt}</span>
                   <div style={{ flex: 1, height: 12, background: '#F0EFEF', borderRadius: 99, overflow: 'hidden' }}><div style={{ height: '100%', width: `${Math.round(t.acc * 100)}%`, background: t.acc >= 0.8 ? VERDE : t.acc >= 0.6 ? AMARELO : VERMELHO }} /></div>
                   <span style={{ width: 120, fontSize: 13, color: CINZA, textAlign: 'right' }}>{t.seen ? `${Math.round(t.acc * 100)}% · ${t.seen}/${t.total}` : 'não estudou'}</span>
                 </div>
@@ -489,7 +489,7 @@ function RelatorioPessoa({ id, fechar }: { id: string; fechar: () => void }) {
             <div style={{ ...card, display: 'flex', flexDirection: 'column', gap: 8 }}>
               <h3 style={{ margin: 0, fontSize: 18 }}>Erra hoje ({c.errIds.length})</h3>
               {erros.length === 0 && <span style={{ color: CINZA }}>Nenhum erro pendente.</span>}
-              {erros.map((e) => <span key={e.id} lang="es" style={{ fontSize: 15, padding: '6px 0', borderBottom: '1px solid #F0EFEF' }}>{BY[e.id]?.[1]} <span style={{ color: '#918B8B', fontSize: 13 }}>· {T.find((t) => t.n === Math.floor(e.id / 1000))?.curto}</span></span>)}
+              {erros.map((e) => <span key={e.id} lang="es" style={{ fontSize: 15, padding: '6px 0', borderBottom: '1px solid #F0EFEF' }}>{BY[e.id]?.[1]} <span style={{ color: '#918B8B', fontSize: 13 }}>· {T.find((t) => t.n === Math.floor(e.id / 1000))?.curto.pt}</span></span>)}
             </div>
 
             {r.leads.length > 0 && (
@@ -566,7 +566,7 @@ function Perguntas() {
       <div className="grid-auto" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(min(190px, 100%), 1fr))', gap: 14 }}>
         {porAssunto.map((t) => (
           <div key={t.n} style={{ ...card, display: 'flex', flexDirection: 'column', gap: 6 }}>
-            <span style={{ fontSize: 15, fontWeight: 700 }}>{t.curto}</span>
+            <span style={{ fontSize: 15, fontWeight: 700 }}>{t.curto.pt}</span>
             <span className="gs" style={{ fontSize: 32, fontWeight: 700 }}>{t.ac == null ? '–' : `${t.ac}%`}</span>
             <span style={{ fontSize: 13, color: CINZA }}>de acerto · {t.tent} respostas · {t.noExame} na prova</span>
           </div>
@@ -583,7 +583,7 @@ function Perguntas() {
               <span style={{ width: 56, fontWeight: 800, color: q.acerto < 50 ? '#961B29' : VINHO }} className="gs">{q.acerto}%</span>
               <span style={{ flex: 1, minWidth: 240 }}>
                 <span lang="es" style={{ display: 'block', fontWeight: 600 }}>{p?.[1]}</span>
-                <span style={{ fontSize: 13, color: CINZA }}>Certa: <span lang="es">{p ? p[2][p[3]] : ''}</span> · {T.find((t) => t.n === Math.floor(q.id / 1000))?.curto} · {q.tentativas} respostas</span>
+                <span style={{ fontSize: 13, color: CINZA }}>Certa: <span lang="es">{p ? p[2][p[3]] : ''}</span> · {T.find((t) => t.n === Math.floor(q.id / 1000))?.curto.pt} · {q.tentativas} respostas</span>
               </span>
             </div>
           );
@@ -778,7 +778,7 @@ function Exportar({ r, pessoas, leads, ret }: { r: Resumo; pessoas: Pessoa[]; le
       baixar: () => baixarCsv(`minacionalidad-diario-${hoje}.csv`, [['dia', 'contas_novas', 'pessoas_ativas', 'respostas', 'provas'], ...r.serie.map((x) => [x.d, x.novos, x.ativos, x.respostas, x.provas])]) },
     { titulo: 'Perguntas', texto: 'Cada pergunta com assunto, resposta certa, número de respostas e taxa de acerto.', n: perg ? perg.length : null,
       baixar: () => baixarCsv(`minacionalidad-perguntas-${hoje}.csv`, [['id', 'assunto', 'pergunta', 'resposta_certa', 'respostas', 'acerto_%'],
-        ...(perg || []).map((q) => { const x = BY[q.id]; return [q.id, T.find((t) => t.n === Math.floor(q.id / 1000))?.curto, x?.[1], x ? x[2][x[3]] : '', q.tentativas, q.acerto]; })]) },
+        ...(perg || []).map((q) => { const x = BY[q.id]; return [q.id, T.find((t) => t.n === Math.floor(q.id / 1000))?.curto.pt, x?.[1], x ? x[2][x[3]] : '', q.tentativas, q.acerto]; })]) },
     { titulo: 'Retenção', texto: 'Por semana de cadastro: quem treinou no 1º dia, voltou e segue ativo.', n: ret.length,
       baixar: () => baixarCsv(`minacionalidad-retencao-${hoje}.csv`, [['semana', 'contas', 'treinou_1o_dia', 'voltou_outro_dia', 'voltou_apos_7_dias', 'ativo_ultimos_7_dias'], ...ret.map((x) => [x.semana, x.contas, x.respondeu, x.voltou, x.semana2, x.ativos])]) },
   ];

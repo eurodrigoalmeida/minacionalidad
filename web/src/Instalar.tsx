@@ -68,7 +68,7 @@ const TXT: Record<Lang, Record<string, string>> = {
     and1: 'Toque no menu ⋮ do navegador', and2: 'Toque em "Adicionar à tela inicial" ou "Instalar app"', and3: 'Confirme em "Adicionar"',
     int1: 'Você está dentro do Instagram ou Facebook, e por aqui não dá para adicionar.',
     int2: 'Toque em ··· ou ⋮ no canto de cima', int3: 'Escolha "Abrir no navegador" (Safari ou Chrome)', int4: 'Lá, entre e aparece a opção de adicionar',
-    entendi: 'Entendi',
+    entendi: 'Entendi', compartilhar: 'Compartilhar',
   },
   es: {
     titulo: 'Añade Mi Nacionalidad a tu pantalla de inicio',
@@ -79,7 +79,7 @@ const TXT: Record<Lang, Record<string, string>> = {
     and1: 'Toca el menú ⋮ del navegador', and2: 'Toca "Añadir a pantalla de inicio" o "Instalar app"', and3: 'Confirma en "Añadir"',
     int1: 'Estás dentro de Instagram o Facebook, y desde aquí no se puede añadir.',
     int2: 'Toca ··· o ⋮ arriba', int3: 'Elige "Abrir en el navegador" (Safari o Chrome)', int4: 'Allí, entra y verás la opción de añadir',
-    entendi: 'Entendido',
+    entendi: 'Entendido', compartilhar: 'Compartir',
   },
   en: {
     titulo: 'Add Mi Nacionalidad to your home screen',
@@ -90,12 +90,12 @@ const TXT: Record<Lang, Record<string, string>> = {
     and1: 'Tap the browser menu ⋮', and2: 'Tap "Add to home screen" or "Install app"', and3: 'Confirm with "Add"',
     int1: 'You are inside Instagram or Facebook, and it cannot be added from here.',
     int2: 'Tap ··· or ⋮ at the top', int3: 'Choose "Open in browser" (Safari or Chrome)', int4: 'Sign in there and the option will show up',
-    entendi: 'Got it',
+    entendi: 'Got it', compartilhar: 'Share',
   },
 };
 
-const IcoCompartilhar = () => (
-  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#007AFF" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-label="Compartilhar" style={{ verticalAlign: '-3px', margin: '0 2px' }}>
+const IcoCompartilhar = ({ rotulo }: { rotulo: string }) => (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#007AFF" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-label={rotulo} style={{ verticalAlign: '-3px', margin: '0 2px' }}>
     <path d="M12 3v12M8 7l4-4 4 4" /><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1" />
   </svg>
 );
@@ -169,7 +169,7 @@ export function ConviteInstalar({ ativo, lang }: { ativo: boolean; lang: Lang })
             {tipo === 'appinterno' ? (<>
               <Passo n={1}>{t.int2}</Passo><Passo n={2}>{t.int3}</Passo><Passo n={3}>{t.int4}</Passo>
             </>) : ios ? (<>
-              <Passo n={1}>{t.ios1} <IcoCompartilhar /><span style={{ display: 'block', fontSize: 14, color: '#7A6A72', marginTop: 2 }}>{t.ios1b}</span></Passo>
+              <Passo n={1}>{t.ios1} <IcoCompartilhar rotulo={t.compartilhar} /><span style={{ display: 'block', fontSize: 14, color: '#7A6A72', marginTop: 2 }}>{t.ios1b}</span></Passo>
               <Passo n={2}>{t.ios2}</Passo><Passo n={3}>{t.ios3}</Passo>
             </>) : (<>
               <Passo n={1}>{t.and1}</Passo><Passo n={2}>{t.and2}</Passo><Passo n={3}>{t.and3}</Passo>

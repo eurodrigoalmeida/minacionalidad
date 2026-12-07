@@ -1,22 +1,24 @@
 // Regras do treino: as mesmas do protótipo v5 e do app do iPhone.
 import perguntas from './data/perguntas.json';
 import explicacoes from './data/explicacoes.json';
+import explicacoesEs from './data/explicacoes.es.json';
+import explicacoesEn from './data/explicacoes.en.json';
 import { IBERO, SPRITE, TOPO, type Lang } from './textos';
 
 export type Pergunta = [number, string, string[], number];
 export const QS = perguntas as Pergunta[];
 /** Explicação de cada pergunta: p = por que essa é a resposta, l = dica para lembrar. */
 export type Explicacao = { p: string; l: string };
-export const EXP = explicacoes as Record<string, Explicacao>;
+export const EXP: Record<Lang, Record<string, Explicacao>> = { pt: explicacoes, es: explicacoesEs, en: explicacoesEn };
 export const BY: Record<number, Pergunta> = {};
 QS.forEach((q) => { BY[q[0]] = q; });
 
 export const T = [
-  { n: 1, curto: 'Governo e leis', desc: 'Rei, Constituição, Parlamento, eleições', noExame: 10 },
-  { n: 2, curto: 'Direitos e deveres', desc: 'Perguntas de verdadeiro ou falso', noExame: 3 },
-  { n: 3, curto: 'Mapa da Espanha', desc: 'Comunidades, cidades, rios e montanhas', noExame: 3 },
-  { n: 4, curto: 'Cultura e história', desc: 'Festas, artistas, livros e esporte', noExame: 2 },
-  { n: 5, curto: 'Vida na Espanha', desc: 'Documentos, saúde, escola, trabalho', noExame: 7 },
+  { n: 1, curto: { pt: 'Governo e leis', en: 'Government and law', es: 'Gobierno y leyes' }, desc: { pt: 'Rei, Constituição, Parlamento, eleições', en: 'King, Constitution, Parliament, elections', es: 'Rey, Constitución, Parlamento, elecciones' }, noExame: 10 },
+  { n: 2, curto: { pt: 'Direitos e deveres', en: 'Rights and duties', es: 'Derechos y deberes' }, desc: { pt: 'Perguntas de verdadeiro ou falso', en: 'True or false questions', es: 'Preguntas de verdadero o falso' }, noExame: 3 },
+  { n: 3, curto: { pt: 'Mapa da Espanha', en: 'Map of Spain', es: 'Mapa de España' }, desc: { pt: 'Comunidades, cidades, rios e montanhas', en: 'Regions, cities, rivers and mountains', es: 'Comunidades, ciudades, ríos y montañas' }, noExame: 3 },
+  { n: 4, curto: { pt: 'Cultura e história', en: 'Culture and history', es: 'Cultura e historia' }, desc: { pt: 'Festas, artistas, livros e esporte', en: 'Festivals, artists, books and sport', es: 'Fiestas, artistas, libros y deporte' }, noExame: 2 },
+  { n: 5, curto: { pt: 'Vida na Espanha', en: 'Life in Spain', es: 'Vida en España' }, desc: { pt: 'Documentos, saúde, escola, trabalho', en: 'Documents, health, school, work', es: 'Documentos, salud, escuela, trabajo' }, noExame: 7 },
 ];
 export const IDS_T: Record<number, number[]> = {};
 QS.forEach((q) => { const t = Math.floor(q[0] / 1000); (IDS_T[t] = IDS_T[t] || []).push(q[0]); });
@@ -27,7 +29,8 @@ export const NOTA_PASSA = 15;
 export type Resposta = { id: number; ok: boolean; at?: string };
 export type ProvaFeita = { d: string; s: number; at?: string };
 export type Modo = 'treino' | 'simulado' | 'erros' | 'dia' | 'assunto';
-export type Sessao = { mode: Modo; title: string; ids: number[]; i: number; ans: Record<number, number>; start: number };
+/** n = número do assunto, quando o treino é por assunto (o título sai no idioma do aluno). */
+export type Sessao = { mode: Modo; n?: number; ids: number[]; i: number; ans: Record<number, number>; start: number };
 export type Resultado = { mode: Modo; score: number; n: number; wrong: { id: number; q: string; yours: string; right: string }[] };
 
 export function shuffle<X>(a: X[], r: () => number = Math.random): X[] {
@@ -44,7 +47,7 @@ export function stats(log: Resposta[]) {
   return m;
 }
 
-export type Tarefa = (typeof T)[number] & { ids: number[]; total: number; seen: number; cov: number; acc: number; att: number; tag: string; tagBg: string; tagColor: string };
+export type Tarefa = (typeof T)[number] & { ids: number[]; total: number; seen: number; cov: number; acc: number; att: number; tag: 'tag_nao' | 'tag_bom' | 'tag_medio' | 'tag_precisa'; tagBg: string; tagColor: string };
 
 /**
  * Nota de hoje: quantas das 25 a pessoa acertaria se fizesse a prova agora.
@@ -62,11 +65,11 @@ export function calcular(log: Resposta[]) {
     const acc = seen ? okLast / seen : 0; const cov = seen / ids.length;
     const chute = ids.reduce((x, id) => x + 1 / BY[id][2].length, 0) / ids.length;
     esperado += t.noExame * (seen ? acc : chute);
-    let tag = 'Ainda não estudou', tagBg = '#F0EFEF', tagColor = '#4A4344';
+    let tag: Tarefa['tag'] = 'tag_nao', tagBg = '#F0EFEF', tagColor = '#4A4344';
     if (seen) {
-      if (acc >= 0.8) { tag = 'Bom'; tagBg = '#E3F3E9'; tagColor = '#1F8A4C'; }
-      else if (acc >= 0.6) { tag = 'Médio'; tagBg = '#FFF4D2'; tagColor = '#8a6400'; }
-      else { tag = 'Precisa estudar'; tagBg = '#FBE7E5'; tagColor = '#961B29'; }
+      if (acc >= 0.8) { tag = 'tag_bom'; tagBg = '#E3F3E9'; tagColor = '#1F8A4C'; }
+      else if (acc >= 0.6) { tag = 'tag_medio'; tagBg = '#FFF4D2'; tagColor = '#8a6400'; }
+      else { tag = 'tag_precisa'; tagBg = '#FBE7E5'; tagColor = '#961B29'; }
     }
     return { ...t, ids, total: ids.length, seen, cov: Math.round(cov * 100), acc, att, tag, tagBg, tagColor };
   });
@@ -90,7 +93,7 @@ export function escolher(log: Resposta[], ids: number[], n: number) {
 export function montarProva(): Sessao {
   let ids: number[] = [];
   T.forEach((t) => { ids = ids.concat(shuffle(IDS_T[t.n]).slice(0, t.noExame)); });
-  return { mode: 'simulado', title: 'Prova de treino', ids, i: 0, ans: {}, start: Date.now() };
+  return { mode: 'simulado', ids, i: 0, ans: {}, start: Date.now() };
 }
 
 export function corrigir(s: Sessao): Resultado {
@@ -98,7 +101,7 @@ export function corrigir(s: Sessao): Resultado {
   s.ids.forEach((id) => {
     const q = BY[id]; const a = s.ans[id]; const ok = a === q[3];
     if (ok) score++;
-    else wrong.push({ id, q: q[1], yours: a == null ? 'nada' : L[a] + ') ' + q[2][a], right: L[q[3]] + ') ' + q[2][q[3]] });
+    else wrong.push({ id, q: q[1], yours: a == null ? '' : L[a] + ') ' + q[2][a], right: L[q[3]] + ') ' + q[2][q[3]] });
   });
   return { mode: s.mode, score, n: s.ids.length, wrong };
 }

@@ -1,6 +1,6 @@
 // Login e "Falta pouco!" (nome e nacionalidade).
 import { useState } from 'react';
-import { ligado, useApp } from './store';
+import { ligado, useApp, useT } from './store';
 import { entrarCom } from './supabase';
 import { TX, type Lang } from './textos';
 import { capitalizar, listaPaises, nomePais, posBandeira } from './logic';
@@ -11,21 +11,22 @@ import { AppleIco, Flag, GoogleIco, Logo, MailIco } from './ui';
 export function Login({ avisar }: { avisar: (m: string) => void }) {
   const { lang, setLang, flags } = useApp();
   const tx = TX[lang];
+  const t = useT();
   const [email, setEmail] = useState(false);
-  const entrar = (p: 'google' | 'apple') => entrarCom(p).catch(() => avisar('Não deu para entrar agora. Tente de novo ou use o e-mail.'));
-  const entrarGoogle = useGoogleLogin(ligado(flags, 'login_google') && temGoogleDireto(), () => avisar('Não deu para entrar com o Google. Tente de novo ou use o e-mail.'));
+  const entrar = (p: 'google' | 'apple') => entrarCom(p).catch(() => avisar(t('erroEntrar')));
+  const entrarGoogle = useGoogleLogin(ligado(flags, 'login_google') && temGoogleDireto(), () => avisar(t('erroGoogle')));
   const google = () => (temGoogleDireto() ? entrarGoogle() : entrar('google'));
 
   return (
     <div className="login">
       <div className="login-foto">
-        <img src="/casal.jpg" alt="Casal sorrindo em frente à Sagrada Família, em Barcelona" />
+        <img src="/casal.jpg" alt={t('fotoLogin')} />
         <span style={{ position: 'absolute', left: 32, top: 28, background: '#FFFFFF', borderRadius: 99, padding: '10px 18px', display: 'flex' }}><Logo h={26} size={21} /></span>
         <span style={{ position: 'absolute', left: 32, bottom: 32, background: '#FEBE10', color: '#65103B', borderRadius: 99, padding: '12px 20px', fontWeight: 800, fontSize: 18, letterSpacing: 0.5, boxShadow: '0 4px 14px rgba(0,0,0,0.25)' }}>{tx.pill}</span>
       </div>
       <div className="login-painel">
         <div style={{ width: '100%', maxWidth: 460, display: 'flex', flexDirection: 'column', gap: 14 }}>
-          <div role="group" aria-label="Idioma" style={{ alignSelf: 'flex-end', display: 'flex', gap: 4, background: 'rgba(255,255,255,0.12)', borderRadius: 99, padding: 4 }}>
+          <div role="group" aria-label={t('idioma')} style={{ alignSelf: 'flex-end', display: 'flex', gap: 4, background: 'rgba(255,255,255,0.12)', borderRadius: 99, padding: 4 }}>
             {(['pt', 'en', 'es'] as Lang[]).map((l) => (
               <button key={l} onClick={() => setLang(l)} aria-pressed={lang === l} style={{ minWidth: 52, height: 38, border: 0, borderRadius: 99, fontSize: 14, fontWeight: 700, background: lang === l ? '#FFFFFF' : 'transparent', color: lang === l ? '#65103B' : '#FFFFFF' }}>{l.toUpperCase()}</button>
             ))}
@@ -37,12 +38,12 @@ export function Login({ avisar }: { avisar: (m: string) => void }) {
             <>
               {ligado(flags, 'login_apple') && <button onClick={() => entrar('apple')} style={{ height: 58, border: 0, borderRadius: 16, background: '#FFFFFF', color: '#000', fontSize: 18, fontWeight: 600, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10 }}><AppleIco />{tx.apple}</button>}
               {ligado(flags, 'login_google') && (<button onClick={google} style={{ height: 58, border: 0, borderRadius: 16, background: '#FFFFFF', color: '#65103B', fontSize: 18, fontWeight: 600, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10 }}><GoogleIco />{tx.google}</button>)}
-              <button onClick={() => setEmail(true)} style={{ height: 58, border: '2px solid #FFFFFF', borderRadius: 16, background: 'transparent', color: '#FFFFFF', fontSize: 18, fontWeight: 600, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10 }}><MailIco c="#FFFFFF" />{lang === 'en' ? 'Continue with email' : lang === 'es' ? 'Continuar con e-mail' : 'Continuar com e-mail'}</button>
+              <button onClick={() => setEmail(true)} style={{ height: 58, border: '2px solid #FFFFFF', borderRadius: 16, background: 'transparent', color: '#FFFFFF', fontSize: 18, fontWeight: 600, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10 }}><MailIco c="#FFFFFF" />{t('contEmail')}</button>
             </>
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
               <EmailForm escuro />
-              <button onClick={() => setEmail(false)} style={{ height: 44, border: 0, background: 'transparent', color: '#FFFFFF', fontSize: 16, fontWeight: 600, textDecoration: 'underline' }}>Voltar</button>
+              <button onClick={() => setEmail(false)} style={{ height: 44, border: 0, background: 'transparent', color: '#FFFFFF', fontSize: 16, fontWeight: 600, textDecoration: 'underline' }}>{t('voltar')}</button>
             </div>
           )}
           <p style={{ margin: '6px 0 0', fontSize: 14, lineHeight: 1.5, color: '#F2E3EB', textAlign: 'center' }}>{tx.disclaimer}</p>
@@ -55,6 +56,7 @@ export function Login({ avisar }: { avisar: (m: string) => void }) {
 export function Dados({ onPronto }: { onPronto: () => void }) {
   const { lang, perfil, salvarPerfil, modo } = useApp();
   const tx = TX[lang];
+  const t = useT();
   const [nome, setNome] = useState(perfil.nome);
   const [nac, setNac] = useState(perfil.nac);
   const [busca, setBusca] = useState('');
@@ -71,7 +73,7 @@ export function Dados({ onPronto }: { onPronto: () => void }) {
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
       <div style={{ padding: '22px 32px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: '1px solid #E2E0E0', background: '#FFFFFF' }}>
         <Logo h={30} size={24} />
-        <span style={{ fontSize: 15, color: '#4A4344' }}>{modo === 'user' ? 'Conta criada' : 'Treino sem cadastro'}</span>
+        <span style={{ fontSize: 15, color: '#4A4344' }}>{modo === 'user' ? t('contaCriada') : t('treinoSemCadastro')}</span>
       </div>
       <div style={{ flex: 1, display: 'flex', justifyContent: 'center', padding: '40px 16px' }}>
         <div style={{ width: '100%', maxWidth: 680, background: '#FFFFFF', borderRadius: 24, padding: 'clamp(22px, 4vw, 40px)', display: 'flex', flexDirection: 'column', gap: 22, boxShadow: '0 10px 40px rgba(101,16,59,0.08)' }}>

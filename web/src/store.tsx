@@ -4,6 +4,7 @@ import type { Session } from '@supabase/supabase-js';
 import { supabase } from './supabase';
 import { diaMes, type Modo, type ProvaFeita, type Resposta } from './logic';
 import type { Lang } from './textos';
+import { tr, type Chave } from './i18n';
 
 export type Perfil = { nome: string; nac: string; idioma: Lang; dataProva: string; meta: number };
 export type Modo_ = 'loading' | 'out' | 'guest' | 'user';
@@ -49,13 +50,18 @@ type Ctx = {
 const C = createContext<Ctx | null>(null);
 /** "by HolaNomad" debaixo do nome: só quando ligado no painel. Funciona fora do provider (fica desligado). */
 export const useAssinatura = () => { const v = useContext(C); return v ? ligado(v.flags, 'assinatura') : false; };
+/** t('chave', {n: 1}) no idioma escolhido pelo aluno. */
+export const useT = () => { const { lang } = useApp(); return (k: Chave, vars?: Record<string, string | number>) => tr(lang, k, vars); };
 export const useApp = () => { const v = useContext(C); if (!v) throw new Error('fora do provider'); return v; };
 
 export function AppProvider({ children }: { children: ReactNode }) {
   const [modo, setModo] = useState<Modo_>('loading');
   const [session, setSession] = useState<Session | null>(null);
   const [lang, setLangState] = useState<Lang>(idiomaSalvo());
-  useEffect(() => { document.documentElement.lang = lang === 'pt' ? 'pt-BR' : lang; }, [lang]);
+  const langRef = useRef(lang);
+  langRef.current = lang;
+  useEffect(() => { document.documentElement.lang = lang === 'pt' ? 'pt-BR' : lang; document.title = tr(lang, 'titulo'); }, [lang]);
+  const avisoErro = (k: Chave) => setErro(tr(langRef.current, k));
   const [perfil, setPerfil] = useState<Perfil>(PERFIL_VAZIO(lang));
   const [log, setLog] = useState<Resposta[]>([]);
   const [history, setHistory] = useState<ProvaFeita[]>([]);
@@ -101,7 +107,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       supabase.from('answers').select('question_id, correct, created_at').order('created_at', { ascending: true }).limit(20000),
       supabase.from('mock_exams').select('score, created_at').order('created_at', { ascending: true }),
     ]);
-    if (pr.error || an.error || me.error) setErro('Não conseguimos carregar seu progresso. Verifique a internet e recarregue a página.');
+    if (pr.error || an.error || me.error) avisoErro('errCarregar');
     const d = pr.data;
     if (!d) await supabase.from('profiles').insert({ id: uid, idioma: lang });
     const idioma = (d?.idioma as Lang) || lang;
@@ -163,13 +169,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
     if (p.meta !== undefined) row.meta_diaria = p.meta;
     const uid = userRef.current;
     const { error } = await naFila(() => supabase.from('profiles').update(row).eq('id', uid)) as { error: unknown };
-    if (error) setErro('Não conseguimos salvar. Tente de novo.');
+    if (error) avisoErro('errSalvar');
   }, []);
 
   const registrarResposta = useCallback((id: number, ok: boolean, mode: Modo) => {
     const at = new Date().toISOString();
     setLog((l) => l.concat([{ id, ok, at }]));
-    if (userRef.current) guardar(supabase.from('answers').insert({ question_id: id, correct: ok, mode, created_at: at }).then(({ error }) => { if (error) setErro('Uma resposta não foi salva. Verifique a internet.'); }));
+    if (userRef.current) guardar(supabase.from('answers').insert({ question_id: id, correct: ok, mode, created_at: at }).then(({ error }) => { if (error) avisoErro('errResposta'); }));
   }, []);
 
   const registrarProva = useCallback((score: number, respostas: Resposta[]) => {
@@ -177,7 +183,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setLog((l) => l.concat(respostas.map((r) => ({ ...r, at }))));
     setHistory((h) => h.concat([{ s: score, d: diaMes(at), at }]));
     if (userRef.current) {
-      guardar(supabase.from('mock_exams').insert({ score, created_at: at }).then(({ error }) => { if (error) setErro('A prova não foi salva. Verifique a internet.'); }));
+      guardar(supabase.from('mock_exams').insert({ score, created_at: at }).then(({ error }) => { if (error) avisoErro('errProva'); }));
       guardar(supabase.from('answers').insert(respostas.map((r) => ({ question_id: r.id, correct: r.ok, mode: 'simulado', created_at: at }))));
     }
   }, []);
