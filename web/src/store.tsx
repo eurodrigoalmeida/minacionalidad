@@ -21,8 +21,8 @@ function gravarGuest(g: Guest | null) {
 }
 function idiomaSalvo(): Lang {
   try { const v = localStorage.getItem(LANG_KEY); if (v === 'pt' || v === 'en' || v === 'es') return v; } catch { /* */ }
-  const n = (navigator.language || 'pt').slice(0, 2);
-  return n === 'es' ? 'es' : n === 'en' ? 'en' : 'pt';
+  // Por enquanto o site sempre abre em espanhol (quem já escolheu um idioma mantém o seu)
+  return 'es';
 }
 
 type Ctx = {
@@ -52,6 +52,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [modo, setModo] = useState<Modo_>('loading');
   const [session, setSession] = useState<Session | null>(null);
   const [lang, setLangState] = useState<Lang>(idiomaSalvo());
+  useEffect(() => { document.documentElement.lang = lang === 'pt' ? 'pt-BR' : lang; }, [lang]);
   const [perfil, setPerfil] = useState<Perfil>(PERFIL_VAZIO(lang));
   const [log, setLog] = useState<Resposta[]>([]);
   const [history, setHistory] = useState<ProvaFeita[]>([]);
