@@ -144,6 +144,9 @@ with sync_playwright() as p:
     q.goto(BASE); q.click("text=Começar sem cadastro"); q.fill("input[placeholder='Seu nome']", "Joana Teste")
     q.fill("#busca-pais", "port"); q.click("button:has-text('Portugal')"); q.click("text=Começar a treinar")
     q.wait_for_selector("text=Olá, Joana!"); guia(q, "nota")
+    ok("sem prova: convite para a primeira prova", q.locator("text=Faça sua primeira prova de treino para ver sua nota.").count() == 1)
+    q.click("button:has-text('Fazer a primeira prova')"); q.wait_for_selector("text=Perguntas da prova"); ok("botão do cartão abre a prova")
+    q.click("nav >> text=Início"); q.wait_for_selector("text=Olá, Joana!")
     q.click("nav >> text=Prova de treino"); q.wait_for_selector("text=Perguntas da prova")
     for i in range(25):
         q.locator(".miolo button[aria-pressed]").nth(i % 2).click()
@@ -154,7 +157,20 @@ with sync_playwright() as p:
     acertos = int(mm.group(1)) if mm else -1
     q.click("nav >> text=Início"); q.wait_for_selector("text=Olá, Joana!")
     nota = q.locator("[data-tour=nota]").inner_text().split()[0]
-    ok(f"nota de hoje = nota da única prova ({nota} vs {acertos})", nota == str(acertos))
+    ok(f"nota do cartão = nota da última prova ({nota} vs {acertos})", nota == str(acertos))
+    ok("cartão diz quando foi a prova", q.locator("text=Prova feita hoje").count() == 1)
+    ok("cartão tem botão de nova prova", q.locator("button:has-text('Fazer nova prova')").count() == 1)
+    # Estudar depois da prova: a nota do cartão não muda, a estimativa aparece embaixo
+    q.click("nav >> text=Estudar"); q.wait_for_selector(".miolo button[aria-pressed]")
+    for i in range(10):
+        q.locator(".miolo button[aria-pressed]").nth((i + 1) % 2).click()
+        q.click("button:has-text('Próxima'), button:has-text('Ver meu resultado')")
+    q.wait_for_timeout(500); q.click("nav >> text=Início"); q.wait_for_selector("text=Olá, Joana!")
+    ok("estudar depois não muda a nota da prova", q.locator("[data-tour=nota]").inner_text().split()[0] == str(acertos))
+    est = q.locator("text=Pelo que você estudou desde então").count()
+    ok("estimativa aparece depois de estudar", est == 1)
+    print("INFO estimativa visível:", est)
+    q.screenshot(path=f"{OUT}/18b-nota-com-estimativa.png", full_page=True)
     q.screenshot(path=f"{OUT}/18-nota-igual-prova.png", full_page=True)
     q.click("nav >> text=Minha evolução"); q.wait_for_selector("text=Suas provas de treino")
     ok("evolução mostra a mesma nota", str(acertos) in q.locator(".miolo").inner_text())
