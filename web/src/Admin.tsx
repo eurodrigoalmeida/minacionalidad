@@ -2,7 +2,8 @@
 // Os dados vêm de funções do banco que só respondem para e-mails cadastrados em admin_emails.
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { supabase } from './supabase';
-import { BY, NOTA_PASSA, T, calcular, eIbero, nomePais, posBandeira } from './logic';
+import { urlAudio } from './audio';
+import { BY, NOTA_PASSA, QS, T, calcular, eIbero, nomePais, posBandeira } from './logic';
 import { Avatar, Bandeira, Flag, Icone, NomeMarca, Titulo } from './ui';
 
 type Serie = { d: string; novos: number; ativos: number; respostas: number; provas: number };
@@ -82,8 +83,8 @@ function useRpc<X>(nome: string, args?: Record<string, unknown>) {
 }
 
 // ---------------------------------------------------------------- PAINEL (aplicativo só do administrador)
-type Secao = 'geral' | 'aovivo' | 'pessoas' | 'leads' | 'perguntas' | 'recursos' | 'exportar';
-const SECOES: Secao[] = ['geral', 'aovivo', 'pessoas', 'leads', 'perguntas', 'recursos', 'exportar'];
+type Secao = 'geral' | 'aovivo' | 'pessoas' | 'leads' | 'perguntas' | 'recursos' | 'audios' | 'exportar';
+const SECOES: Secao[] = ['geral', 'aovivo', 'pessoas', 'leads', 'perguntas', 'recursos', 'audios', 'exportar'];
 const lerSecao = (): Secao => { const h = window.location.hash.replace(/^#\/?/, '').replace(/^painel\/?/, ''); return (SECOES as string[]).includes(h) ? (h as Secao) : 'geral'; };
 const sv = { width: 22, height: 22, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, 'aria-hidden': true };
 const ICONES: Record<Secao, JSX.Element> = {
@@ -93,9 +94,10 @@ const ICONES: Record<Secao, JSX.Element> = {
   leads: <svg {...sv}><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" /></svg>,
   perguntas: <svg {...sv}><circle cx="12" cy="12" r="9" /><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h0" /></svg>,
   recursos: <svg {...sv}><rect x="2" y="7" width="20" height="10" rx="5" /><circle cx="16" cy="12" r="3" /></svg>,
+  audios: <svg {...sv}><path d="M11 5 6 9H3v6h3l5 4z" /><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" /></svg>,
   exportar: <svg {...sv}><path d="M12 3v12M7 10l5 5 5-5M4 21h16" /></svg>,
 };
-const ROTULOS: Record<Secao, string> = { geral: 'Visão geral', aovivo: 'Ao vivo', pessoas: 'Pessoas', leads: 'Leads', perguntas: 'Perguntas', recursos: 'Ligar e desligar', exportar: 'Exportar' };
+const ROTULOS: Record<Secao, string> = { geral: 'Visão geral', aovivo: 'Ao vivo', pessoas: 'Pessoas', leads: 'Leads', perguntas: 'Perguntas', recursos: 'Ligar e desligar', audios: 'Áudio das perguntas', exportar: 'Exportar' };
 
 export function AdminApp({ email, sair, foto = '', nome = '' }: { email: string; sair: () => void; foto?: string; nome?: string }) {
   const [secao, setSecao] = useState<Secao>(lerSecao());
@@ -150,7 +152,7 @@ export function AdminApp({ email, sair, foto = '', nome = '' }: { email: string;
             <span className="aba-rotulo">{k === 'geral' ? 'Geral' : ROTULOS[k]}</span>
           </button>
         ))}
-        <button className="aba" onClick={() => setMais(true)} aria-current={['perguntas', 'recursos', 'exportar'].includes(secao) ? 'page' : undefined} aria-haspopup="dialog">
+        <button className="aba" onClick={() => setMais(true)} aria-current={['perguntas', 'recursos', 'audios', 'exportar'].includes(secao) ? 'page' : undefined} aria-haspopup="dialog">
           <svg {...sv}><circle cx="5" cy="12" r="1.6" /><circle cx="12" cy="12" r="1.6" /><circle cx="19" cy="12" r="1.6" /></svg><span className="aba-rotulo">Mais</span>
         </button>
       </nav>
@@ -158,7 +160,7 @@ export function AdminApp({ email, sair, foto = '', nome = '' }: { email: string;
         <div className="folha-fundo" onClick={() => setMais(false)}>
           <div className="folha" role="dialog" aria-modal="true" aria-label="Mais opções" onClick={(e) => e.stopPropagation()}>
             <span aria-hidden style={{ width: 40, height: 5, borderRadius: 99, background: '#E2E0E0', alignSelf: 'center', marginBottom: 6 }} />
-            {(['perguntas', 'recursos', 'exportar'] as Secao[]).map((k) => <button key={k} className="folha-item" onClick={() => ir(k)}>{ICONES[k]}{ROTULOS[k]}</button>)}
+            {(['perguntas', 'recursos', 'audios', 'exportar'] as Secao[]).map((k) => <button key={k} className="folha-item" onClick={() => ir(k)}>{ICONES[k]}{ROTULOS[k]}</button>)}
             <button className="btn btn-line" onClick={() => setMais(false)} style={{ marginTop: 8 }}>Fechar</button>
           </div>
         </div>
@@ -180,6 +182,7 @@ export function AdminApp({ email, sair, foto = '', nome = '' }: { email: string;
               {secao === 'leads' && <Leads lista={leads.dados || []} mudou={() => { leads.recarregar(); resumo.recarregar(); pessoas.recarregar(); }} abrir={setPessoa} />}
               {secao === 'perguntas' && <Perguntas />}
               {secao === 'recursos' && <Recursos />}
+              {secao === 'audios' && <Audios />}
               {secao === 'exportar' && <Exportar r={resumo.dados} pessoas={pessoas.dados || []} leads={leads.dados || []} ret={ret.dados || []} />}
             </>
           )}
@@ -196,6 +199,7 @@ const SUBS: Record<Secao, string> = {
   leads: 'Quem pediu ajuda ou deixou contato.',
   perguntas: 'Onde as pessoas mais erram.',
   recursos: 'O que aparece no site para todo mundo.',
+  audios: 'Voz do ElevenLabs lendo o enunciado de cada pergunta, sempre em espanhol.',
   exportar: 'Baixe os dados em planilha (abre no Excel e no Google Sheets).',
 };
 
@@ -603,6 +607,7 @@ const EXPLICA: Record<string, string> = {
   assuntos: 'Tela de estudo por assunto.',
   erros: 'Lista de perguntas erradas para revisar.',
   evolucao: 'Gráficos de provas e acerto por assunto.',
+  ouvir: 'Botão "Ouvir" na pergunta: lê só o enunciado em espanhol com a voz do ElevenLabs (gere os áudios em Áudio das perguntas antes de ligar).',
   instalar_app: 'No celular, convida quem já tem conta a pôr o site na tela de início (como um app). Quem diz "agora não" só vê de novo depois de 5 dias.',
 };
 function Recursos() {
@@ -621,7 +626,7 @@ function Recursos() {
     if (error) setAviso('Não deu para salvar. Tente de novo.');
     else { setAviso('Salvo. Vale para quem abrir o site a partir de agora.'); carregar(); }
   };
-  const ordem = ['assinatura', 'ajuda', 'estudar', 'prova', 'assuntos', 'erros', 'evolucao', 'instalar_app'];
+  const ordem = ['assinatura', 'ajuda', 'estudar', 'prova', 'assuntos', 'erros', 'evolucao', 'instalar_app', 'ouvir'];
   const ordenada = (lista || []).slice().sort((a, b) => (ordem.indexOf(a.key) + 99) % 99 - (ordem.indexOf(b.key) + 99) % 99);
   return (
     <div style={{ ...card, display: 'flex', flexDirection: 'column', gap: 4 }}>
@@ -642,6 +647,116 @@ function Recursos() {
         </div>
       ))}
       {aviso && <span role="status" style={{ fontSize: 15, fontWeight: 600, marginTop: 8 }}>{aviso}</span>}
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------- ÁUDIO DAS PERGUNTAS (ElevenLabs)
+// A função audio-perguntas guarda a chave do ElevenLabs; aqui só escolhemos a voz e mandamos gerar.
+const AMOSTRAS = [1001, 1051, 2001, 4021, 5075];
+const VOZ_PADRAO = 'alpXIGPlUYhuzzJnnaZB'; // Aurora - HolaNomad
+const PREFIXO_PADRAO = '[Castilian Spanish accent from Madrid, Spain]';
+type Saldo = { usados: number; limite: number; plano: string; renova: number | null };
+type ResGerar = { id: number; ok: boolean; erro?: string; caracteres?: number };
+async function chamarAudio<R>(corpo: Record<string, unknown>): Promise<R> {
+  const { data, error } = await supabase.functions.invoke('audio-perguntas', { body: corpo });
+  if (error) {
+    let det = error.message;
+    try { const j = await (error as { context?: Response }).context?.json(); if (j?.error) det = j.error + (j.detalhe ? `: ${j.detalhe}` : ''); } catch { /* */ }
+    throw new Error(det);
+  }
+  return data as R;
+}
+function Audios() {
+  const lembrar = (k: string, p: string) => { try { return localStorage.getItem('audio_' + k) || p; } catch { return p; } };
+  const [voz, setVoz] = useState(lembrar('voz', VOZ_PADRAO));
+  const [modelo, setModelo] = useState(lembrar('modelo', 'eleven_v4'));
+  const [prefixo, setPrefixo] = useState(lembrar('prefixo', PREFIXO_PADRAO));
+  const [saldo, setSaldo] = useState<Saldo | null>(null);
+  const [prontas, setProntas] = useState<Set<number> | null>(null);
+  const [aviso, setAviso] = useState('');
+  const [rodando, setRodando] = useState('');
+  const [prog, setProg] = useState({ feitas: 0, total: 0, falhas: [] as ResGerar[] });
+  const [ver, setVer] = useState(Date.now());
+  const parar = useMemo(() => ({ pedido: false }), []);
+  useEffect(() => { try { localStorage.setItem('audio_voz', voz); localStorage.setItem('audio_modelo', modelo); localStorage.setItem('audio_prefixo', prefixo); } catch { /* */ } }, [voz, modelo, prefixo]);
+
+  const carregar = useCallback(async () => {
+    setAviso('');
+    try {
+      const [s, l] = await Promise.all([
+        chamarAudio<Saldo>({ acao: 'saldo' }).catch((e) => { setAviso('Saldo: ' + e.message); return null; }),
+        chamarAudio<{ arquivos: { nome: string }[] }>({ acao: 'listar', pasta: 'perguntas' }),
+      ]);
+      setSaldo(s);
+      setProntas(new Set(l.arquivos.map((f) => parseInt(f.nome, 10)).filter((n) => BY[n])));
+    } catch (e) { setAviso((e as Error).message === 'sem_chave' ? 'Falta guardar a chave ELEVENLABS_API_KEY nos secrets do Supabase.' : 'Erro: ' + (e as Error).message); }
+  }, []);
+  useEffect(() => { carregar(); }, [carregar]);
+
+  const custo = (ids: number[]) => ids.reduce((t, id) => t + BY[id][1].length + (prefixo ? prefixo.length + 1 : 0), 0);
+  async function gerar(ids: number[], pasta: 'amostras' | 'perguntas', rotulo: string) {
+    parar.pedido = false; setRodando(rotulo); setAviso(''); setProg({ feitas: 0, total: ids.length, falhas: [] });
+    const falhas: ResGerar[] = [];
+    for (let i = 0; i < ids.length && !parar.pedido; i += 5) {
+      const lote = ids.slice(i, i + 5).map((id) => ({ id, texto: BY[id][1] }));
+      try {
+        const r = await chamarAudio<{ resultados: ResGerar[] }>({ acao: 'gerar', pasta, voz: voz.trim(), modelo, prefixo: prefixo.trim(), itens: lote });
+        r.resultados.forEach((x) => { if (!x.ok) falhas.push(x); });
+        if (pasta === 'perguntas') setProntas((p) => { const n = new Set(p || []); r.resultados.forEach((x) => { if (x.ok) n.add(x.id); }); return n; });
+      } catch (e) { lote.forEach((x) => falhas.push({ id: x.id, ok: false, erro: (e as Error).message })); if (falhas.length >= 15) break; }
+      setProg({ feitas: Math.min(i + 5, ids.length), total: ids.length, falhas: [...falhas] });
+    }
+    setRodando(''); setVer(Date.now());
+    setAviso(falhas.length ? `Terminou com ${falhas.length} falha(s). Pode clicar de novo para tentar só as que faltam.` : parar.pedido ? 'Parado.' : 'Pronto.');
+    carregar();
+  }
+  const faltam = prontas ? QS.map((q) => q[0]).filter((id) => !prontas.has(id)) : [];
+  const inp = { height: 44, borderRadius: 10, border: '1px solid #B5B1B1', padding: '0 12px', fontSize: 15, width: '100%' } as const;
+  const livres = saldo ? saldo.limite - saldo.usados : null;
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+      <div style={{ ...card, display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <h2 style={{ margin: 0, fontSize: 20 }}>Saldo no ElevenLabs</h2>
+        {saldo ? <span style={{ fontSize: 16 }}><b>{(saldo.limite - saldo.usados).toLocaleString('pt-BR')}</b> créditos livres de {saldo.limite.toLocaleString('pt-BR')} (plano {saldo.plano}){saldo.renova ? `, renova em ${new Date(saldo.renova * 1000).toLocaleDateString('pt-BR')}` : ''}.</span> : <span style={{ color: CINZA }}>{aviso ? '—' : 'Carregando…'}</span>}
+        <span style={{ fontSize: 15, color: CINZA }}>As 300 perguntas custam cerca de {custo(QS.map((q) => q[0])).toLocaleString('pt-BR')} créditos (1 por letra, contando a marcação de sotaque).</span>
+      </div>
+      <div style={{ ...card, display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <h2 style={{ margin: 0, fontSize: 20 }}>Voz</h2>
+        <label style={{ fontSize: 14, fontWeight: 600 }}>ID da voz<input style={inp} value={voz} onChange={(e) => setVoz(e.target.value)} /></label>
+        <label style={{ fontSize: 14, fontWeight: 600 }}>Modelo
+          <select style={inp} value={modelo} onChange={(e) => setModelo(e.target.value)}>
+            {['eleven_v4', 'eleven_v3', 'eleven_multilingual_v2', 'eleven_flash_v2_5'].map((m) => <option key={m}>{m}</option>)}
+          </select>
+        </label>
+        <label style={{ fontSize: 14, fontWeight: 600 }}>Marcação antes do texto (em inglês)<input style={inp} value={prefixo} onChange={(e) => setPrefixo(e.target.value)} /></label>
+        <span style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+          <button className="btn btn-line" disabled={!!rodando} onClick={() => gerar(AMOSTRAS, 'amostras', 'amostras')}>Gerar 5 amostras (~{custo(AMOSTRAS)} créditos)</button>
+        </span>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          {AMOSTRAS.map((id) => (
+            <div key={id} style={{ display: 'flex', flexDirection: 'column', gap: 4, borderTop: '1px solid #F0EFEF', paddingTop: 8 }}>
+              <span lang="es" style={{ fontSize: 15 }}>{BY[id][1]}</span>
+              <audio controls preload="none" src={`${urlAudio(id, 'amostras')}?v=${ver}`} style={{ width: '100%', maxWidth: 420 }} />
+            </div>
+          ))}
+        </div>
+      </div>
+      <div style={{ ...card, display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <h2 style={{ margin: 0, fontSize: 20 }}>No site</h2>
+        <span style={{ fontSize: 16 }}>{prontas ? <><b>{prontas.size}</b> de {QS.length} perguntas já têm a voz nova. As outras usam a voz do navegador.</> : 'Carregando…'}</span>
+        <span style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+          <button className="btn btn-maroon" disabled={!!rodando || !prontas || !faltam.length || (livres != null && livres < custo(faltam))} onClick={() => gerar(faltam, 'perguntas', 'faltam')}>
+            Gerar as que faltam ({faltam.length}, ~{custo(faltam).toLocaleString('pt-BR')} créditos)
+          </button>
+          <button className="btn btn-line" disabled={!!rodando} onClick={() => { if (window.confirm('Refazer o áudio das 300 perguntas com a voz acima? Gasta créditos de novo.')) gerar(QS.map((q) => q[0]), 'perguntas', 'todas'); }}>Refazer todas</button>
+          {rodando && <button className="btn btn-line" onClick={() => { parar.pedido = true; }}>Parar</button>}
+        </span>
+        {rodando && <span role="status" style={{ fontSize: 15, fontWeight: 600 }}>Gerando… {prog.feitas} de {prog.total}</span>}
+        {prog.falhas.length > 0 && <span style={{ fontSize: 14, color: VERMELHO }}>Falharam: {prog.falhas.slice(0, 10).map((f) => `${f.id} (${f.erro})`).join('; ')}</span>}
+      </div>
+      {aviso && <span role="status" style={{ fontSize: 15, fontWeight: 600 }}>{aviso}</span>}
     </div>
   );
 }
