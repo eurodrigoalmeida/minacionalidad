@@ -549,96 +549,133 @@ export function Cadastro({ a }: { a: Acoes }) {
   );
 }
 
-// ---------- QUERO AJUDA ----------
+// ---------- ASSESSORIA (antiga "Quero ajuda"), com teste A/B ----------
+// A: a pessoa deixa só o WhatsApp e a assessoria chama.
+// B: botão verde abre o WhatsApp da assessoria com mensagem pronta.
+// O sorteio é fixo por conta (vem do id), então a pessoa vê sempre a mesma versão.
+// Sem número da assessoria configurado no painel, todo mundo vê a A.
+type Variante = 'a' | 'b';
+export function varianteDoId(id: string): Variante {
+  let h = 0;
+  for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0;
+  return h % 2 === 0 ? 'a' : 'b';
+}
+export function escolherVariante(versao: string, numero: string, id: string): Variante {
+  if (!numero.replace(/[^0-9]/g, '')) return 'a';
+  if (versao === 'a' || versao === 'b') return versao;
+  return varianteDoId(id || 'anonimo');
+}
+const WA_ICO = (cor: string) => <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke={cor} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 1-13.3 7.9L3 21l1.2-4.5A9 9 0 1 1 21 12z" /></svg>;
+
 export function Ajuda({ a }: { a: Acoes }) {
-  const { perfil, log, lang, email, salvarPerfil } = useApp();
+  const { perfil, log, lang, email, session } = useApp();
   const c = calcular(log);
   const nac = perfil.nac;
   const ibero = !nac || eIbero(nac);
-  const [nome, setNome] = useState(perfil.nome);
-  const [wa, setWa] = useState('');
-  const [qual, setQual] = useState<Record<string, string>>({});
-  const [aceito, setAceito] = useState(false);
+  const nacNome = nac ? nomePais(nac, lang) : '';
+  const primeiro = perfil.nome.trim().split(' ')[0];
+  const t_ = useT();
+  const [cfg, setCfg] = useState<{ versao: string; numero: string } | null>(null);
+  const [wa, setWa] = useState('+34 ');
   const [estado, setEstado] = useState<'form' | 'enviando' | 'ok'>('form');
   const [erro, setErro] = useState('');
-  const t_ = useT();
-  const prazo = nac ? t_(ibero ? 'prazoIbero' : 'prazoOutros', { p: nomePais(nac, lang) }) : t_('prazoGeral');
-  const ok = { icon: '✓', bg: '#E3F3E9', color: '#1F8A4C' }; const pend = { icon: '?', bg: '#F0EFEF', color: '#4A4344' };
-  const check = [
-    { t: t_('chkProva'), ...(c.readiness >= 60 ? ok : pend) },
-    ...(nac && eHispano(nac) ? [] : [{ t: t_('chkDele'), ...(qual.dele === 'qDele1' ? ok : pend) }]),
-    { t: t_('chkMorar', { n: ibero ? 2 : 10 }), ...(qual.tempo === 'qTempo3' ? ok : pend) },
-    { t: t_('chkDocs'), ...pend },
-  ];
 
-  async function enviar() {
+  useEffect(() => {
+    supabase.from('config_site').select('key,value').then(({ data }) => {
+      const m: Record<string, string> = {};
+      ((data as { key: string; value: string }[]) || []).forEach((r) => { m[r.key] = r.value; });
+      setCfg({ versao: m.ajuda_versao || 'teste', numero: m.whatsapp_assessoria || '' });
+    }, () => setCfg({ versao: 'a', numero: '' }));
+  }, []);
+  const variante: Variante | null = cfg ? escolherVariante(cfg.versao, cfg.numero, session?.user.id || '') : null;
+  useEffect(() => { if (variante) supabase.rpc('registrar_visita_ajuda', { p_variante: variante }).then(() => {}, () => {}); }, [variante]);
+
+  const msg = t_('asMsg', { n: primeiro || '', p: nacNome ? ` (${nacNome})` : '' });
+  const linkWa = cfg ? `https://wa.me/${cfg.numero.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(msg)}` : '';
+  const registrar = (v: Variante, whatsapp: string) => supabase.rpc('contato_assessoria', {
+    p_variante: v, p_nome: perfil.nome.trim(), p_whatsapp: whatsapp, p_email: email, p_nacionalidade: nac || '', p_nota: c.temNota ? c.nota : null, p_idioma: lang,
+  });
+  const waOk = wa.replace(/[^0-9]/g, '').length >= 9;
+
+  async function pedirA() {
     setErro('');
-    if (nome.trim().length < 2) { setErro(t_('errNome')); return; }
-    if (wa.replace(/[^0-9]/g, '').length < 6) { setErro(t_('errWa')); return; }
-    if (!aceito) { setErro(t_('errAceito')); return; }
+    if (!waOk) { setErro(t_('asErrWa')); return; }
     setEstado('enviando');
-    try {
-      await enviarLead('ajuda', { nome: nome.trim(), whatsapp: wa, email, nac, qual, nota: c.temNota ? c.nota : null, idioma: lang });
-      if (!perfil.nome) salvarPerfil({ nome: nome.trim() });
-      setEstado('ok');
-    } catch (e) {
-      setErro((e as Error).message.includes('muitos') ? t_('errMuitos') : t_('errEnviar'));
-      setEstado('form');
-    }
+    const { error } = await registrar('a', wa);
+    if (error) { setErro(t_('errEnviar')); setEstado('form'); return; }
+    setEstado('ok');
+  }
+  function abrirB() {
+    registrar('b', '').then(() => {}, () => {});
+    setEstado('ok');
   }
 
-  const feitos = check.filter((x) => x.icon === '✓').length;
-  const passos: [string, string][] = [[t_('passo1T'), t_('passo1')], [t_('passo2T'), t_('passo2')], [t_('passo3T'), t_('passo3')]];
+  const ok = { icon: '✓', bg: '#1F8A4C', color: '#FFFFFF', border: '#1F8A4C' };
+  const todo = { icon: '', bg: '#FFFFFF', color: '#4A4344', border: '#B5B1B1' };
+  const check = [
+    { t: t_('chkProva'), s: c.readiness >= 60 ? t_('asProvaOk') : t_('asProvaTodo'), ...(c.readiness >= 60 ? ok : todo) },
+    ...(nac && eHispano(nac) ? [] : [{ t: t_('chkDele'), s: t_('asDeleSub'), ...todo }]),
+    { t: t_('chkMorar', { n: ibero ? 2 : 10 }), s: nac ? t_('asMorarSub', { p: nacNome }) : t_('asMorarGeral'), ...todo },
+    { t: t_('asDocs') + (nacNome ? ` (${nacNome})` : ''), s: t_('asDocsSub'), ...todo },
+  ];
+  const caixaOk = { background: '#E3F3E9', borderRadius: 18, padding: 20, display: 'flex', flexDirection: 'column' as const, gap: 8 };
+  const btnContorno = { alignSelf: 'flex-start' as const, marginTop: 6, height: 52, padding: '0 20px', borderRadius: 14, border: '2px solid #65103B', background: '#FFFFFF', color: '#65103B', fontWeight: 700, fontSize: 17 };
+
   return (
     <>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-        <img src="/logo-by-holanomad.svg" alt="Mi Nacionalidad by HolaNomad" style={{ height: 34, width: 'auto', alignSelf: 'flex-start', maxWidth: '100%' }} />
-        <h1 style={{ fontSize: 38, lineHeight: 1.12, letterSpacing: '-0.01em', margin: 0 }}>{c.readiness >= 80 ? t_('ajudaPronto') : t_('ajudaParte')}</h1>
-        <p style={{ margin: 0, fontSize: 18, lineHeight: 1.6, color: '#4A4344', maxWidth: 760 }}>{prazo}</p>
-      </div>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 24, alignItems: 'flex-start' }}>
-        <div style={{ flex: '1.1 1 380px', display: 'flex', flexDirection: 'column', gap: 18 }}>
-          {estado === 'ok' ? (
-            <div role="status" style={{ background: '#E3F3E9', borderRadius: 20, padding: 24, display: 'flex', flexDirection: 'column', gap: 8 }}>
-              <div style={{ fontWeight: 700, color: '#1F8A4C', fontSize: 20 }}>{t_('pronto')}</div>
-              <div style={{ fontSize: 17, color: '#4A4344', lineHeight: 1.5 }}>{t_('vamosChamar')}</div>
-              <button onClick={() => a.ir('inicio')} className="btn btn-maroon" style={{ alignSelf: 'flex-start', marginTop: 6 }}>{t_('voltarEstudar')}</button>
+        <div style={{ ...card, flex: '1.2 1 380px', padding: 28, display: 'flex', flexDirection: 'column', gap: 18, boxShadow: '0 10px 30px rgba(101,16,59,.08)' }}>
+          <img src="/logo-by-holanomad.svg" alt="Mi Nacionalidad by HolaNomad" style={{ height: 34, width: 'auto', alignSelf: 'flex-start', maxWidth: '100%' }} />
+          <h1 style={{ fontSize: 36, lineHeight: 1.12, letterSpacing: '-0.01em', margin: 0 }}>{t_('asTitulo')}</h1>
+          <p style={{ margin: 0, fontSize: 17, lineHeight: 1.55, color: '#4A4344' }}>{t_('asSub')}</p>
+          {!variante && <div style={{ height: 64 }} />}
+          {variante === 'a' && (estado === 'ok' ? (
+            <div role="status" style={caixaOk}>
+              <div style={{ fontWeight: 800, color: '#1F8A4C', fontSize: 20 }}>{t_('asProntoA', { n: primeiro || '' })}</div>
+              <div style={{ fontSize: 17, color: '#4A4344', lineHeight: 1.5 }}>{t_('asProntoASub', { w: wa.trim() })}</div>
+              <button onClick={() => a.ir('inicio')} style={btnContorno}>{t_('voltarEstudar')}</button>
             </div>
           ) : (
-            <div style={{ ...card, padding: 28, display: 'flex', flexDirection: 'column', gap: 16, boxShadow: '0 10px 30px rgba(101,16,59,.08)' }}>
-              <div style={{ fontWeight: 700, fontSize: 21 }}>{t_('queroEspecialista')}</div>
-              <label className="rot" style={{ fontSize: 16 }}>{t_('seuNome')}<input className="campo" value={nome} onChange={(e) => setNome(e.target.value)} /></label>
-              <label className="rot" style={{ fontSize: 16 }}>{t_('seuWa')}<input className="campo" type="tel" inputMode="tel" placeholder="+34 600 000 000" value={wa} onChange={(e) => setWa(e.target.value)} /></label>
-              <Qualificacao qual={qual} setQual={setQual} />
-              <label style={{ display: 'flex', gap: 12, alignItems: 'flex-start', fontSize: 15, lineHeight: 1.5, color: '#4A4344' }}><input type="checkbox" checked={aceito} onChange={(e) => setAceito(e.target.checked)} style={{ width: 22, height: 22, margin: 0, flex: 'none' }} />{t_('aceito')}</label>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 14, maxWidth: 480 }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 4, background: '#FAF7F2', borderRadius: 14, padding: '14px 16px' }}>
+                <span style={{ fontSize: 17, fontWeight: 700 }}>{[perfil.nome.trim(), nacNome || t_('asSemNac')].filter(Boolean).join(' · ')}</span>
+                {email && <span style={{ fontSize: 15, color: '#4A4344' }}>{email}</span>}
+              </div>
+              <label className="rot" style={{ fontSize: 18 }}>{t_('seuWa')}<input className="campo" type="tel" inputMode="tel" autoComplete="tel" value={wa} onChange={(e) => setWa(e.target.value)} style={{ fontSize: 20 }} /></label>
+              <span style={{ fontSize: 15, color: '#4A4344', lineHeight: 1.5, marginTop: -6 }}>{t_('asWaDica')}</span>
               {erro && <div role="alert" style={{ background: '#FBE7E5', color: '#961B29', borderRadius: 12, padding: '12px 14px', fontSize: 16, fontWeight: 600 }}>{erro}</div>}
-              <button onClick={enviar} disabled={estado === 'enviando'} className="btn btn-yellow lift" style={{ height: 60, fontSize: 19 }}>{estado === 'enviando' ? t_('enviando') : t_('queroAjuda')}</button>
-              <p style={{ margin: 0, fontSize: 15, color: '#4A4344' }}>{t_('especialistaFala')} {t_('semCompromisso')}</p>
+              <button onClick={pedirA} disabled={estado === 'enviando'} className="lift" style={{ height: 64, border: 0, borderRadius: 16, background: waOk ? '#FEBE10' : '#E2E0E0', color: waOk ? '#65103B' : '#6E6868', fontWeight: 800, fontSize: 19, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10 }}>
+                {WA_ICO(waOk ? '#65103B' : '#6E6868')}{estado === 'enviando' ? t_('enviando') : t_('asChamem')}
+              </button>
+              <span style={{ fontSize: 14, color: '#4A4344', lineHeight: 1.5, textAlign: 'center' }}>{t_('asAceiteA')}</span>
             </div>
-          )}
+          ))}
+          {variante === 'b' && (estado === 'ok' ? (
+            <div role="status" style={caixaOk}>
+              <div style={{ fontWeight: 800, color: '#1F8A4C', fontSize: 20 }}>{t_('asAbrimos')}</div>
+              <div style={{ fontSize: 17, color: '#4A4344', lineHeight: 1.5 }}>{t_('asAbrimosSub')}</div>
+              <a href={linkWa} target="_blank" rel="noopener noreferrer" style={{ ...btnContorno, display: 'inline-flex', alignItems: 'center', textDecoration: 'none' }}>{t_('asTentar')}</a>
+            </div>
+          ) : (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 14, maxWidth: 480 }}>
+              <span style={{ fontSize: 17, color: '#4A4344', lineHeight: 1.5 }}>{t_('asTocarB')}</span>
+              <div style={{ background: '#E3F3E9', borderRadius: '16px 16px 4px 16px', padding: '14px 16px', fontSize: 17, lineHeight: 1.5, color: '#1E3A2A' }}>{msg}</div>
+              <a href={linkWa} target="_blank" rel="noopener noreferrer" onClick={abrirB} className="lift" style={{ height: 64, borderRadius: 16, background: '#1F8A4C', color: '#FFFFFF', fontWeight: 800, fontSize: 19, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, textDecoration: 'none' }}>
+                {WA_ICO('#FFFFFF')}{t_('asFalarWa')}
+              </a>
+              <span style={{ fontSize: 14, color: '#4A4344', lineHeight: 1.5, textAlign: 'center' }}>{t_('asNadaB')}</span>
+            </div>
+          ))}
         </div>
-        <div style={{ flex: '1 1 360px', display: 'flex', flexDirection: 'column', gap: 18 }}>
-          <div style={{ background: '#FFFFFF', borderRadius: 22, padding: '20px 24px 8px' }}>
-            <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 12 }}>
-              <span style={{ fontWeight: 700, fontSize: 18 }}>{t_('oQuePrecisa')}</span>
-              <span style={{ fontSize: 15, fontWeight: 700, color: '#4A4344', whiteSpace: 'nowrap' }}>{t_('aDeB', { a: feitos, b: check.length })}</span>
+        <div style={{ flex: '1 1 340px', background: '#FFFFFF', borderRadius: 22, padding: '20px 24px 8px', display: 'flex', flexDirection: 'column', gap: 2 }}>
+          <span style={{ fontWeight: 800, fontSize: 18 }}>{t_('asPede')}</span>
+          <span style={{ fontSize: 15, color: '#4A4344', lineHeight: 1.5, marginTop: 4 }}>{t_('asPedeSub')}</span>
+          {check.map((x) => (
+            <div key={x.t} style={{ display: 'flex', gap: 14, alignItems: 'center', padding: '14px 0', borderBottom: '1px solid #F0EFEF' }}>
+              <span style={{ width: 32, height: 32, flex: 'none', boxSizing: 'border-box', borderRadius: 99, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 16, fontWeight: 800, background: x.bg, color: x.color, border: `2px solid ${x.border}` }}>{x.icon}</span>
+              <span style={{ display: 'flex', flexDirection: 'column', gap: 2 }}><span style={{ fontSize: 17, fontWeight: 600, lineHeight: 1.35 }}>{x.t}</span><span style={{ fontSize: 15, color: '#4A4344', lineHeight: 1.4 }}>{x.s}</span></span>
             </div>
-            <div aria-hidden style={{ height: 8, borderRadius: 99, background: '#F0EFEF', marginTop: 12, overflow: 'hidden' }}><div style={{ width: `${(feitos / check.length) * 100}%`, height: '100%', background: '#1F8A4C', borderRadius: 99 }} /></div>
-            {check.map((x) => (
-              <div key={x.t} style={{ display: 'flex', gap: 14, alignItems: 'center', padding: '15px 0', borderBottom: '1px solid #F0EFEF' }}>
-                <span style={{ width: 34, height: 34, flex: 'none', borderRadius: 99, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 16, fontWeight: 700, background: x.bg, color: x.color }}>{x.icon}</span>
-                <span style={{ fontSize: 17, fontWeight: 600, lineHeight: 1.35 }}>{x.t}</span>
-              </div>
-            ))}
-          </div>
-          <div style={{ background: '#65103B', color: '#FFFFFF', borderRadius: 22, padding: 24, display: 'flex', flexDirection: 'column', gap: 16 }}>
-            {passos.map(([tt, d], i) => (
-              <div key={tt} style={{ display: 'flex', gap: 14, alignItems: 'flex-start' }}>
-                <span className="gs" style={{ width: 34, height: 34, flex: 'none', borderRadius: 99, background: '#FEBE10', color: '#65103B', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: 17 }}>{i + 1}</span>
-                <span><strong style={{ display: 'block', fontSize: 17 }}>{tt}</strong><span style={{ fontSize: 15, lineHeight: 1.5, color: '#E7C9D8' }}>{d}</span></span>
-              </div>
-            ))}
-          </div>
+          ))}
         </div>
       </div>
     </>
