@@ -84,6 +84,11 @@ input{font-family:inherit}
 .adm-item svg{width:20px;height:20px}
 .adm-item[aria-current="page"] svg{stroke:#FFFFFF}
 .adm-so-cel{display:none!important}
+.adm-sub{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid #E2E0E0;margin-top:-4px}
+.adm-sub button{display:flex;align-items:center;gap:8px;background:transparent;border:0;border-bottom:3px solid transparent;margin-bottom:-1px;padding:10px 14px;font-size:16px;font-weight:700;color:#4A4344;cursor:pointer}
+.adm-sub button[aria-selected="true"]{color:#65103B;border-bottom-color:#ED1C2A}
+.adm-sub button:hover{color:#65103B}
+.adm-sub-n{font-size:12px;font-weight:800;padding:2px 8px;border-radius:99px;background:#ED1C2A;color:#FFFFFF}
 
 .toast{position:fixed;right:24px;top:24px;width:380px;max-width:calc(100% - 48px);background:#65103B;color:#FFFFFF;border-radius:14px;padding:16px 18px;font-size:17px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.2);z-index:60}
 .modal-fundo{position:fixed;inset:0;background:rgba(101,16,59,.8);display:flex;align-items:flex-start;justify-content:center;padding:100px 24px 24px;z-index:50;overflow-y:auto}
