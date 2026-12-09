@@ -83,8 +83,8 @@ function useRpc<X>(nome: string, args?: Record<string, unknown>) {
 }
 
 // ---------------------------------------------------------------- PAINEL (aplicativo só do administrador)
-type Secao = 'geral' | 'aovivo' | 'pessoas' | 'leads' | 'exclusoes' | 'perguntas' | 'recursos' | 'audios' | 'exportar';
-const SECOES: Secao[] = ['geral', 'aovivo', 'pessoas', 'leads', 'exclusoes', 'perguntas', 'recursos', 'audios', 'exportar'];
+type Secao = 'geral' | 'aovivo' | 'pessoas' | 'leads' | 'exclusoes' | 'perguntas' | 'recursos' | 'notificacoes' | 'audios' | 'exportar';
+const SECOES: Secao[] = ['geral', 'aovivo', 'pessoas', 'leads', 'exclusoes', 'perguntas', 'recursos', 'notificacoes', 'audios', 'exportar'];
 const lerSecao = (): Secao => { const h = window.location.hash.replace(/^#\/?/, '').replace(/^painel\/?/, ''); return (SECOES as string[]).includes(h) ? (h as Secao) : 'geral'; };
 const sv = { width: 22, height: 22, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, 'aria-hidden': true };
 const ICONES: Record<Secao, JSX.Element> = {
@@ -97,6 +97,7 @@ const ICONES: Record<Secao, JSX.Element> = {
   audios: <svg {...sv}><path d="M11 5 6 9H3v6h3l5 4z" /><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" /></svg>,
   exportar: <svg {...sv}><path d="M12 3v12M7 10l5 5 5-5M4 21h16" /></svg>,
   exclusoes: <svg {...sv}><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14" /></svg>,
+  notificacoes: <svg {...sv}><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0" /></svg>,
 };
 // Menu de cima: poucas entradas; cada grupo abre a primeira seção e mostra as outras em abas
 type Grupo = { k: string; rotulo: string; icone: Secao; secoes: Secao[] };
@@ -105,10 +106,11 @@ const GRUPOS: Grupo[] = [
   { k: 'pessoas', rotulo: 'Pessoas', icone: 'pessoas', secoes: ['pessoas', 'leads', 'exclusoes'] },
   { k: 'perguntas', rotulo: 'Perguntas', icone: 'perguntas', secoes: ['perguntas', 'audios'] },
   { k: 'recursos', rotulo: 'Ligar e desligar', icone: 'recursos', secoes: ['recursos'] },
+  { k: 'notificacoes', rotulo: 'Notificações', icone: 'notificacoes', secoes: ['notificacoes'] },
   { k: 'exportar', rotulo: 'Exportar', icone: 'exportar', secoes: ['exportar'] },
 ];
 const grupoDe = (k: Secao) => GRUPOS.find((g) => g.secoes.includes(k))!;
-const ROTULOS: Record<Secao, string> = { geral: 'Visão geral', aovivo: 'Ao vivo', pessoas: 'Pessoas', leads: 'Leads', exclusoes: 'Exclusões', perguntas: 'Perguntas', recursos: 'Ligar e desligar', audios: 'Áudio das perguntas', exportar: 'Exportar' };
+const ROTULOS: Record<Secao, string> = { geral: 'Visão geral', aovivo: 'Ao vivo', pessoas: 'Pessoas', leads: 'Leads', exclusoes: 'Exclusões', perguntas: 'Perguntas', recursos: 'Ligar e desligar', notificacoes: 'Notificações', audios: 'Áudio das perguntas', exportar: 'Exportar' };
 
 export function AdminApp({ email, sair, foto = '', nome = '' }: { email: string; sair: () => void; foto?: string; nome?: string }) {
   const [secao, setSecao] = useState<Secao>(lerSecao());
@@ -174,7 +176,7 @@ export function AdminApp({ email, sair, foto = '', nome = '' }: { email: string;
             <span className="aba-rotulo">{k === 'geral' ? 'Geral' : ROTULOS[k]}</span>
           </button>
         ))}
-        <button className="aba" onClick={() => setMais(true)} aria-current={['exclusoes', 'perguntas', 'recursos', 'audios', 'exportar'].includes(secao) ? 'page' : undefined} aria-haspopup="dialog">
+        <button className="aba" onClick={() => setMais(true)} aria-current={['exclusoes', 'perguntas', 'recursos', 'notificacoes', 'audios', 'exportar'].includes(secao) ? 'page' : undefined} aria-haspopup="dialog">
           <svg {...sv}><circle cx="5" cy="12" r="1.6" /><circle cx="12" cy="12" r="1.6" /><circle cx="19" cy="12" r="1.6" /></svg><span className="aba-rotulo">Mais</span>
         </button>
       </nav>
@@ -182,7 +184,7 @@ export function AdminApp({ email, sair, foto = '', nome = '' }: { email: string;
         <div className="folha-fundo" onClick={() => setMais(false)}>
           <div className="folha" role="dialog" aria-modal="true" aria-label="Mais opções" onClick={(e) => e.stopPropagation()}>
             <span aria-hidden style={{ width: 40, height: 5, borderRadius: 99, background: '#E2E0E0', alignSelf: 'center', marginBottom: 6 }} />
-            {(['exclusoes', 'perguntas', 'recursos', 'audios', 'exportar'] as Secao[]).map((k) => <button key={k} className="folha-item" onClick={() => ir(k)}>{ICONES[k]}{ROTULOS[k]}{k === 'exclusoes' && novosExclusao ? ` (${novosExclusao})` : ''}</button>)}
+            {(['exclusoes', 'perguntas', 'recursos', 'notificacoes', 'audios', 'exportar'] as Secao[]).map((k) => <button key={k} className="folha-item" onClick={() => ir(k)}>{ICONES[k]}{ROTULOS[k]}{k === 'exclusoes' && novosExclusao ? ` (${novosExclusao})` : ''}</button>)}
             <button className="btn btn-line" onClick={() => setMais(false)} style={{ marginTop: 8 }}>Fechar</button>
           </div>
         </div>
@@ -215,6 +217,7 @@ export function AdminApp({ email, sair, foto = '', nome = '' }: { email: string;
               {secao === 'exclusoes' && <Exclusoes lista={exclusoes.dados} erro={exclusoes.erro} mudou={() => { exclusoes.recarregar(); resumo.recarregar(); pessoas.recarregar(); leads.recarregar(); }} />}
               {secao === 'perguntas' && <Perguntas />}
               {secao === 'recursos' && <Recursos />}
+              {secao === 'notificacoes' && <Notificacoes />}
               {secao === 'audios' && <Audios />}
               {secao === 'exportar' && <Exportar r={resumo.dados} pessoas={pessoas.dados || []} leads={leads.dados || []} ret={ret.dados || []} />}
             </>
@@ -233,6 +236,7 @@ const SUBS: Record<Secao, string> = {
   exclusoes: 'Pedidos feitos em minacionalidad.es/eliminar-cuenta (quem exclui pelo app não aparece aqui: já sai na hora).',
   perguntas: 'Onde as pessoas mais erram.',
   recursos: 'O que aparece no site para todo mundo.',
+  notificacoes: 'Escreva uma notificação e mande para os celulares com o app instalado.',
   audios: 'Voz do ElevenLabs lendo o enunciado de cada pergunta, sempre em espanhol.',
   exportar: 'Baixe os dados em planilha (abre no Excel e no Google Sheets).',
 };
@@ -702,6 +706,7 @@ const EXPLICA: Record<string, string> = {
   erros: 'Lista de perguntas erradas para revisar.',
   evolucao: 'Gráficos de provas e acerto por assunto.',
   ouvir: 'Botão "Ouvir" na pergunta: lê só o enunciado em espanhol com a voz do ElevenLabs (gere os áudios em Áudio das perguntas antes de ligar).',
+  lembrete: 'Apps: notificação diária às 19h de Madri para quem ainda não bateu a meta do dia (a pessoa precisa aceitar notificações no celular). No site não faz nada.',
   instalar_app: 'No celular, convida quem já tem conta a pôr o site na tela de início (como um app). Quem diz "agora não" só vê de novo depois de 5 dias.',
 };
 function Recursos() {
@@ -724,7 +729,7 @@ function Recursos() {
     if (error) setAviso('Não deu para salvar. Tente de novo.');
     else { setAviso(p === 'web' ? 'Salvo. Vale para quem abrir o site a partir de agora.' : 'Salvo. Vale na próxima vez que o app for aberto.'); carregar(); }
   };
-  const ordem = ['assinatura', 'ajuda', 'estudar', 'prova', 'assuntos', 'erros', 'evolucao', 'login_google', 'login_apple', 'instalar_app', 'ouvir'];
+  const ordem = ['assinatura', 'ajuda', 'estudar', 'prova', 'assuntos', 'erros', 'evolucao', 'login_google', 'login_apple', 'instalar_app', 'ouvir', 'lembrete'];
   const ordenada = (lista || []).slice().sort((a, b) => (ordem.indexOf(a.key) + 99) % 99 - (ordem.indexOf(b.key) + 99) % 99);
   const plats = porPlataforma ? PLATAFORMAS : PLATAFORMAS.slice(0, 1);
   return (
@@ -765,6 +770,144 @@ function Recursos() {
         </div>
       ))}
       {aviso && <span role="status" style={{ fontSize: 15, fontWeight: 600, marginTop: 8 }}>{aviso}</span>}
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------- NOTIFICAÇÕES (função enviar-notificacao)
+type LangN = 'pt' | 'es' | 'en';
+type TextosN = Record<LangN, { titulo: string; texto: string }>;
+type Envio = { id: number; criado_em: string; publico: string; textos: TextosN; total: number; enviados: number };
+const IDIOMAS_N: { k: LangN; nome: string }[] = [{ k: 'es', nome: 'Espanhol' }, { k: 'pt', nome: 'Português' }, { k: 'en', nome: 'Inglês' }];
+const PUBLICOS_N = [
+  { k: 'todos', nome: 'Todo mundo com o app' },
+  { k: 'nao_estudou_hoje', nome: 'Só quem ainda não estudou hoje' },
+];
+async function chamarNotif<R>(corpo: Record<string, unknown>): Promise<R> {
+  const { data, error } = await supabase.functions.invoke('enviar-notificacao', { body: corpo });
+  if (error) {
+    let det = error.message;
+    try { const j = await (error as { context?: Response }).context?.json(); if (j?.error) det = j.error; } catch { /* */ }
+    throw new Error(det);
+  }
+  return data as R;
+}
+function Notificacoes() {
+  const vazio: TextosN = { es: { titulo: '', texto: '' }, pt: { titulo: '', texto: '' }, en: { titulo: '', texto: '' } };
+  const [tx, setTx] = useState<TextosN>(vazio);
+  const [lang, setLang] = useState<LangN>('es');
+  const [publico, setPublico] = useState('todos');
+  const [conta, setConta] = useState<{ total: number; pessoas: number; porIdioma: Record<string, number> } | null>(null);
+  const [rodando, setRodando] = useState('');
+  const [aviso, setAviso] = useState('');
+  const [confirmar, setConfirmar] = useState(false);
+  const [hist, setHist] = useState<Envio[]>([]);
+  const carregarHist = useCallback(async () => {
+    const { data } = await supabase.from('push_envios').select('*').order('criado_em', { ascending: false }).limit(20);
+    setHist((data as Envio[]) || []);
+  }, []);
+  useEffect(() => { carregarHist(); }, [carregarHist]);
+  useEffect(() => {
+    setConta(null);
+    chamarNotif<{ total: number; pessoas: number; porIdioma: Record<string, number> }>({ acao: 'contar', publico }).then(setConta).catch(() => setConta({ total: 0, pessoas: 0, porIdioma: {} }));
+  }, [publico]);
+  const mudar = (campo: 'titulo' | 'texto', v: string) => setTx((t) => ({ ...t, [lang]: { ...t[lang], [campo]: v } }));
+  const completo = (l: LangN) => !!tx[l].titulo.trim() && !!tx[l].texto.trim();
+  const algum = IDIOMAS_N.some((i) => completo(i.k));
+  const faltam = IDIOMAS_N.filter((i) => !completo(i.k) && (conta?.porIdioma[i.k] || 0) > 0);
+  const erroTxt = (e: string) => e === 'sem_chave' ? 'Falta a chave FCM_CONTA_SERVICO nos secrets do Supabase.' : e === 'sem_texto' ? 'Escreva título e texto em pelo menos um idioma.' : 'Não deu para enviar: ' + e;
+  async function enviar(teste: boolean) {
+    setConfirmar(false); setRodando(teste ? 'teste' : 'todos'); setAviso('');
+    try {
+      const r = await chamarNotif<{ enviados: number; total: number }>({ acao: 'enviar', publico: teste ? 'teste' : publico, textos: tx });
+      setAviso(teste
+        ? (r.total ? `Teste enviado para ${r.enviados} celular(es) seu(s).` : 'Seu usuário não tem nenhum celular com o app e o lembrete ligado.')
+        : `Enviado para ${r.enviados} de ${r.total} celulares.`);
+      carregarHist();
+    } catch (e) { setAviso(erroTxt((e as Error).message)); }
+    setRodando('');
+  }
+  const ex = tx[lang];
+  const campo = { width: '100%', border: '1px solid #B5B1B1', borderRadius: 12, padding: '12px 14px', fontSize: 17, fontFamily: 'inherit', color: VINHO, background: '#FFFFFF' } as const;
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+      <div style={{ ...card, display: 'flex', flexDirection: 'column', gap: 14 }}>
+        <h2 style={{ margin: 0, fontSize: 20 }}>Nova notificação</h2>
+        <span style={{ fontSize: 15, color: CINZA }}>Cada pessoa recebe no idioma do app dela. Se faltar o texto naquele idioma, vai em espanhol.</span>
+        <div role="tablist" aria-label="Idioma" style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          {IDIOMAS_N.map((i) => (
+            <button key={i.k} role="tab" aria-selected={lang === i.k} onClick={() => setLang(i.k)}
+              style={{ height: 40, padding: '0 16px', borderRadius: 99, fontWeight: 700, fontSize: 15, border: lang === i.k ? 0 : '1px solid #B5B1B1', background: lang === i.k ? VINHO : '#FFFFFF', color: lang === i.k ? '#FFFFFF' : VINHO }}>
+              {i.nome}{completo(i.k) ? ' ✓' : ''}
+            </button>
+          ))}
+        </div>
+        <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontWeight: 700 }}>Título
+          <input value={ex.titulo} maxLength={80} onChange={(e) => mudar('titulo', e.target.value)} placeholder={lang === 'pt' ? 'Ex.: Novidade no app!' : lang === 'en' ? 'E.g.: Something new in the app!' : 'Ej.: ¡Novedad en la app!'} style={campo} />
+        </label>
+        <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontWeight: 700 }}>Texto
+          <textarea value={ex.texto} maxLength={400} rows={3} onChange={(e) => mudar('texto', e.target.value)} style={{ ...campo, resize: 'vertical' }} />
+        </label>
+        {(ex.titulo || ex.texto) && (
+          <div aria-label="Prévia" style={{ background: '#F0EFEF', borderRadius: 18, padding: 14, display: 'flex', gap: 12, alignItems: 'flex-start', maxWidth: 420 }}>
+            <span style={{ width: 28, height: 28, borderRadius: 99, background: VERMELHO, flex: 'none' }} aria-hidden />
+            <span style={{ minWidth: 0 }}>
+              <span style={{ display: 'block', fontSize: 13, color: CINZA }}>Mi Nacionalidad · agora</span>
+              <strong style={{ display: 'block', fontSize: 16 }}>{ex.titulo}</strong>
+              <span style={{ display: 'block', fontSize: 15, color: CINZA, whiteSpace: 'pre-wrap' }}>{ex.texto}</span>
+            </span>
+          </div>
+        )}
+        <fieldset style={{ border: 0, padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <legend style={{ fontWeight: 700, marginBottom: 6 }}>Para quem</legend>
+          {PUBLICOS_N.map((p) => (
+            <label key={p.k} style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 16 }}>
+              <input type="radio" name="publico" checked={publico === p.k} onChange={() => setPublico(p.k)} style={{ width: 20, height: 20 }} />{p.nome}
+            </label>
+          ))}
+          <span style={{ fontSize: 15, color: CINZA }}>
+            {conta ? `${conta.total} celular(es) de ${conta.pessoas} pessoa(s)` + (Object.keys(conta.porIdioma).length ? ' · ' + Object.entries(conta.porIdioma).map(([l, n]) => `${l.toUpperCase()} ${n}`).join(', ') : '') : 'Contando…'}
+          </span>
+          {faltam.length > 0 && algum && <span style={{ fontSize: 15, color: '#8A5A00' }}>Sem texto em {faltam.map((i) => i.nome.toLowerCase()).join(' e ')}: essas pessoas recebem em espanhol (ou no idioma que tiver).</span>}
+        </fieldset>
+        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+          <button className="btn btn-line" disabled={!algum || !!rodando} onClick={() => enviar(true)}>{rodando === 'teste' ? 'Enviando…' : 'Mandar teste para mim'}</button>
+          <button className="btn" disabled={!algum || !!rodando || !conta?.total} onClick={() => setConfirmar(true)} style={{ background: VERMELHO, color: '#FFFFFF' }}>
+            {rodando === 'todos' ? 'Enviando…' : `Enviar para ${conta?.total ?? '…'} celular(es)`}
+          </button>
+        </div>
+        {aviso && <div role="status" style={{ fontSize: 16, fontWeight: 600 }}>{aviso}</div>}
+      </div>
+      {confirmar && (
+        <div className="folha-fundo" onClick={() => setConfirmar(false)}>
+          <div className="folha" role="dialog" aria-modal="true" aria-label="Confirmar envio" onClick={(e) => e.stopPropagation()}>
+            <strong style={{ fontSize: 19 }}>Enviar agora para {conta?.total} celular(es)?</strong>
+            <span style={{ fontSize: 16, color: CINZA }}>Não dá para desfazer depois de enviado.</span>
+            <button className="btn" onClick={() => enviar(false)} style={{ background: VERMELHO, color: '#FFFFFF' }}>Sim, enviar</button>
+            <button className="btn btn-line" onClick={() => setConfirmar(false)}>Cancelar</button>
+          </div>
+        </div>
+      )}
+      <div style={{ ...card, display: 'flex', flexDirection: 'column', gap: 4 }}>
+        <h2 style={{ margin: '0 0 6px', fontSize: 20 }}>Enviadas</h2>
+        <span style={{ fontSize: 15, color: CINZA, marginBottom: 8 }}>O lembrete diário (19h de Madri) é automático e não aparece aqui.</span>
+        {!hist.length && <span style={{ fontSize: 16 }}>Nenhuma ainda.</span>}
+        {hist.map((h) => {
+          const t = IDIOMAS_N.map((i) => h.textos?.[i.k]).find((x) => x?.titulo);
+          return (
+            <div key={h.id} style={{ padding: '12px 0', borderTop: '1px solid #F0EFEF', display: 'flex', gap: 12, flexWrap: 'wrap', justifyContent: 'space-between' }}>
+              <span style={{ minWidth: 0, flex: '1 1 240px' }}>
+                <strong style={{ display: 'block' }}>{t?.titulo}</strong>
+                <span style={{ display: 'block', fontSize: 15, color: CINZA }}>{t?.texto}</span>
+              </span>
+              <span style={{ fontSize: 14, color: CINZA, textAlign: 'right' }}>
+                {new Date(h.criado_em).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}<br />
+                {h.publico === 'teste' ? 'Teste' : PUBLICOS_N.find((p) => p.k === h.publico)?.nome} · {h.enviados}/{h.total}
+              </span>
+            </div>
+          );
+        })}
+      </div>
     </div>
   );
 }
