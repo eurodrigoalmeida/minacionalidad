@@ -101,7 +101,7 @@ with sync_playwright() as p:
     # Ajuda com a nacionalidade desligada no painel: some do site
     ok("chamada de ajuda escondida", pg.locator("text=Quer ajuda para tirar a nacionalidade?").count() == 0)
     pg.goto(BASE + "/#/ajuda"); pg.wait_for_timeout(800)
-    ok("#/ajuda volta ao início quando desligado", pg.locator("text=Quero ajuda de um especialista").count() == 0)
+    ok("#/ajuda volta ao início quando desligado", pg.locator("text=Assessoria para a sua nacionalidade").count() == 0)
     # recarregar logado
     pg.reload(); pg.wait_for_selector("text=Progresso guardado", timeout=20000)
     pg.click("nav >> text=Início"); pg.wait_for_selector("text=¡Hola, Maria!")

@@ -22,7 +22,7 @@ type Pessoa = {
 type Lead = {
   id: number; user_id: string | null; kind: string; nome: string | null; whatsapp: string | null; email: string | null; email_conta: string | null;
   nacionalidade: string | null; tempo_espanha: string | null; dele: string | null; nota: number | null; idioma: string | null;
-  status: string; anotacao: string | null; created_at: string;
+  status: string; anotacao: string | null; created_at: string; variante?: string | null;
 };
 type Relatorio = {
   id: string; email: string; criado: string; ultimo_login: string | null;
@@ -210,6 +210,7 @@ export function AdminApp({ email, sair, foto = '', nome = '' }: { email: string;
               {secao === 'geral' && <Geral r={resumo.dados} pessoas={pessoas.dados || []} abrir={setPessoa} irLeads={() => ir('leads')} ret={ret.dados || []} feed={feed.dados || []} irFeed={() => ir('aovivo')} />}
               {secao === 'aovivo' && <AoVivo feed={feed.dados || []} abrir={setPessoa} />}
               {secao === 'pessoas' && <Pessoas lista={pessoas.dados || []} abrir={setPessoa} />}
+              {secao === 'leads' && <TesteAjuda />}
               {secao === 'leads' && <Leads lista={leads.dados || []} mudou={() => { leads.recarregar(); resumo.recarregar(); pessoas.recarregar(); }} abrir={setPessoa} />}
               {secao === 'exclusoes' && <Exclusoes lista={exclusoes.dados} erro={exclusoes.erro} mudou={() => { exclusoes.recarregar(); resumo.recarregar(); pessoas.recarregar(); leads.recarregar(); }} />}
               {secao === 'perguntas' && <Perguntas />}
@@ -570,7 +571,7 @@ function Leads({ lista, mudou, abrir }: { lista: Lead[]; mudou: () => void; abri
             {col.map((l) => (
               <div key={l.id} style={{ background: '#FFFFFF', borderRadius: 14, padding: 14, display: 'flex', flexDirection: 'column', gap: 6, opacity: salvando === l.id ? 0.5 : 1 }}>
                 <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>{l.nacionalidade && <Flag pos={posBandeira(l.nacionalidade)} />}<strong style={{ fontSize: 16 }}>{l.nome || 'Sem nome'}</strong></span>
-                <span style={{ fontSize: 13, color: CINZA }}>{l.kind === 'ajuda' ? 'Quer ajuda' : 'Guardou progresso'} · {quando(l.created_at)}</span>
+                <span style={{ fontSize: 13, color: CINZA }}>{l.kind === 'whatsapp' ? 'Abriu o WhatsApp (B)' : l.kind === 'ajuda' ? (l.variante === 'a' ? 'Deixou o WhatsApp (A)' : 'Quer ajuda') : 'Guardou progresso'} · {quando(l.created_at)}</span>
                 <span style={{ fontSize: 14 }}>{[l.tempo_espanha, l.dele && `DELE: ${l.dele}`, l.nota != null && `nota ${l.nota}`].filter(Boolean).join(' · ') || '–'}</span>
                 <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 4 }}>
                   {l.whatsapp && <a href={waLink(l.whatsapp, l.nome)} target="_blank" rel="noopener noreferrer" style={{ fontSize: 13, fontWeight: 700, color: '#FFFFFF', background: VERDE, borderRadius: 8, padding: '6px 10px', textDecoration: 'none' }}>WhatsApp</a>}
@@ -584,6 +585,59 @@ function Leads({ lista, mudou, abrir }: { lista: Lead[]; mudou: () => void; abri
           </div>
         );
       })}
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------- TESTE A/B DA PÁGINA DE ASSESSORIA
+type ResultadoAB = { variante: string; abriram: number; contatos: number; clientes: number };
+function TesteAjuda() {
+  const res = useRpc<ResultadoAB[]>('admin_teste_ab_ajuda');
+  const [versao, setVersao] = useState('teste');
+  const [numero, setNumero] = useState('');
+  const [aviso, setAviso] = useState('');
+  useEffect(() => {
+    supabase.from('config_site').select('key,value').then(({ data }) => {
+      const m: Record<string, string> = {};
+      ((data as { key: string; value: string }[]) || []).forEach((r) => { m[r.key] = r.value; });
+      setVersao(m.ajuda_versao || 'teste'); setNumero(m.whatsapp_assessoria || '');
+    });
+  }, []);
+  const salvar = async (key: string, value: string) => {
+    setAviso('');
+    const { error } = await supabase.rpc('admin_definir_config', { p_key: key, p_value: value });
+    setAviso(error ? 'Não deu para salvar: ' + error.message : 'Salvo. Vale para quem abrir a página a partir de agora.');
+  };
+  const nome: Record<string, string> = { a: 'A · deixa o WhatsApp', b: 'B · Falar no WhatsApp' };
+  const semNumero = !numero.replace(/[^0-9]/g, '');
+  return (
+    <div style={{ ...card, display: 'flex', flexDirection: 'column', gap: 14 }}>
+      <h2 style={{ margin: 0, fontSize: 20 }}>Teste A/B da página de assessoria</h2>
+      <span style={{ fontSize: 14, color: CINZA }}>Cada pessoa é sorteada uma vez e vê sempre a mesma versão. "Abriram" conta pessoas, não visitas. Na B, contato = tocou no botão; se mandou mesmo a mensagem, só dá para ver no WhatsApp da assessoria.</span>
+      {semNumero && <span style={{ fontSize: 15, fontWeight: 700, color: '#961B29' }}>Sem o número do WhatsApp da assessoria, todo mundo vê a versão A. Coloque o número abaixo para o teste começar.</span>}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(240px, 100%), 1fr))', gap: 12 }}>
+        {(res.dados || []).map((r) => (
+          <div key={r.variante} style={{ background: '#FAF7F2', borderRadius: 16, padding: 16, display: 'flex', flexDirection: 'column', gap: 4 }}>
+            <strong>{nome[r.variante] || r.variante}</strong>
+            <span className="gs" style={{ fontSize: 30, fontWeight: 700 }}>{r.abriram ? Math.round((r.contatos / r.abriram) * 100) + '%' : '–'}</span>
+            <span style={{ fontSize: 14, color: CINZA }}>{r.contatos} contatos de {r.abriram} pessoas que abriram · {r.clientes} viraram cliente</span>
+          </div>
+        ))}
+      </div>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'flex-end' }}>
+        <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 14, fontWeight: 700 }}>Quem vê o quê
+          <select value={versao} onChange={(e) => { setVersao(e.target.value); salvar('ajuda_versao', e.target.value); }} style={{ height: 44, borderRadius: 10, border: '1px solid #B5B1B1', padding: '0 10px', fontSize: 15, color: VINHO, background: '#FFFFFF' }}>
+            <option value="teste">Teste: metade A, metade B</option>
+            <option value="a">Todo mundo vê a A</option>
+            <option value="b">Todo mundo vê a B</option>
+          </select>
+        </label>
+        <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 14, fontWeight: 700 }}>WhatsApp da assessoria (com código do país)
+          <input value={numero} onChange={(e) => setNumero(e.target.value)} inputMode="tel" placeholder="+34 600 000 000" style={{ height: 44, borderRadius: 10, border: '1px solid #B5B1B1', padding: '0 12px', fontSize: 15, color: VINHO, width: 220 }} />
+        </label>
+        <button onClick={() => salvar('whatsapp_assessoria', numero)} style={{ height: 44, padding: '0 18px', borderRadius: 10, border: 0, background: VINHO, color: '#FFFFFF', fontWeight: 700 }}>Salvar número</button>
+      </div>
+      {aviso && <span role="status" style={{ fontSize: 14, fontWeight: 600 }}>{aviso}</span>}
     </div>
   );
 }
@@ -641,7 +695,7 @@ const PLATAFORMAS: { k: Plataforma; nome: string }[] = [
 const valorEm = (r: Recurso, p: Plataforma) => r[p] ?? r.enabled;
 const EXPLICA: Record<string, string> = {
   assinatura: 'Mostra "by HolaNomad" embaixo do nome, em todas as telas. Desligado, ninguém sabe quem fez.',
-  ajuda: 'Chamada para ajuda com a nacionalidade (menu, botão amarelo e formulário de WhatsApp). Desligada, o site parece só um treino gratuito.',
+  ajuda: 'Chamada para a assessoria da HolaNomad (menu, cartões e página com teste A/B; o teste fica em Pessoas > Leads). Desligada, o site parece só um treino gratuito.',
   estudar: 'Sessões de 10 perguntas com explicação.',
   prova: 'Prova de treino com 25 perguntas e 45 minutos.',
   assuntos: 'Tela de estudo por assunto.',
