@@ -79,6 +79,11 @@ input{font-family:inherit}
 .nav:hover{background:rgba(255,255,255,.10)}
 .nav[aria-current="page"]{background:#FFFFFF;color:#65103B}
 .topo-mobile,.abas{display:none}
+.adm-secoes{height:60px;border-top:1px solid #F3EEE8;overflow-x:auto}
+.adm-item{font-size:15px;padding:0 14px}
+.adm-item svg{width:20px;height:20px}
+.adm-item[aria-current="page"] svg{stroke:#FFFFFF}
+.adm-so-cel{display:none!important}
 
 .toast{position:fixed;right:24px;top:24px;width:380px;max-width:calc(100% - 48px);background:#65103B;color:#FFFFFF;border-radius:14px;padding:16px 18px;font-size:17px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.2);z-index:60}
 .modal-fundo{position:fixed;inset:0;background:rgba(101,16,59,.8);display:flex;align-items:flex-start;justify-content:center;padding:100px 24px 24px;z-index:50;overflow-y:auto}
@@ -88,6 +93,7 @@ input{font-family:inherit}
   .shell{flex-direction:column}
   .topo,.rodape-web,.menu{display:none}
   .shell-lado{flex-direction:column}
+  .adm-so-cel{display:flex!important}
   .topo-mobile{display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:20;background:#FAF7F2;padding:10px 16px;border-bottom:1px solid #EDE8E1}
   .abas{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;background:#65103B;padding:6px 4px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -6px 20px rgba(0,0,0,.12)}
   .aba{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:56px;border:0;border-radius:12px;background:transparent;color:#E7C9D8;font-size:12px;font-weight:600}
