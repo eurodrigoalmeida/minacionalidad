@@ -1,4 +1,4 @@
-// Navegação: login → nome e nacionalidade → app com menu lateral.
+// Navegação: login → nome e nacionalidade → app (barra de cima no computador, abas embaixo no celular).
 import { pararAudio } from './audio';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ligado, useApp, useT } from './store';
@@ -6,7 +6,8 @@ import { TX } from './textos';
 import { BY, IDS_T, QS, calcular, corrigir, escolher, montarProva, perguntaDoDia, shuffle, type Resultado, type Sessao } from './logic';
 import { Dados, Login } from './Entrada';
 import { Ajuda, Assuntos, Cadastro, Compartilhar, Conta, Erros, Evolucao, Inicio, Pergunta, Privacidade, ResultadoTela, type Acoes } from './telas';
-import { Avatar, Bandeira, Icone, NomeMarca } from './ui';
+import { Avatar, Bandeira, NomeMarca, useComputador } from './ui';
+import { InicioWeb } from './InicioWeb';
 import { AdminApp } from './Admin';
 import { Guia, guiaVisto } from './Tour';
 import { supabase } from './supabase';
@@ -30,6 +31,7 @@ export default function App() {
   const [admin, setAdmin] = useState<boolean | null>(null);
   const [guia, setGuia] = useState(false);
   const [mais, setMais] = useState(false);
+  const computador = useComputador();
 
   // Painel só para e-mails cadastrados como administradores (a checagem real fica no banco)
   useEffect(() => {
@@ -79,6 +81,7 @@ export default function App() {
     prova: () => { setSessao(montarProva()); ir('pergunta'); },
     assunto: (n: number) => iniciar({ mode: 'assunto', n, ids: escolher(log, IDS_T[n], 10) }),
     revisarErros: () => iniciar({ mode: 'erros', ids: shuffle(calcular(log).errIds).slice(0, 10) }),
+    revisarDesde: (id: number) => iniciar({ mode: 'erros', ids: [id, ...shuffle(calcular(log).errIds.filter((x) => x !== id)).slice(0, 9)] }),
     dia: () => iniciar({ mode: 'dia', ids: [perguntaDoDia()[0]] }),
     guia: () => { ir('inicio'); window.setTimeout(() => setGuia(true), 120); },
   }), [ir, avisar, iniciar, log]);
@@ -115,8 +118,8 @@ export default function App() {
   if (['ajuda', 'assuntos', 'erros', 'evolucao'].includes(t) && !ligado(flags, t)) t = 'inicio';
   const tx = TX[lang];
   const navKey = t === 'pergunta' ? (sessao?.mode === 'simulado' ? 'prova' : 'estudar') : t === 'resultado' ? (resultado?.mode === 'simulado' ? 'prova' : 'estudar') : t;
-  const item = (k: string, rotulo: string, onClick: () => void, icone: JSX.Element, extra?: JSX.Element) => (
-    <button className="nav" data-tour={k} onClick={onClick} aria-current={navKey === k ? 'page' : undefined}>{icone}<span style={{ flex: 1 }}>{rotulo}</span>{extra}</button>
+  const item = (k: string, rotulo: string, onClick: () => void, extra?: JSX.Element) => (
+    <button className="topo-item" data-tour={k} onClick={onClick} aria-current={navKey === k ? 'page' : undefined}>{rotulo}{extra}</button>
   );
   const erros = calcular(log).errIds.length;
   const aba = (k: string, rotulo: string, onClick: () => void, icone: JSX.Element, badge?: number) => (
@@ -129,27 +132,21 @@ export default function App() {
 
   return (
     <div className="shell">
-      <nav className="menu" aria-label={t_('menuPrincipal')}>
-        <span className="menu-extra" style={{ padding: '0 8px 22px', display: 'flex', alignItems: 'center', gap: 10 }}><Icone s={40} /><NomeMarca size={21} color="#FFFFFF" /></span>
-        {item('inicio', t_('inicio'), () => ir('inicio'), <svg {...sv}><path d="M3 11 12 4l9 7" /><path d="M5 10v10h14V10" /></svg>)}
-        {ligado(flags, 'estudar') && item('estudar', tx.estudar, acoes.estudar, <svg {...sv}><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z" /><path d="M4 19V5" /></svg>)}
-        {ligado(flags, 'prova') && item('prova', t_('provaTreino'), acoes.prova, <svg {...sv}><circle cx="12" cy="13" r="8" /><path d="M12 9v4l2 2M9 2h6" /></svg>)}
-        {ligado(flags, 'assuntos') && item('assuntos', t_('porAssunto'), () => ir('assuntos'), <svg {...sv}><rect x="3" y="3" width="7" height="7" rx="1" /><rect x="14" y="3" width="7" height="7" rx="1" /><rect x="3" y="14" width="7" height="7" rx="1" /><rect x="14" y="14" width="7" height="7" rx="1" /></svg>)}
-        {ligado(flags, 'erros') && item('erros', tx.erros, () => ir('erros'), <svg {...sv}><circle cx="12" cy="12" r="9" /><path d="M12 7v6M12 17h0" /></svg>, erros ? <span style={{ fontSize: 13, fontWeight: 700, background: '#FEBE10', color: '#65103B', borderRadius: 99, padding: '2px 9px' }}>{erros}</span> : undefined)}
-        {ligado(flags, 'evolucao') && item('evolucao', t_('evolucao'), () => ir('evolucao'), <svg {...sv}><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" /></svg>)}
-        {item('conta', tx.conta, () => ir('conta'), <svg {...sv}><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg>)}
-        {ligado(flags, 'ajuda') && (
-          <button className="menu-extra" data-tour="ajuda" onClick={() => ir('ajuda')} style={{ marginTop: 22, textAlign: 'left', border: 0, borderRadius: 16, background: '#FEBE10', color: '#65103B', padding: 16, display: 'flex', flexDirection: 'column', gap: 4 }}>
-            <span style={{ fontSize: 16, fontWeight: 800 }}>{tx.ajuda}</span>
-            <span style={{ fontSize: 14, lineHeight: 1.4 }}>{tx.ajudaSub}</span>
+      <header className="topo">
+        <button className="topo-marca" onClick={() => ir('inicio')} aria-label={t_('inicio')}><Bandeira h={26} /><NomeMarca size={20} /></button>
+        <nav className="topo-nav" aria-label={t_('menuPrincipal')}>
+          {item('inicio', t_('inicio'), () => ir('inicio'))}
+          {ligado(flags, 'estudar') && item('estudar', tx.estudar, acoes.estudar)}
+          {ligado(flags, 'prova') && item('prova', t_('provaTreino'), acoes.prova)}
+          {ligado(flags, 'assuntos') && item('assuntos', t_('porAssunto'), () => ir('assuntos'))}
+          {ligado(flags, 'erros') && item('erros', tx.erros, () => ir('erros'), erros ? <span className="topo-badge">{erros > 99 ? '99+' : erros}</span> : undefined)}
+          {ligado(flags, 'evolucao') && item('evolucao', t_('evolucao'), () => ir('evolucao'))}
+          <button className="topo-conta" data-tour="conta" onClick={() => ir('conta')} aria-current={navKey === 'conta' ? 'page' : undefined} aria-label={tx.conta} title={tx.conta}>
+            <Avatar foto={app.foto} nome={perfil.nome} s={40} fundo="#65103B" cor="#FFFFFF" fonte={18} />
           </button>
-        )}
-        <div className="menu-extra" style={{ marginTop: 'auto', padding: '18px 8px 0', display: 'flex', alignItems: 'center', gap: 12, borderTop: '1px solid rgba(255,255,255,0.18)' }}>
-          <Avatar foto={app.foto} nome={perfil.nome} s={42} fundo="#FFFFFF" cor="#65103B" fonte={19} />
-          <span style={{ minWidth: 0 }}><span style={{ display: 'block', fontWeight: 700, fontSize: 16 }}>{perfil.nome.trim() || t_('visitante')}</span><span style={{ display: 'block', fontSize: 13, color: '#E7C9D8' }}>{modo === 'user' ? t_('progGuardado') : t_('progNavegador')}</span></span>
-        </div>
-        <button className="menu-extra nav" onClick={app.sair} style={{ marginTop: 10 }}><svg {...sv}><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><path d="M16 17l5-5-5-5M21 12H9" /></svg><span style={{ flex: 1 }}>{t_('sairConta')}</span></button>
-      </nav>
+        </nav>
+        {ligado(flags, 'ajuda') && <button className="topo-ajuda lift" data-tour="ajuda" onClick={() => ir('ajuda')}>{t_('queroAjuda')}</button>}
+      </header>
       <header className="topo-mobile">
         <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}><Bandeira h={24} /><NomeMarca size={18} /></span>
         <button onClick={() => ir('conta')} aria-label={tx.conta} style={{ width: 36, height: 36, borderRadius: 99, border: 0, padding: 0, background: 'transparent' }}><Avatar foto={app.foto} nome={perfil.nome} s={36} fundo="#65103B" cor="#FFFFFF" fonte={16} /></button>
@@ -182,7 +179,7 @@ export default function App() {
       )}
       <main className="conteudo">
         <div className="miolo">
-          {t === 'inicio' && <Inicio a={acoes} />}
+          {t === 'inicio' && (computador ? <InicioWeb a={acoes} /> : <Inicio a={acoes} />)}
           {t === 'assuntos' && <Assuntos a={acoes} />}
           {t === 'pergunta' && sessao && <Pergunta key={sessao.start} s={sessao} setS={setSessao} onResposta={(id, ok) => app.registrarResposta(id, ok, sessao.mode)} onFim={terminar} a={acoes} />}
           {t === 'resultado' && resultado && <ResultadoTela r={resultado} a={acoes} onShare={() => setShare(true)} />}
@@ -197,6 +194,15 @@ export default function App() {
           )}
         </div>
       </main>
+      <footer className="rodape-web">
+        <span style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
+          <Avatar foto={app.foto} nome={perfil.nome} s={34} fundo="#65103B" cor="#FFFFFF" fonte={15} />
+          <span><strong style={{ display: 'block', fontSize: 15 }}>{perfil.nome.trim() || t_('visitante')}</strong><span style={{ fontSize: 14, color: '#4A4344' }}>{modo === 'user' ? t_('progGuardado') : t_('progNavegador')}</span></span>
+        </span>
+        <span style={{ flex: 1, fontSize: 14, lineHeight: 1.5, color: '#4A4344' }}>{t_('rodape')}</span>
+        <a href="#/privacidade" style={{ fontSize: 14 }}>{t_('privacidade')}</a>
+        <button className="btn btn-line" onClick={app.sair} style={{ height: 42, fontSize: 15 }}>{modo === 'user' ? t_('sairConta') : t_('sair')}</button>
+      </footer>
       {share && resultado && <Compartilhar score={resultado.score} onFechar={() => setShare(false)} />}
       {guia && t === 'inicio' && <Guia lang={lang} flags={flags} fechar={() => setGuia(false)} />}
       <ConviteInstalar lang={lang} ativo={modo === 'user' && t === 'inicio' && !guia && !mais && !share && guiaVisto() && ligado(flags, 'instalar_app')} />

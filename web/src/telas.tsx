@@ -5,13 +5,13 @@ import { ligado, useApp, useT } from './store';
 import { tr, type Chave } from './i18n';
 import { TX, type Lang } from './textos';
 import {
-  BY, EXP, L, NOTA_PASSA, SIM_SECONDS, T, calcular, eIbero, notaDaProva, hojeMadrid, nomePais, perguntaDoDia,
+  BY, EXP, L, NOTA_PASSA, SIM_SECONDS, T, calcular, eHispano, eIbero, notaDaProva, posBandeira, hojeMadrid, nomePais, perguntaDoDia,
   type Resultado, type Sessao,
 } from './logic';
 import { entrarCom, supabase } from './supabase';
 import { EmailForm } from './EmailForm';
 import { temGoogleDireto, useGoogleLogin } from './GoogleBotao';
-import { AppleIco, Avatar, GoogleIco, Logo, Titulo } from './ui';
+import { AppleIco, Avatar, ComNegrito, Flag, GoogleIco, IconeAssunto, Logo, Titulo } from './ui';
 
 export type Acoes = {
   ir: (tela: string) => void;
@@ -19,6 +19,7 @@ export type Acoes = {
   prova: () => void;
   assunto: (n: number) => void;
   revisarErros: () => void;
+  revisarDesde: (id: number) => void;
   dia: () => void;
   avisar: (m: string) => void;
   guia: () => void;
@@ -26,7 +27,7 @@ export type Acoes = {
 
 const card = { background: '#FFFFFF', borderRadius: 20, padding: 22 } as const;
 
-function textoProva(dataProva: string, meta: number, lang: Lang) {
+export function textoProva(dataProva: string, meta: number, lang: Lang) {
   if (!dataProva) return { titulo: tr(lang, 'provaQuando'), sub: tr(lang, 'provaQuandoSub') };
   const dias = Math.round((Date.parse(dataProva) - Date.parse(hojeMadrid())) / 86400000);
   const titulo = dias > 1 ? tr(lang, 'provaFaltam', { n: dias }) : dias === 1 ? tr(lang, 'provaAmanha') : dias === 0 ? tr(lang, 'provaHoje') : tr(lang, 'provaComoFoi');
@@ -34,7 +35,7 @@ function textoProva(dataProva: string, meta: number, lang: Lang) {
 }
 
 // ---------- INÍCIO ----------
-const TN = {
+export const TN = {
   pt: { titulo: 'Sua nota na última prova', semProva: 'Faça sua primeira prova de treino para ver sua nota.', primeira: 'Fazer a primeira prova', nova: 'Fazer nova prova', hoje: 'Prova feita hoje', ontem: 'Prova feita ontem', ha: 'Prova feita há {n} dias', desde: 'Pelo que você estudou desde então, hoje tiraria uns {n}.', velha: 'Sua nota pode ter mudado. Faça outra prova para atualizar.', folga: 'Na última prova você passou com folga!', limite: 'Na última prova você passou, mas no limite. Continue!', falta: 'Na última prova faltaram {n} acertos para passar.' },
   en: { titulo: 'Your score on your last test', semProva: 'Take your first practice test to see your score.', primeira: 'Take my first test', nova: 'Take a new test', hoje: 'Test taken today', ontem: 'Test taken yesterday', ha: 'Test taken {n} days ago', desde: 'Based on what you studied since, today you would get about {n}.', velha: 'Your score may have changed. Take another test to update it.', folga: 'You passed your last test comfortably!', limite: 'You passed your last test, but only just. Keep going!', falta: 'On your last test you were {n} correct answers short.' },
   es: { titulo: 'Tu nota en el último examen', semProva: 'Haz tu primer examen de práctica para ver tu nota.', primeira: 'Hacer el primer examen', nova: 'Hacer otro examen', hoje: 'Examen hecho hoy', ontem: 'Examen hecho ayer', ha: 'Examen hecho hace {n} días', desde: 'Por lo que estudiaste desde entonces, hoy sacarías unos {n}.', velha: 'Tu nota puede haber cambiado. Haz otro examen para actualizarla.', folga: '¡En el último examen aprobaste con holgura!', limite: 'En el último examen aprobaste, pero justo. ¡Sigue así!', falta: 'En el último examen te faltaron {n} aciertos para aprobar.' },
@@ -66,7 +67,7 @@ export function Inicio({ a }: { a: Acoes }) {
     <>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
         <span style={{ fontSize: 16, color: '#4A4344' }}>{hoje}</span>
-        <h1 style={{ fontSize: 40, lineHeight: 1.1 }}>{primeiro ? `${tx.ola}, ${primeiro}!` : `${tx.ola}!`}</h1>
+        <h1 style={{ fontSize: 40, lineHeight: 1.1 }}>{primeiro ? `¡Hola, ${primeiro}!` : `¡Hola!`}</h1>
       </div>
 
       <div className="grid-auto" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(min(300px, 100%), 1fr))' }}>
@@ -350,18 +351,37 @@ export function Erros({ a }: { a: Acoes }) {
   const { log, lang } = useApp();
   const t_ = useT();
   const c = calcular(log);
+  const falhas = (id: number) => c.st[id].att - c.st[id].ok;
+  const lista = [...c.errIds].sort((x, y) => falhas(y) - falhas(x)).slice(0, 60);
   return (
     <>
       <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap' }}>
-        <Titulo sub={t_('errosSub')}>{TX[lang].erros}</Titulo>
-        {c.errIds.length > 0 && <button onClick={a.revisarErros} className="btn btn-yellow" style={{ height: 56 }}>{t_('revisarAgora')}</button>}
+        <Titulo sub={c.errIds.length ? t_('errosSubClique') : t_('errosSub')}>{TX[lang].erros}</Titulo>
+        {c.errIds.length > 0 && <button onClick={a.revisarErros} className="btn btn-yellow lift" style={{ height: 56 }}>{t_('revisarAgora')}</button>}
       </div>
       {c.errIds.length ? (
-        <div className="grid-auto" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 14 }}>
-          {c.errIds.slice(0, 60).map((id) => <div key={id} lang="es" style={{ background: '#FFFFFF', borderRadius: 16, padding: 18, fontSize: 17, fontWeight: 600, lineHeight: 1.4 }}>{BY[id][1]}</div>)}
+        <div className="grid-auto" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(340px, 1fr))', gap: 16 }}>
+          {lista.map((id) => {
+            const n = Math.floor(id / 1000);
+            const f = falhas(id);
+            return (
+              <button key={id} onClick={() => a.revisarDesde(id)} className="card-btn lift" style={{ textAlign: 'left', border: 0, background: '#FFFFFF', borderRadius: 20, padding: 20, display: 'flex', flexDirection: 'column', gap: 12, color: '#65103B' }}>
+                <span style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                  <IconeAssunto n={n} s={34} i={18} />
+                  <span style={{ flex: 1, fontSize: 14, fontWeight: 700, color: '#4A4344' }}>{T.find((x) => x.n === n)?.curto[lang]}</span>
+                  <span style={{ fontSize: 13, fontWeight: 700, background: '#FBE7E5', color: '#961B29', borderRadius: 99, padding: '3px 10px', whiteSpace: 'nowrap' }}>{f <= 1 ? t_('errouVez') : t_('errouVezes', { n: f })}</span>
+                </span>
+                <span lang="es" style={{ fontSize: 17, fontWeight: 600, lineHeight: 1.4 }}>{BY[id][1]}</span>
+                <span style={{ fontSize: 15, fontWeight: 700, color: '#ED1C2A' }}>{t_('revisarDesta')} →</span>
+              </button>
+            );
+          })}
         </div>
       ) : (
-        <div style={{ background: '#E3F3E9', borderRadius: 18, padding: 28, textAlign: 'center', fontSize: 19, fontWeight: 700, color: '#1F8A4C' }}>{t_('semErros')}</div>
+        <div style={{ background: '#E3F3E9', borderRadius: 20, padding: 32, textAlign: 'center', display: 'flex', flexDirection: 'column', gap: 6 }}>
+          <span style={{ fontSize: 20, fontWeight: 700, color: '#1F8A4C' }}>{t_('semErros')}</span>
+          <span style={{ fontSize: 16, color: '#4A4344' }}>{t_('semErrosSub')}</span>
+        </div>
       )}
     </>
   );
@@ -434,9 +454,10 @@ const QUAL: { key: string; label: Chave; opts: Chave[] }[] = [
 const qualParaBanco = (q: Record<string, string>, k: string) => (q[k] ? tr('pt', q[k] as Chave) : '');
 function Qualificacao({ qual, setQual }: { qual: Record<string, string>; setQual: (q: Record<string, string>) => void }) {
   const t_ = useT();
+  const { perfil } = useApp();
   return (
     <>
-      {QUAL.map((g) => (
+      {QUAL.filter((g) => !(g.key === 'dele' && perfil.nac && eHispano(perfil.nac))).map((g) => (
         <div key={g.key} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
           <div style={{ fontSize: 16, fontWeight: 600 }}>{t_(g.label)}</div>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
@@ -491,13 +512,21 @@ export function Cadastro({ a }: { a: Acoes }) {
 
   return (
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 24, alignItems: 'stretch' }}>
-      <div style={{ flex: '1 1 300px', background: '#65103B', color: '#FFFFFF', borderRadius: 24, padding: 32, display: 'flex', flexDirection: 'column', gap: 18 }}>
-        <h1 style={{ fontSize: 34, lineHeight: 1.15 }}>{TX[lang].guardar}</h1>
-        {[t_('benef1'), t_('benef2'), t_('benef3')].map((t) => (
-          <div key={t} style={{ display: 'flex', gap: 12, alignItems: 'flex-start', fontSize: 17, lineHeight: 1.5 }}><span style={{ color: '#FEBE10', fontWeight: 800 }}>✓</span>{t}</div>
+      <div style={{ flex: '1 1 340px', ...card, padding: 32, display: 'flex', flexDirection: 'column', gap: 20 }}>
+        <h1 style={{ fontSize: 36, lineHeight: 1.12, letterSpacing: '-0.01em' }}>{TX[lang].guardar}</h1>
+        {calcular(log).vistas > 0 && (
+          <p style={{ margin: 0, fontSize: 17, lineHeight: 1.55, color: '#4A4344' }}><ComNegrito texto={t_('cadResumo')} vars={{ a: calcular(log).vistas, b: calcular(log).errIds.length }} /></p>
+        )}
+        {([[t_('benef1'), 'M4 5h16v11H4zM8 20h8M12 16v4'], [t_('benef2'), 'M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z'], [t_('benef3'), 'M5 12l5 5L20 7']] as [string, string][]).map(([t, d]) => (
+          <div key={t} style={{ display: 'flex', gap: 14, alignItems: 'center', fontSize: 17, lineHeight: 1.45 }}>
+            <span style={{ width: 42, height: 42, flex: 'none', borderRadius: 13, background: '#F2E3EB', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#65103B" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>
+            </span>{t}
+          </div>
         ))}
       </div>
       <div style={{ flex: '1.3 1 420px', ...card, padding: 32, display: 'flex', flexDirection: 'column', gap: 18 }}>
+        <h2 style={{ margin: 0, fontSize: 22 }}>{t_('cadComo')}</h2>
         {sociais && (
           <>
             <div className="grid-auto" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12 }}>
@@ -540,7 +569,7 @@ export function Ajuda({ a }: { a: Acoes }) {
   const ok = { icon: '✓', bg: '#E3F3E9', color: '#1F8A4C' }; const pend = { icon: '?', bg: '#F0EFEF', color: '#4A4344' };
   const check = [
     { t: t_('chkProva'), ...(c.readiness >= 60 ? ok : pend) },
-    { t: t_('chkDele'), ...(qual.dele === 'qDele1' ? ok : pend) },
+    ...(nac && eHispano(nac) ? [] : [{ t: t_('chkDele'), ...(qual.dele === 'qDele1' ? ok : pend) }]),
     { t: t_('chkMorar', { n: ibero ? 2 : 10 }), ...(qual.tempo === 'qTempo3' ? ok : pend) },
     { t: t_('chkDocs'), ...pend },
   ];
@@ -561,96 +590,143 @@ export function Ajuda({ a }: { a: Acoes }) {
     }
   }
 
+  const feitos = check.filter((x) => x.icon === '✓').length;
+  const passos: [string, string][] = [[t_('passo1T'), t_('passo1')], [t_('passo2T'), t_('passo2')], [t_('passo3T'), t_('passo3')]];
   return (
-    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 24, alignItems: 'flex-start' }}>
-      <div style={{ flex: '1 1 380px', display: 'flex', flexDirection: 'column', gap: 18 }}>
-        <h1 style={{ fontSize: 36, lineHeight: 1.15 }}>{c.readiness >= 80 ? t_('ajudaPronto') : t_('ajudaParte')}</h1>
-        <p style={{ margin: 0, fontSize: 18, lineHeight: 1.6, color: '#4A4344' }}>{prazo}</p>
-        {estado === 'ok' ? (
-          <div role="status" style={{ background: '#E3F3E9', borderRadius: 18, padding: 22, display: 'flex', flexDirection: 'column', gap: 8 }}>
-            <div style={{ fontWeight: 700, color: '#1F8A4C', fontSize: 20 }}>{t_('pronto')}</div>
-            <div style={{ fontSize: 17, color: '#4A4344', lineHeight: 1.5 }}>{t_('vamosChamar')}</div>
-            <button onClick={() => a.ir('inicio')} className="btn btn-maroon" style={{ alignSelf: 'flex-start', marginTop: 6 }}>{t_('voltarEstudar')}</button>
-          </div>
-        ) : (
-          <div style={{ ...card, display: 'flex', flexDirection: 'column', gap: 16 }}>
-            <div style={{ fontWeight: 700, fontSize: 19 }}>{t_('queroEspecialista')}</div>
-            <label className="rot" style={{ fontSize: 16 }}>{t_('seuNome')}<input className="campo" value={nome} onChange={(e) => setNome(e.target.value)} /></label>
-            <label className="rot" style={{ fontSize: 16 }}>{t_('seuWa')}<input className="campo" type="tel" inputMode="tel" placeholder="+34 600 000 000" value={wa} onChange={(e) => setWa(e.target.value)} /></label>
-            <Qualificacao qual={qual} setQual={setQual} />
-            <label style={{ display: 'flex', gap: 12, alignItems: 'flex-start', fontSize: 15, lineHeight: 1.5, color: '#4A4344' }}><input type="checkbox" checked={aceito} onChange={(e) => setAceito(e.target.checked)} style={{ width: 22, height: 22, margin: 0, flex: 'none' }} />{t_('aceito')}</label>
-            {erro && <div role="alert" style={{ background: '#FBE7E5', color: '#961B29', borderRadius: 12, padding: '12px 14px', fontSize: 16, fontWeight: 600 }}>{erro}</div>}
-            <button onClick={enviar} disabled={estado === 'enviando'} className="btn btn-yellow" style={{ height: 60, fontSize: 19 }}>{estado === 'enviando' ? t_('enviando') : t_('queroAjuda')}</button>
-            <p style={{ margin: 0, fontSize: 15, color: '#4A4344' }}>{t_('especialistaFala')}</p>
-          </div>
-        )}
+    <>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+        <img src="/logo-by-holanomad.svg" alt="Mi Nacionalidad by HolaNomad" style={{ height: 34, width: 'auto', alignSelf: 'flex-start', maxWidth: '100%' }} />
+        <h1 style={{ fontSize: 38, lineHeight: 1.12, letterSpacing: '-0.01em', margin: 0 }}>{c.readiness >= 80 ? t_('ajudaPronto') : t_('ajudaParte')}</h1>
+        <p style={{ margin: 0, fontSize: 18, lineHeight: 1.6, color: '#4A4344', maxWidth: 760 }}>{prazo}</p>
       </div>
-      <div style={{ flex: '1 1 380px', background: '#FFFFFF', borderRadius: 22, padding: '10px 24px' }}>
-        <div style={{ fontWeight: 700, fontSize: 18, padding: '16px 0 6px' }}>{t_('oQuePrecisa')}</div>
-        {check.map((x) => (
-          <div key={x.t} style={{ display: 'flex', gap: 14, alignItems: 'center', padding: '16px 0', borderBottom: '1px solid #F0EFEF' }}>
-            <span style={{ width: 34, height: 34, flex: 'none', borderRadius: 99, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 16, fontWeight: 700, background: x.bg, color: x.color }}>{x.icon}</span>
-            <span style={{ fontSize: 17, fontWeight: 600, lineHeight: 1.35 }}>{x.t}</span>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 24, alignItems: 'flex-start' }}>
+        <div style={{ flex: '1.1 1 380px', display: 'flex', flexDirection: 'column', gap: 18 }}>
+          {estado === 'ok' ? (
+            <div role="status" style={{ background: '#E3F3E9', borderRadius: 20, padding: 24, display: 'flex', flexDirection: 'column', gap: 8 }}>
+              <div style={{ fontWeight: 700, color: '#1F8A4C', fontSize: 20 }}>{t_('pronto')}</div>
+              <div style={{ fontSize: 17, color: '#4A4344', lineHeight: 1.5 }}>{t_('vamosChamar')}</div>
+              <button onClick={() => a.ir('inicio')} className="btn btn-maroon" style={{ alignSelf: 'flex-start', marginTop: 6 }}>{t_('voltarEstudar')}</button>
+            </div>
+          ) : (
+            <div style={{ ...card, padding: 28, display: 'flex', flexDirection: 'column', gap: 16, boxShadow: '0 10px 30px rgba(101,16,59,.08)' }}>
+              <div style={{ fontWeight: 700, fontSize: 21 }}>{t_('queroEspecialista')}</div>
+              <label className="rot" style={{ fontSize: 16 }}>{t_('seuNome')}<input className="campo" value={nome} onChange={(e) => setNome(e.target.value)} /></label>
+              <label className="rot" style={{ fontSize: 16 }}>{t_('seuWa')}<input className="campo" type="tel" inputMode="tel" placeholder="+34 600 000 000" value={wa} onChange={(e) => setWa(e.target.value)} /></label>
+              <Qualificacao qual={qual} setQual={setQual} />
+              <label style={{ display: 'flex', gap: 12, alignItems: 'flex-start', fontSize: 15, lineHeight: 1.5, color: '#4A4344' }}><input type="checkbox" checked={aceito} onChange={(e) => setAceito(e.target.checked)} style={{ width: 22, height: 22, margin: 0, flex: 'none' }} />{t_('aceito')}</label>
+              {erro && <div role="alert" style={{ background: '#FBE7E5', color: '#961B29', borderRadius: 12, padding: '12px 14px', fontSize: 16, fontWeight: 600 }}>{erro}</div>}
+              <button onClick={enviar} disabled={estado === 'enviando'} className="btn btn-yellow lift" style={{ height: 60, fontSize: 19 }}>{estado === 'enviando' ? t_('enviando') : t_('queroAjuda')}</button>
+              <p style={{ margin: 0, fontSize: 15, color: '#4A4344' }}>{t_('especialistaFala')} {t_('semCompromisso')}</p>
+            </div>
+          )}
+        </div>
+        <div style={{ flex: '1 1 360px', display: 'flex', flexDirection: 'column', gap: 18 }}>
+          <div style={{ background: '#FFFFFF', borderRadius: 22, padding: '20px 24px 8px' }}>
+            <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 12 }}>
+              <span style={{ fontWeight: 700, fontSize: 18 }}>{t_('oQuePrecisa')}</span>
+              <span style={{ fontSize: 15, fontWeight: 700, color: '#4A4344', whiteSpace: 'nowrap' }}>{t_('aDeB', { a: feitos, b: check.length })}</span>
+            </div>
+            <div aria-hidden style={{ height: 8, borderRadius: 99, background: '#F0EFEF', marginTop: 12, overflow: 'hidden' }}><div style={{ width: `${(feitos / check.length) * 100}%`, height: '100%', background: '#1F8A4C', borderRadius: 99 }} /></div>
+            {check.map((x) => (
+              <div key={x.t} style={{ display: 'flex', gap: 14, alignItems: 'center', padding: '15px 0', borderBottom: '1px solid #F0EFEF' }}>
+                <span style={{ width: 34, height: 34, flex: 'none', borderRadius: 99, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 16, fontWeight: 700, background: x.bg, color: x.color }}>{x.icon}</span>
+                <span style={{ fontSize: 17, fontWeight: 600, lineHeight: 1.35 }}>{x.t}</span>
+              </div>
+            ))}
           </div>
-        ))}
+          <div style={{ background: '#65103B', color: '#FFFFFF', borderRadius: 22, padding: 24, display: 'flex', flexDirection: 'column', gap: 16 }}>
+            {passos.map(([tt, d], i) => (
+              <div key={tt} style={{ display: 'flex', gap: 14, alignItems: 'flex-start' }}>
+                <span className="gs" style={{ width: 34, height: 34, flex: 'none', borderRadius: 99, background: '#FEBE10', color: '#65103B', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: 17 }}>{i + 1}</span>
+                <span><strong style={{ display: 'block', fontSize: 17 }}>{tt}</strong><span style={{ fontSize: 15, lineHeight: 1.5, color: '#E7C9D8' }}>{d}</span></span>
+              </div>
+            ))}
+          </div>
+        </div>
       </div>
-    </div>
+    </>
   );
 }
 
 // ---------- CONTA ----------
 export function Conta({ a }: { a: Acoes }) {
-  const { perfil, lang, setLang, salvarPerfil, modo, email, foto, zerar, sair } = useApp();
+  const { perfil, lang, setLang, salvarPerfil, modo, email, foto, zerar, sair, log, history } = useApp();
   const nome = perfil.nome.trim();
   const [confirmar, setConfirmar] = useState(false);
   const t_ = useT();
+  const c = calcular(log);
+  const pv = textoProva(perfil.dataProva, perfil.meta, lang);
+  const linha = { display: 'flex', alignItems: 'center', gap: 14, width: '100%', padding: '16px 4px', border: 0, borderBottom: '1px solid #F0EFEF', background: 'transparent', color: '#65103B', fontSize: 17, fontWeight: 600, textAlign: 'left' } as const;
+  const seta = <span aria-hidden style={{ marginLeft: 'auto', color: '#B5B1B1', fontSize: 20 }}>›</span>;
   return (
     <>
-      <h1 style={{ fontSize: 36 }}>{TX[lang].conta}</h1>
-      <div className="grid-auto" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))' }}>
-        <div style={{ ...card, padding: 24, display: 'flex', gap: 16, alignItems: 'center' }}>
-          <Avatar foto={foto} nome={nome} s={60} fundo="#65103B" cor="#FFFFFF" fonte={26} />
+      <h1 style={{ fontSize: 36, margin: 0 }}>{TX[lang].conta}</h1>
+      <div style={{ background: '#65103B', color: '#FFFFFF', borderRadius: 24, padding: 28, display: 'flex', flexWrap: 'wrap', gap: 24, alignItems: 'center' }}>
+        <span style={{ display: 'flex', gap: 18, alignItems: 'center', flex: '1 1 340px', minWidth: 0 }}>
+          <Avatar foto={foto} nome={nome} s={76} fundo="#FFFFFF" cor="#65103B" fonte={32} />
           <span style={{ minWidth: 0 }}>
-            <span style={{ display: 'block', fontWeight: 700, fontSize: 20 }}>{nome || t_('visitante')}</span>
-            <span style={{ display: 'block', fontSize: 15, color: '#4A4344', marginTop: 2, overflowWrap: 'anywhere' }}>{modo === 'user' ? email : t_('progNavegador')}</span>
-            <span style={{ display: 'block', fontSize: 15, color: '#4A4344', marginTop: 2 }}>{t_('nacionalidade')} {perfil.nac ? nomePais(perfil.nac, lang) : t_('naoInformada')} · <button onClick={() => a.ir('dados')} style={{ border: 0, background: 'transparent', padding: 0, color: '#65103B', textDecoration: 'underline', fontSize: 15 }}>{t_('mudar')}</button></span>
+            <span className="gs" style={{ display: 'block', fontWeight: 700, fontSize: 26 }}>{nome || t_('visitante')}</span>
+            <span style={{ display: 'block', fontSize: 15, color: '#E7C9D8', marginTop: 4, overflowWrap: 'anywhere' }}>{modo === 'user' ? email : t_('progNavegador')}</span>
+            <span style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 15, color: '#E7C9D8', marginTop: 6, flexWrap: 'wrap' }}>
+              {perfil.nac && <Flag pos={posBandeira(perfil.nac)} />}{t_('nacionalidade')} {perfil.nac ? nomePais(perfil.nac, lang) : t_('naoInformada')} · <button onClick={() => a.ir('dados')} style={{ border: 0, background: 'transparent', padding: 0, color: '#FFFFFF', textDecoration: 'underline', fontSize: 15 }}>{t_('mudar')}</button>
+            </span>
           </span>
+        </span>
+        <span style={{ display: 'flex', gap: 12, flexWrap: 'wrap', flex: '1 1 300px', justifyContent: 'flex-end' }}>
+          {([[c.vistas, t_('stVistas')], [history.length, t_('ctProvas')], [c.errIds.length, t_('stErros')]] as [number, string][]).map(([n, r]) => (
+            <span key={r} style={{ background: 'rgba(255,255,255,.1)', borderRadius: 16, padding: '12px 18px', flex: '1 1 96px', maxWidth: 200 }}>
+              <span className="gs" style={{ display: 'block', fontSize: 30, fontWeight: 700, lineHeight: 1 }}>{n}</span>
+              <span style={{ display: 'block', fontSize: 14, color: '#E7C9D8', marginTop: 4 }}>{r}</span>
+            </span>
+          ))}
+        </span>
+      </div>
+      {modo === 'guest' && (
+        <div style={{ background: '#FFF4D2', borderRadius: 20, padding: '18px 22px', display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
+          <span style={{ flex: '1 1 260px' }}><strong style={{ display: 'block', fontSize: 18 }}>{TX[lang].naoPerca}</strong><span style={{ fontSize: 15, color: '#4A4344' }}>{TX[lang].guardeSub}</span></span>
+          <button onClick={() => a.ir('cadastro')} className="btn btn-maroon lift">{TX[lang].guardar}</button>
         </div>
-        <div style={{ ...card, padding: 24, display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <div style={{ fontWeight: 700, fontSize: 18 }}>{t_('idiomaApp')}</div>
-          <div style={{ display: 'flex', gap: 10 }}>
-            {([['pt', 'Português'], ['en', 'English'], ['es', 'Español']] as [Lang, string][]).map(([l, n]) => (
-              <button key={l} onClick={() => setLang(l)} aria-pressed={lang === l} style={{ flex: 1, height: 50, borderRadius: 12, fontWeight: 700, fontSize: 16, border: `2px solid ${lang === l ? '#65103B' : '#B5B1B1'}`, background: lang === l ? '#65103B' : '#FFFFFF', color: lang === l ? '#FFFFFF' : '#65103B' }}>{n}</button>
-            ))}
-          </div>
-        </div>
-        <label style={{ ...card, padding: 24, display: 'flex', flexDirection: 'column', gap: 10, fontWeight: 700, fontSize: 18 }}>{t_('provaQuando')}
-          <input className="campo" type="date" value={perfil.dataProva} onChange={(e) => salvarPerfil({ dataProva: e.target.value })} style={{ fontSize: 17 }} />
-          <span style={{ fontWeight: 400, fontSize: 15, color: '#4A4344' }}>{t_('mostramosDias')}</span>
-        </label>
-        <div style={{ ...card, padding: 24, display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <div style={{ fontWeight: 700, fontSize: 18 }}>{t_('quantasPorDia')}</div>
+      )}
+      <div className="grid-auto" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))' }}>
+        <div style={{ ...card, padding: 24, display: 'flex', flexDirection: 'column', gap: 14 }}>
+          <span style={{ fontSize: 13, fontWeight: 800, letterSpacing: '.06em', textTransform: 'uppercase', color: '#ED1C2A' }}>{t_('suaProva')}</span>
+          <span style={{ fontWeight: 700, fontSize: 20 }}>{pv.titulo}</span>
+          <label style={{ display: 'flex', flexDirection: 'column', gap: 8, fontSize: 15, color: '#4A4344' }}>{t_('mostramosDias')}
+            <input className="campo" type="date" aria-label={t_('provaQuando')} value={perfil.dataProva} onChange={(e) => salvarPerfil({ dataProva: e.target.value })} style={{ fontSize: 17 }} />
+          </label>
+          <div style={{ fontWeight: 700, fontSize: 17, marginTop: 4 }}>{t_('quantasPorDia')}</div>
           <div style={{ display: 'flex', gap: 10 }}>
             {[10, 20, 30].map((m) => (
               <button key={m} onClick={() => salvarPerfil({ meta: m })} aria-pressed={perfil.meta === m} style={{ flex: 1, height: 52, borderRadius: 12, fontWeight: 700, fontSize: 19, border: `2px solid ${perfil.meta === m ? '#65103B' : '#B5B1B1'}`, background: perfil.meta === m ? '#65103B' : '#FFFFFF', color: perfil.meta === m ? '#FFFFFF' : '#65103B' }}>{m}</button>
             ))}
           </div>
         </div>
-      </div>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-        {modo === 'guest' && <button onClick={() => a.ir('cadastro')} className="btn btn-maroon">{TX[lang].guardar}</button>}
-        <button onClick={a.guia} className="btn btn-line">{t_('verGuia')}</button>
-        {!confirmar ? (
-          <button onClick={() => setConfirmar(true)} className="btn btn-line">{t_('comecarZero')}</button>
-        ) : (
-          <span style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', background: '#FBE7E5', borderRadius: 14, padding: '8px 12px' }}>
-            <span style={{ fontSize: 16, fontWeight: 600, color: '#961B29' }}>{t_('apagarTudo')}</span>
-            <button onClick={async () => { await zerar(); setConfirmar(false); a.avisar(t_('zerado')); }} className="btn" style={{ height: 42, background: '#961B29', color: '#FFFFFF' }}>{t_('simApagar')}</button>
-            <button onClick={() => setConfirmar(false)} className="btn btn-line" style={{ height: 42 }}>{t_('cancelar')}</button>
-          </span>
-        )}
-        <button onClick={sair} className="btn btn-line">{modo === 'user' ? t_('sairConta') : t_('sair')}</button>
-        <a href="#/privacidade" style={{ fontSize: 16 }}>{t_('privacidade')}</a>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+          <div style={{ ...card, padding: 24, display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <span style={{ fontSize: 13, fontWeight: 800, letterSpacing: '.06em', textTransform: 'uppercase', color: '#ED1C2A' }}>{t_('idiomaApp')}</span>
+            <div style={{ display: 'flex', gap: 10 }}>
+              {([['pt', 'Português'], ['en', 'English'], ['es', 'Español']] as [Lang, string][]).map(([l, n]) => (
+                <button key={l} onClick={() => setLang(l)} aria-pressed={lang === l} style={{ flex: 1, height: 50, borderRadius: 12, fontWeight: 700, fontSize: 16, border: `2px solid ${lang === l ? '#65103B' : '#B5B1B1'}`, background: lang === l ? '#65103B' : '#FFFFFF', color: lang === l ? '#FFFFFF' : '#65103B' }}>{n}</button>
+              ))}
+            </div>
+            <span style={{ fontSize: 15, color: '#4A4344' }}>{t_('perguntasEsp')}</span>
+          </div>
+          <div style={{ ...card, padding: '18px 22px 6px' }}>
+            <span style={{ fontSize: 13, fontWeight: 800, letterSpacing: '.06em', textTransform: 'uppercase', color: '#ED1C2A' }}>{t_('contaSec')}</span>
+            <button onClick={a.guia} style={linha}>{t_('verGuia')}{seta}</button>
+            {!confirmar ? (
+              <button onClick={() => setConfirmar(true)} style={linha}>{t_('comecarZero')}<span style={{ fontSize: 14, fontWeight: 400, color: '#4A4344' }}>{t_('apagaProgresso')}</span>{seta}</button>
+            ) : (
+              <span style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', background: '#FBE7E5', borderRadius: 14, padding: '10px 12px', margin: '8px 0' }}>
+                <span style={{ fontSize: 16, fontWeight: 600, color: '#961B29' }}>{t_('apagarTudo')}</span>
+                <button onClick={async () => { await zerar(); setConfirmar(false); a.avisar(t_('zerado')); }} className="btn" style={{ height: 42, background: '#961B29', color: '#FFFFFF' }}>{t_('simApagar')}</button>
+                <button onClick={() => setConfirmar(false)} className="btn btn-line" style={{ height: 42 }}>{t_('cancelar')}</button>
+              </span>
+            )}
+            <a href="#/privacidade" style={{ ...linha, textDecoration: 'none' }}>{t_('privacidade')}{seta}</a>
+            <button onClick={sair} style={{ ...linha, borderBottom: 0, color: '#961B29' }}>{modo === 'user' ? t_('sairConta') : t_('sair')}{seta}</button>
+          </div>
+        </div>
       </div>
       <p style={{ margin: 0, fontSize: 14, lineHeight: 1.6, color: '#4A4344' }}>{t_('rodape')} {t_('respDados')}</p>
     </>

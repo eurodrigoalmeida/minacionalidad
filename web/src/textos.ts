@@ -1,4 +1,6 @@
 // Textos e listas do protótipo v5 (Mi Nacionalidad). PT, EN e ES.
+// Países e territórios com o espanhol como língua oficial: quem tem essa nacionalidade não faz o DELE A2.
+export const HISPANO = ['AR', 'BO', 'CL', 'CO', 'CR', 'CU', 'EC', 'SV', 'GT', 'HN', 'MX', 'NI', 'PA', 'PY', 'PE', 'PR', 'DO', 'UY', 'VE', 'GQ'];
 export const IBERO = ['BR', 'PT', 'AR', 'BO', 'CL', 'CO', 'CR', 'CU', 'EC', 'SV', 'GT', 'HN', 'MX', 'NI', 'PA', 'PY', 'PE', 'PR', 'DO', 'UY', 'VE', 'AD'];
 export const SPRITE = 'BR,PT,AR,BO,CL,CO,CR,CU,EC,SV,GT,HN,MX,NI,PA,PY,PE,PR,DO,UY,VE,AD,AF,AL,DE,AO,AG,SA,DZ,AM,AU,AT,AZ,BS,BD,BB,BH,BE,BZ,BJ,BY,BA,BW,BN,BG,BF,BI,BT,CV,CM,KH,CA,QA,KZ,TD,CN,CY,SG,KM,CG,CD,KP,KR,CI,HR,DK,DJ,DM,EG,AE,ER,SK,SI,US,EE,SZ,ET,FJ,PH,FI,FR,GA,GM,GH,GE,GD,GR,GN,GQ,GW,GY,HT,NL,HU,YE,IN,ID,IR,IQ,IE,IS,IL,IT,JM,JP,JO,KI,KW,LA,LS,LV,LB,LR,LY,LI,LT,LU,MK,MG,MY,MW,MV,ML,MT,MA,MH,MU,MR,MM,FM,MZ,MD,MC,MN,ME,NA,NR,NP,NE,NG,NO,NZ,OM,PW,PK,PG,KE,KG,GB,CF,CZ,RO,RW,RU,WS,LC,KN,SM,ST,VC,SN,SL,RS,SC,SY,SO,LK,SD,SS,SE,CH,SR,TJ,TH,TW,TZ,TL,TG,TO,TT,TN,TM,TR,TV,UA,UG,UZ,VU,VA,VN,ZM,ZW,PS,XK'.split(',');
 export const TOPO = ['BR', 'MA', 'CO', 'RO', 'VE', 'GB', 'IT', 'CN', 'PE', 'UA', 'HN', 'AR', 'DE', 'FR', 'EC', 'PY', 'BG', 'CU', 'BO', 'PK', 'PT', 'DO'];

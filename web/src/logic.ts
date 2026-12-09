@@ -3,7 +3,7 @@ import perguntas from './data/perguntas.json';
 import explicacoes from './data/explicacoes.json';
 import explicacoesEs from './data/explicacoes.es.json';
 import explicacoesEn from './data/explicacoes.en.json';
-import { IBERO, SPRITE, TOPO, type Lang } from './textos';
+import { HISPANO, IBERO, SPRITE, TOPO, type Lang } from './textos';
 
 export type Pergunta = [number, string, string[], number];
 export const QS = perguntas as Pergunta[];
@@ -143,6 +143,8 @@ export function listaPaises(lang: Lang, busca: string) {
   return TOPO.filter(filtra).map((c) => ({ code: c, nome: nomePais(c, lang) })).concat(resto);
 }
 export function eIbero(c: string) { return IBERO.includes(c); }
+/** Nacionalidade de país hispanofalante: dispensa a prova de espanhol (DELE A2). */
+export function eHispano(c: string) { return HISPANO.includes(c); }
 export { LOCALE };
 
 /** A nota do cartão principal é a da última prova de treino; o estudo depois dela aparece como estimativa. */
