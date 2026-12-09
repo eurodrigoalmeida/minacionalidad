@@ -1,5 +1,5 @@
 // Marca e peças pequenas reutilizadas pelas telas.
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useAssinatura } from './store';
 
 const VERMELHO = '#ED1C2A';
@@ -92,4 +92,40 @@ export function Avatar({ foto, nome, s, fundo, cor, fonte }: { foto?: string; no
     return <img src={foto} alt="" referrerPolicy="no-referrer" onError={() => setErro(true)} style={{ ...base, objectFit: 'cover', display: 'block' }} />;
   }
   return <span className="gs" style={{ ...base, background: fundo, color: cor, display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: fonte }}>{nome.trim()[0]?.toUpperCase() || 'V'}</span>;
+}
+
+/** true em telas de computador (mais largas que o celular). O celular continua com o layout da v6. */
+export function useComputador() {
+  const q = '(min-width: 861px)';
+  const [sim, setSim] = useState(() => typeof window !== 'undefined' && window.matchMedia(q).matches);
+  useEffect(() => {
+    const m = window.matchMedia(q);
+    const f = () => setSim(m.matches);
+    m.addEventListener('change', f);
+    return () => m.removeEventListener('change', f);
+  }, []);
+  return sim;
+}
+
+/** Ícone (traço) de cada assunto, com as cores do cartão. */
+export const ICONE_ASSUNTO: Record<number, { d: string; bg: string; cor: string }> = {
+  1: { d: 'M3 21h18M5 21V10M9 21V10M15 21V10M19 21V10M2 10l10-6 10 6z', bg: '#F2E3EB', cor: '#65103B' },
+  2: { d: 'M12 3v18M5 7h14M5 7l-3 7a4 4 0 0 0 6 0zM19 7l-3 7a4 4 0 0 0 6 0zM8 21h8', bg: '#E3F3E9', cor: '#1F8A4C' },
+  3: { d: 'M9 4 3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14', bg: '#FDE3E5', cor: '#C4121F' },
+  4: { d: 'M12 3a9 9 0 1 0 0 18c1 0 1.5-.8 1.5-1.6 0-1-.8-1.4-.8-2.3 0-.9.7-1.6 1.6-1.6H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3zM7.5 11.5h0M10 7.5h0M14.5 7.5h0', bg: '#FFF1C7', cor: '#8a6400' },
+  5: { d: 'M3 11 12 4l9 7M5 10v10h14V10M10 20v-5h4v5', bg: '#E6EEF8', cor: '#1E4F8F' },
+};
+export function IconeAssunto({ n, s = 50, i = 26 }: { n: number; s?: number; i?: number }) {
+  const ic = ICONE_ASSUNTO[n] || ICONE_ASSUNTO[1];
+  return (
+    <span style={{ width: s, height: s, flex: 'none', borderRadius: Math.round(s * 0.32), background: ic.bg, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      <svg width={i} height={i} viewBox="0 0 24 24" fill="none" stroke={ic.cor} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={ic.d} /></svg>
+    </span>
+  );
+}
+
+/** Texto com partes em negrito: os valores trocados nas chaves {x} aparecem em destaque. */
+export function ComNegrito({ texto, vars }: { texto: string; vars: Record<string, string | number> }) {
+  const partes = texto.split(/(\{\w+\})/g);
+  return <>{partes.map((p, i) => { const m = /^\{(\w+)\}$/.exec(p); return m && m[1] in vars ? <strong key={i} style={{ color: '#65103B' }}>{vars[m[1]]}</strong> : <span key={i}>{p}</span>; })}</>;
 }

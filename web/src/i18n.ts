@@ -93,6 +93,21 @@ const pt = {
   shareTexto: 'Acertei {n} de 25 na prova de treino da nacionalidade espanhola! Treine grátis também: {url}',
   shareAria: 'Compartilhar resultado', shareTitulo: 'Acertei {n} de 25 na prova de treino da nacionalidade!',
   shareSub: 'Treine grátis também: {h}', abrirWa: 'Abrir o WhatsApp', agoraNao: 'Agora não',
+  // Computador (web v3)
+  jaViuProva: 'Você já viu {a} de {b} perguntas da prova.', metaHoje: 'Meta de hoje: {n} perguntas.',
+  marcaPassar: 'A marca branca no círculo é a nota para passar: 15.',
+  stVistas: 'perguntas vistas', stAcertos: 'de acertos no estudo', stDias: 'dias seguidos', stErros: 'erros para revisar',
+  semana: 'Sua semana', semanaSub: 'Perguntas respondidas por dia. Meta: {n}.', hojeCurto: 'Hoje', semanaAria: 'Perguntas respondidas em cada dia desta semana: {v}',
+  diaAqui: 'Responda aqui mesmo. Amanhã tem outra pergunta.', diaCerta: 'A certa é a {l}.',
+  errosSubClique: 'Escolha uma pergunta para começar a revisão por ela. Quando você acerta, ela sai daqui.',
+  revisarTodos: 'Revisar todos', revisarDesta: 'Revisar a partir desta', errouVez: 'errou 1 vez', errouVezes: 'errou {n} vezes', semErrosSub: 'As perguntas que você errar vão aparecer aqui.',
+  cadResumo: 'Você já viu {a} perguntas e tem {b} erros para revisar. Guarde tudo para não perder.', cadComo: 'Escolha como entrar',
+  passo1T: 'Você pede ajuda', passo1: 'Coloque seu nome e WhatsApp. Leva um minuto.',
+  passo2T: 'A HolaNomad te chama', passo2: 'Uma pessoa da equipe fala com você pelo WhatsApp.',
+  passo3T: 'Você sabe o que falta', passo3: 'Documentos, prazos e próximos passos do seu caso, explicados com calma.',
+  semCompromisso: 'Conversa sem compromisso.', aDeB: '{a} de {b}',
+  ctProvas: 'provas de treino', suaProva: 'Sua prova', perguntasEsp: 'As perguntas continuam em espanhol, como na prova.', contaSec: 'Conta',
+  apagaProgresso: 'apaga respostas e provas',
 };
 export type Chave = keyof typeof pt;
 
@@ -170,6 +185,21 @@ const en: Record<Chave, string> = {
   shareTexto: 'I got {n} out of 25 on the Spanish citizenship practice test! Practise for free too: {url}',
   shareAria: 'Share result', shareTitulo: 'I got {n} out of 25 on the citizenship practice test!',
   shareSub: 'Practise for free too: {h}', abrirWa: 'Open WhatsApp', agoraNao: 'Not now',
+  // Desktop (web v3)
+  jaViuProva: 'You have seen {a} of {b} exam questions.', metaHoje: 'Today’s goal: {n} questions.',
+  marcaPassar: 'The white mark on the circle is the pass mark: 15.',
+  stVistas: 'questions seen', stAcertos: 'correct while studying', stDias: 'days in a row', stErros: 'mistakes to review',
+  semana: 'Your week', semanaSub: 'Questions answered per day. Goal: {n}.', hojeCurto: 'Today', semanaAria: 'Questions answered on each day this week: {v}',
+  diaAqui: 'Answer right here. Tomorrow there is a new one.', diaCerta: 'The right one is {l}.',
+  errosSubClique: 'Pick a question to start reviewing from it. When you get it right, it leaves this list.',
+  revisarTodos: 'Review all', revisarDesta: 'Review from this one', errouVez: 'missed once', errouVezes: 'missed {n} times', semErrosSub: 'Questions you miss will show up here.',
+  cadResumo: 'You have seen {a} questions and have {b} mistakes to review. Save everything so you don’t lose it.', cadComo: 'Choose how to sign in',
+  passo1T: 'You ask for help', passo1: 'Enter your name and WhatsApp. It takes a minute.',
+  passo2T: 'HolaNomad contacts you', passo2: 'Someone from the team talks to you on WhatsApp.',
+  passo3T: 'You know what is missing', passo3: 'Documents, deadlines and next steps for your case, explained calmly.',
+  semCompromisso: 'No commitment.', aDeB: '{a} of {b}',
+  ctProvas: 'practice exams', suaProva: 'Your exam', perguntasEsp: 'Questions stay in Spanish, like in the real exam.', contaSec: 'Account',
+  apagaProgresso: 'deletes answers and exams',
 };
 
 const es: Record<Chave, string> = {
@@ -246,6 +276,21 @@ const es: Record<Chave, string> = {
   shareTexto: '¡Acerté {n} de 25 en el examen de práctica de la nacionalidad española! Entrena gratis tú también: {url}',
   shareAria: 'Compartir resultado', shareTitulo: '¡Acerté {n} de 25 en el examen de práctica de la nacionalidad!',
   shareSub: 'Entrena gratis tú también: {h}', abrirWa: 'Abrir WhatsApp', agoraNao: 'Ahora no',
+  // Ordenador (web v3)
+  jaViuProva: 'Ya viste {a} de {b} preguntas del examen.', metaHoje: 'Meta de hoy: {n} preguntas.',
+  marcaPassar: 'La marca blanca en el círculo es la nota para aprobar: 15.',
+  stVistas: 'preguntas vistas', stAcertos: 'de aciertos al estudiar', stDias: 'días seguidos', stErros: 'errores para repasar',
+  semana: 'Tu semana', semanaSub: 'Preguntas respondidas por día. Meta: {n}.', hojeCurto: 'Hoy', semanaAria: 'Preguntas respondidas cada día de esta semana: {v}',
+  diaAqui: 'Responde aquí mismo. Mañana hay otra.', diaCerta: 'La correcta es la {l}.',
+  errosSubClique: 'Elige una pregunta para empezar el repaso por ella. Cuando la aciertas, sale de aquí.',
+  revisarTodos: 'Repasar todos', revisarDesta: 'Repasar desde esta', errouVez: 'fallada 1 vez', errouVezes: 'fallada {n} veces', semErrosSub: 'Las preguntas que falles aparecerán aquí.',
+  cadResumo: 'Ya viste {a} preguntas y tienes {b} errores para repasar. Guárdalo todo para no perderlo.', cadComo: 'Elige cómo entrar',
+  passo1T: 'Pides ayuda', passo1: 'Escribe tu nombre y tu WhatsApp. Es un minuto.',
+  passo2T: 'HolaNomad te escribe', passo2: 'Una persona del equipo habla contigo por WhatsApp.',
+  passo3T: 'Sabes lo que falta', passo3: 'Documentos, plazos y próximos pasos de tu caso, explicados con calma.',
+  semCompromisso: 'Sin compromiso.', aDeB: '{a} de {b}',
+  ctProvas: 'exámenes de práctica', suaProva: 'Tu examen', perguntasEsp: 'Las preguntas siguen en español, como en el examen.', contaSec: 'Cuenta',
+  apagaProgresso: 'borra respuestas y exámenes',
 };
 
 export const DIC: Record<Lang, Record<Chave, string>> = { pt, en, es };
