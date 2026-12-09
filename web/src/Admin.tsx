@@ -98,6 +98,16 @@ const ICONES: Record<Secao, JSX.Element> = {
   exportar: <svg {...sv}><path d="M12 3v12M7 10l5 5 5-5M4 21h16" /></svg>,
   exclusoes: <svg {...sv}><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14" /></svg>,
 };
+// Menu de cima: poucas entradas; cada grupo abre a primeira seção e mostra as outras em abas
+type Grupo = { k: string; rotulo: string; icone: Secao; secoes: Secao[] };
+const GRUPOS: Grupo[] = [
+  { k: 'geral', rotulo: 'Visão geral', icone: 'geral', secoes: ['geral', 'aovivo'] },
+  { k: 'pessoas', rotulo: 'Pessoas', icone: 'pessoas', secoes: ['pessoas', 'leads', 'exclusoes'] },
+  { k: 'perguntas', rotulo: 'Perguntas', icone: 'perguntas', secoes: ['perguntas', 'audios'] },
+  { k: 'recursos', rotulo: 'Ligar e desligar', icone: 'recursos', secoes: ['recursos'] },
+  { k: 'exportar', rotulo: 'Exportar', icone: 'exportar', secoes: ['exportar'] },
+];
+const grupoDe = (k: Secao) => GRUPOS.find((g) => g.secoes.includes(k))!;
 const ROTULOS: Record<Secao, string> = { geral: 'Visão geral', aovivo: 'Ao vivo', pessoas: 'Pessoas', leads: 'Leads', exclusoes: 'Exclusões', perguntas: 'Perguntas', recursos: 'Ligar e desligar', audios: 'Áudio das perguntas', exportar: 'Exportar' };
 
 export function AdminApp({ email, sair, foto = '', nome = '' }: { email: string; sair: () => void; foto?: string; nome?: string }) {
@@ -122,12 +132,14 @@ export function AdminApp({ email, sair, foto = '', nome = '' }: { email: string;
 
   const novosExclusao = (exclusoes.dados || []).filter((p) => p.status === 'novo').length;
   const badge = (k: Secao) => (k === 'leads' ? resumo.dados?.leads_novos : k === 'pessoas' ? resumo.dados?.usuarios : k === 'exclusoes' ? novosExclusao : null) || null;
-  const item = (k: Secao) => (
-    <button key={k} className="topo-item adm-item" onClick={() => ir(k)} aria-current={secao === k ? 'page' : undefined}>
-      {ICONES[k]}<span>{ROTULOS[k]}</span>
-      {badge(k) && <span className="topo-badge" style={k === 'leads' || k === 'exclusoes' ? undefined : { background: '#F2E3EB' }}>{badge(k)}</span>}
+  const alerta = (g: Grupo) => g.secoes.reduce((n, k) => n + (k === 'leads' || k === 'exclusoes' ? Number(badge(k) || 0) : 0), 0) || null;
+  const item = (g: Grupo) => (
+    <button key={g.k} className="topo-item adm-item" onClick={() => ir(g.secoes[0])} aria-current={g.secoes.includes(secao) ? 'page' : undefined}>
+      {ICONES[g.icone]}<span>{g.rotulo}</span>
+      {alerta(g) && <span className="topo-badge">{alerta(g)}</span>}
     </button>
   );
+  const grupo = grupoDe(secao);
   const hora = new Intl.DateTimeFormat('pt-BR', { timeZone: 'Europe/Madrid', hour: '2-digit', minute: '2-digit' }).format(atualizado);
 
   return (
@@ -147,7 +159,7 @@ export function AdminApp({ email, sair, foto = '', nome = '' }: { email: string;
         </div>
         <div className="topo-dentro adm-secoes">
           <nav className="topo-nav" aria-label="Menu do painel" style={{ justifyContent: 'flex-start' }}>
-            {SECOES.map(item)}
+            {GRUPOS.map(item)}
           </nav>
         </div>
       </header>
@@ -184,6 +196,15 @@ export function AdminApp({ email, sair, foto = '', nome = '' }: { email: string;
               <button className="btn btn-line" onClick={recarregar} style={{ height: 40, fontSize: 14 }}>Atualizar</button>
             </span>
           </div>
+          {grupo.secoes.length > 1 && (
+            <div className="adm-sub" role="tablist" aria-label={grupo.rotulo}>
+              {grupo.secoes.map((k) => (
+                <button key={k} role="tab" aria-selected={secao === k} onClick={() => ir(k)}>
+                  {ROTULOS[k]}{badge(k) ? <span className="adm-sub-n" style={k === 'pessoas' ? { background: '#F2E3EB', color: VINHO } : undefined}>{badge(k)}</span> : null}
+                </button>
+              ))}
+            </div>
+          )}
           {resumo.erro ? <div style={{ ...card, fontSize: 17 }}>{resumo.erro}</div> : !resumo.dados ? <div style={{ ...card, fontSize: 17 }}>Carregando…</div> : (
             <>
               {secao === 'geral' && <Geral r={resumo.dados} pessoas={pessoas.dados || []} abrir={setPessoa} irLeads={() => ir('leads')} ret={ret.dados || []} feed={feed.dados || []} irFeed={() => ir('aovivo')} />}
