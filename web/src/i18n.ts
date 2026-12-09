@@ -107,7 +107,7 @@ const pt = {
   passo3T: 'Você sabe o que falta', passo3: 'Documentos, prazos e próximos passos do seu caso, explicados com calma.',
   semCompromisso: 'Conversa sem compromisso.', aDeB: '{a} de {b}',
   ctProvas: 'provas de treino', suaProva: 'Sua prova', perguntasEsp: 'As perguntas continuam em espanhol, como na prova.', contaSec: 'Conta',
-  apagaProgresso: 'apaga respostas e provas',
+  apagaProgresso: 'apaga respostas e provas', provaSubCurto: '25 perguntas, como a real',
 };
 export type Chave = keyof typeof pt;
 
@@ -199,7 +199,7 @@ const en: Record<Chave, string> = {
   passo3T: 'You know what is missing', passo3: 'Documents, deadlines and next steps for your case, explained calmly.',
   semCompromisso: 'No commitment.', aDeB: '{a} of {b}',
   ctProvas: 'practice exams', suaProva: 'Your exam', perguntasEsp: 'Questions stay in Spanish, like in the real exam.', contaSec: 'Account',
-  apagaProgresso: 'deletes answers and exams',
+  apagaProgresso: 'deletes answers and exams', provaSubCurto: '25 questions, like the real one',
 };
 
 const es: Record<Chave, string> = {
@@ -290,7 +290,7 @@ const es: Record<Chave, string> = {
   passo3T: 'Sabes lo que falta', passo3: 'Documentos, plazos y próximos pasos de tu caso, explicados con calma.',
   semCompromisso: 'Sin compromiso.', aDeB: '{a} de {b}',
   ctProvas: 'exámenes de práctica', suaProva: 'Tu examen', perguntasEsp: 'Las preguntas siguen en español, como en el examen.', contaSec: 'Cuenta',
-  apagaProgresso: 'borra respuestas y exámenes',
+  apagaProgresso: 'borra respuestas y exámenes', provaSubCurto: '25 preguntas, como el real',
 };
 
 export const DIC: Record<Lang, Record<Chave, string>> = { pt, en, es };

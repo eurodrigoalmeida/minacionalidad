@@ -91,7 +91,7 @@ export function InicioWeb({ a }: { a: Acoes }) {
             {comProva && (
               <button className="lift" onClick={a.prova} style={{ flex: '1 1 240px', minHeight: 88, border: '2px solid #65103B', borderRadius: 20, background: '#FFFFFF', color: '#65103B', padding: '12px 18px', display: 'flex', alignItems: 'center', gap: 16, textAlign: 'left' }}>
                 <span style={{ width: 48, height: 48, flex: 'none', borderRadius: 14, background: '#F2E3EB', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#65103B" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8" /><path d="M12 9v4l2 2M9 2h6" /></svg></span>
-                <span><span style={{ display: 'block', fontSize: 20, fontWeight: 700, lineHeight: 1.2 }}>{tx.prova}</span><span style={{ display: 'block', fontSize: 14, marginTop: 3, color: '#4A4344' }}>{tx.provaSub}</span></span>
+                <span><span style={{ display: 'block', fontSize: 20, fontWeight: 700, lineHeight: 1.2 }}>{t_('provaTreino')}</span><span style={{ display: 'block', fontSize: 14, marginTop: 3, color: '#4A4344' }}>{t_('provaSubCurto')}</span></span>
               </button>
             )}
           </div>
