@@ -210,7 +210,7 @@ export default function App() {
           <span><strong style={{ display: 'block', fontSize: 15 }}>{perfil.nome.trim() || t_('visitante')}</strong><span style={{ fontSize: 14, color: '#4A4344' }}>{modo === 'user' ? t_('progGuardado') : t_('progNavegador')}</span></span>
         </span>
         <span style={{ flex: 1, fontSize: 14, lineHeight: 1.5, color: '#4A4344' }}>{t_('rodape')}</span>
-        <a href="#/privacidade" style={{ fontSize: 14 }}>{t_('privacidade')}</a>
+        <a href={`/privacidad?lang=${lang}`} style={{ fontSize: 14 }}>{t_('privacidade')}</a>
         <button className="btn btn-line" onClick={app.sair} style={{ height: 42, fontSize: 15 }}>{modo === 'user' ? t_('sairConta') : t_('sair')}</button>
       </footer>
       {share && resultado && <Compartilhar score={resultado.score} onFechar={() => setShare(false)} />}

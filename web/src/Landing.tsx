@@ -139,7 +139,15 @@ export function Landing({ entrar }: { entrar: () => void }) {
 
       <footer style={{ borderTop: '1px solid #EDE6E9', background: '#FFFFFF' }}>
         <div className="lp-dentro" style={{ padding: '28px 32px', display: 'flex', flexWrap: 'wrap', gap: 20, alignItems: 'center', justifyContent: 'space-between', fontSize: 14, color: '#4A4344' }}>
-          <span>{tx.disclaimer}</span>
+          <span style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            <span>{tx.disclaimer}</span>
+            <span style={{ display: 'flex', flexWrap: 'wrap', gap: '6px 18px' }}>
+              <a href={`/privacidad?lang=${lang}`} style={{ color: '#4A4344' }}>{t('privacidade')}</a>
+              <a href={`/terminos?lang=${lang}`} style={{ color: '#4A4344' }}>{t('termos')}</a>
+              <a href={`/soporte?lang=${lang}`} style={{ color: '#4A4344' }}>{t('suporte')}</a>
+              <a href={`/eliminar-cuenta?lang=${lang}`} style={{ color: '#4A4344' }}>{t('excluirContaLink')}</a>
+            </span>
+          </span>
           <button onClick={entrar} style={{ ...botaoPrincipal, height: 48, fontSize: 16, padding: '0 22px', boxShadow: 'none' }}>{t('lComecar')}</button>
         </div>
       </footer>

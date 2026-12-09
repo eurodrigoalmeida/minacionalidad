@@ -21,5 +21,11 @@
         }
       ]
     }
+  ],
+  "rewrites": [
+    {
+      "source": "/:pagina(privacidad|privacidade|privacy|terminos|termos|terms|soporte|suporte|support|eliminar-cuenta|excluir-conta|delete-account)",
+      "destination": "/index.html"
+    }
   ]
 }
