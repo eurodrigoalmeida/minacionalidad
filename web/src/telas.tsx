@@ -276,7 +276,7 @@ export function Pergunta({ s, setS, onResposta, onFim, a }: {
           )}
           <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 12, flexWrap: 'wrap' }}>
             {sim && s.i > 0 && <button onClick={() => setS({ ...s, i: s.i - 1 })} className="btn btn-line" style={{ height: 56 }}>{t_('voltar')}</button>}
-            <button onClick={proxima} disabled={!proxOk} className="btn" style={{ height: 56, padding: '0 36px', background: !proxOk ? '#E2E0E0' : sim && ultima ? '#FEBE10' : '#65103B', color: !proxOk ? '#6E6868' : sim && ultima ? '#65103B' : '#FFFFFF' }}>
+            <button onClick={proxima} disabled={!proxOk} className="btn" style={{ height: 56, padding: '0 36px', background: !proxOk ? '#E2E0E0' : sim && ultima ? '#FEBE10' : '#ED1C2A', color: !proxOk ? '#6E6868' : sim && ultima ? '#65103B' : '#FFFFFF' }}>
               {sim ? (ultima ? t_('terminarProva') : t_('proxima')) : (ultima ? t_('verResultado') : t_('proxima'))}
             </button>
           </div>
@@ -309,14 +309,14 @@ export function ResultadoTela({ r, a, onShare }: { r: Resultado; a: Acoes; onSha
   return (
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 24, alignItems: 'flex-start' }}>
       <div style={{ flex: '1 1 360px', display: 'flex', flexDirection: 'column', gap: 16 }}>
-        <div style={{ borderRadius: 24, padding: '40px 28px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10, textAlign: 'center', background: sim ? (passou ? '#1F8A4C' : '#961B29') : '#65103B', color: '#FFFFFF' }}>
+        <div style={{ borderRadius: 24, padding: '40px 28px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10, textAlign: 'center', background: sim ? (passou ? '#1F8A4C' : '#961B29') : '#ED1C2A', color: '#FFFFFF' }}>
           <span className="gs" style={{ fontSize: 42, fontWeight: 700, lineHeight: 1.1 }}>{sim ? (passou ? t_('passou') : t_('naoPassou')) : r.score === r.n ? t_('acertouTudo') : t_('muitoBem')}</span>
           <span style={{ fontSize: 24, fontWeight: 600 }}>{t_('acertouN', { a: r.score, b: r.n })}</span>
           <span style={{ fontSize: 17, color: '#F2E3EB', lineHeight: 1.5 }}>{sim ? (passou ? t_('resPassou') : t_('resNaoPassou')) : t_('resEstudo')}</span>
         </div>
         {sim && (
-          <button onClick={onShare} className="btn" style={{ height: 58, background: '#1F8A4C', color: '#FFFFFF', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10 }}>
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 21l1.6-4.8A8.5 8.5 0 1 1 8 19.6z" /></svg>{t_('mandarWa')}
+          <button onClick={onShare} className="btn" style={{ height: 58, background: '#FFFFFF', color: '#1F8A4C', border: '2px solid #1F8A4C', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10 }}>
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1F8A4C" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 21l1.6-4.8A8.5 8.5 0 1 1 8 19.6z" /></svg>{t_('mandarWa')}
           </button>
         )}
         {modo === 'guest' && (
@@ -327,7 +327,7 @@ export function ResultadoTela({ r, a, onShare }: { r: Resultado; a: Acoes; onSha
           </div>
         )}
         <AjudaResultado prova={sim} abrir={() => a.ir('ajuda')} />
-        <button onClick={() => a.ir('inicio')} className="btn btn-line" style={{ height: 56 }}>{t_('voltarInicio')}</button>
+        <button onClick={() => a.ir('inicio')} className="btn btn-line" style={{ height: 56, border: '2px solid #65103B' }}>{t_('voltarInicio')}</button>
       </div>
       <div style={{ flex: '1.4 1 420px', display: 'flex', flexDirection: 'column', gap: 12 }}>
         {r.wrong.length > 0 && (
@@ -438,7 +438,7 @@ export function Evolucao({ a }: { a: Acoes }) {
           {c.weak && (
             <div style={{ background: '#FFF4D2', borderRadius: 20, padding: 22, display: 'flex', flexDirection: 'column', gap: 12 }}>
               <div style={{ fontSize: 17, lineHeight: 1.5 }}>{t_('dica')} <strong>{c.weak.curto[lang]}</strong>.</div>
-              <button onClick={() => a.assunto(c.weak!.n)} className="btn btn-maroon">{t_('estudarX', { t: c.weak.curto[lang] })}</button>
+              <button onClick={() => a.assunto(c.weak!.n)} className="btn btn-red">{t_('estudarX', { t: c.weak.curto[lang] })}</button>
             </div>
           )}
         </div>
@@ -465,7 +465,7 @@ function Qualificacao({ qual, setQual }: { qual: Record<string, string>; setQual
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
             {g.opts.map((o) => {
               const on = qual[g.key] === o;
-              return <button key={o} type="button" aria-pressed={on} onClick={() => setQual({ ...qual, [g.key]: o })} style={{ height: 48, padding: '0 18px', borderRadius: 12, fontSize: 16, fontWeight: 600, border: `2px solid ${on ? '#65103B' : '#B5B1B1'}`, background: on ? '#65103B' : '#FFFFFF', color: on ? '#FFFFFF' : '#65103B' }}>{t_(o)}</button>;
+              return <button key={o} type="button" aria-pressed={on} onClick={() => setQual({ ...qual, [g.key]: o })} style={{ height: 48, padding: '0 18px', borderRadius: 12, fontSize: 16, fontWeight: 600, border: `2px solid ${on ? '#ED1C2A' : '#B5B1B1'}`, background: on ? '#ED1C2A' : '#FFFFFF', color: on ? '#FFFFFF' : '#65103B' }}>{t_(o)}</button>;
             })}
           </div>
         </div>
@@ -699,7 +699,7 @@ export function Conta({ a }: { a: Acoes }) {
           <div style={{ fontWeight: 700, fontSize: 17, marginTop: 4 }}>{t_('quantasPorDia')}</div>
           <div style={{ display: 'flex', gap: 10 }}>
             {[10, 20, 30].map((m) => (
-              <button key={m} onClick={() => salvarPerfil({ meta: m })} aria-pressed={perfil.meta === m} style={{ flex: 1, height: 52, borderRadius: 12, fontWeight: 700, fontSize: 19, border: `2px solid ${perfil.meta === m ? '#65103B' : '#B5B1B1'}`, background: perfil.meta === m ? '#65103B' : '#FFFFFF', color: perfil.meta === m ? '#FFFFFF' : '#65103B' }}>{m}</button>
+              <button key={m} onClick={() => salvarPerfil({ meta: m })} aria-pressed={perfil.meta === m} style={{ flex: 1, height: 52, borderRadius: 12, fontWeight: 700, fontSize: 19, border: `2px solid ${perfil.meta === m ? '#ED1C2A' : '#B5B1B1'}`, background: perfil.meta === m ? '#ED1C2A' : '#FFFFFF', color: perfil.meta === m ? '#FFFFFF' : '#65103B' }}>{m}</button>
             ))}
           </div>
         </div>
@@ -708,7 +708,7 @@ export function Conta({ a }: { a: Acoes }) {
             <span style={{ fontSize: 13, fontWeight: 800, letterSpacing: '.06em', textTransform: 'uppercase', color: '#ED1C2A' }}>{t_('idiomaApp')}</span>
             <div style={{ display: 'flex', gap: 10 }}>
               {([['pt', 'Português'], ['en', 'English'], ['es', 'Español']] as [Lang, string][]).map(([l, n]) => (
-                <button key={l} onClick={() => setLang(l)} aria-pressed={lang === l} style={{ flex: 1, height: 50, borderRadius: 12, fontWeight: 700, fontSize: 16, border: `2px solid ${lang === l ? '#65103B' : '#B5B1B1'}`, background: lang === l ? '#65103B' : '#FFFFFF', color: lang === l ? '#FFFFFF' : '#65103B' }}>{n}</button>
+                <button key={l} onClick={() => setLang(l)} aria-pressed={lang === l} style={{ flex: 1, height: 50, borderRadius: 12, fontWeight: 700, fontSize: 16, border: `2px solid ${lang === l ? '#ED1C2A' : '#B5B1B1'}`, background: lang === l ? '#ED1C2A' : '#FFFFFF', color: lang === l ? '#FFFFFF' : '#65103B' }}>{n}</button>
               ))}
             </div>
             <span style={{ fontSize: 15, color: '#4A4344' }}>{t_('perguntasEsp')}</span>
