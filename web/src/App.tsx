@@ -4,14 +4,14 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ligado, useApp, useT } from './store';
 import { TX } from './textos';
 import { BY, IDS_T, QS, calcular, corrigir, escolher, montarProva, perguntaDoDia, shuffle, type Resultado, type Sessao } from './logic';
-import { Dados, Login } from './Entrada';
+import { Dados, Login, NovaSenha } from './Entrada';
 import { Ajuda, Assuntos, Cadastro, Compartilhar, Conta, Erros, Evolucao, Inicio, Pergunta, Privacidade, ResultadoTela, type Acoes } from './telas';
 import { Avatar, Bandeira, NomeMarca, useComputador } from './ui';
 import { InicioWeb } from './InicioWeb';
 import { Landing } from './Landing';
 import { AdminApp } from './Admin';
 import { Guia, guiaVisto } from './Tour';
-import { supabase } from './supabase';
+import { limparParamNovaSenha, supabase, veioTrocarSenha } from './supabase';
 import { ConviteInstalar } from './Instalar';
 import { recarregarSeNova } from './versao';
 
@@ -34,7 +34,19 @@ export default function App() {
   const [mais, setMais] = useState(false);
   const computador = useComputador();
   // Quem não entrou vê a landing page; "Entrar" leva ao login (#/entrar)
-  const [noLogin, setNoLogin] = useState(() => window.location.hash === '#/entrar');
+  const [noLogin, setNoLogin] = useState(() => window.location.hash === '#/entrar' || veioTrocarSenha());
+  // Voltou pelo link de "Esqueci minha senha": pede a senha nova antes de tudo
+  const [novaSenha, setNovaSenha] = useState(veioTrocarSenha);
+  const [avisoLogin, setAvisoLogin] = useState('');
+  useEffect(() => {
+    const f = () => setNovaSenha(true);
+    window.addEventListener('minac-nova-senha', f);
+    return () => window.removeEventListener('minac-nova-senha', f);
+  }, []);
+  useEffect(() => {
+    // Link vencido ou aberto em outro aparelho: não entrou; mostra o aviso no "Já tenho conta"
+    if (novaSenha && modo === 'out') { limparParamNovaSenha(); setNovaSenha(false); setAvisoLogin(t_('errLinkSenha')); }
+  }, [novaSenha, modo, t_]);
 
   // Painel só para e-mails cadastrados como administradores (a checagem real fica no banco)
   useEffect(() => {
@@ -110,12 +122,13 @@ export default function App() {
   }, [prontoParaGuia]);
 
   if (modo === 'loading') return <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Bandeira h={56} /></div>;
+  if (modo === 'user' && novaSenha) return <NovaSenha onPronto={() => { limparParamNovaSenha(); setNovaSenha(false); avisar(t_('senhaTrocada')); }} />;
   if (modo === 'user' && admin === null) return <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Bandeira h={56} /></div>;
   if (modo === 'user' && admin) return <AdminApp email={app.email} sair={app.sair} foto={app.foto} nome={perfil.nome} />;
   if (modo === 'out') {
     const abrirLogin = () => { window.location.hash = '/entrar'; setNoLogin(true); window.scrollTo({ top: 0 }); };
     const voltarLanding = () => { window.location.hash = ''; setNoLogin(false); window.scrollTo({ top: 0 }); };
-    return <>{noLogin ? <Login avisar={avisar} voltar={voltarLanding} /> : <Landing entrar={abrirLogin} />}{toast && <div className="toast" role="status">{toast}</div>}</>;
+    return <>{noLogin ? <Login key={avisoLogin} avisar={avisar} voltar={voltarLanding} aviso={avisoLogin} /> : <Landing entrar={abrirLogin} />}{toast && <div className="toast" role="status">{toast}</div>}</>;
   }
   if (!perfil.nome.trim() || !perfil.nac || tela === 'dados') return <Dados onPronto={() => ir('inicio')} />;
 
