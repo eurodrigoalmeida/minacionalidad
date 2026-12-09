@@ -77,7 +77,7 @@ export function Landing({ entrar }: { entrar: () => void }) {
         <div style={{ flex: '1.1 1 420px', display: 'flex', flexDirection: 'column', gap: 22 }}>
           <span className="lp-so-cel" style={{ alignSelf: 'flex-end' }}>{idiomas}</span>
           <span style={{ alignSelf: 'flex-start', background: '#FEBE10', color: '#65103B', borderRadius: 99, padding: '8px 16px', fontWeight: 800, fontSize: 15, letterSpacing: 0.5 }}>{tx.pill}</span>
-          <h1 className="lp-h1">{t('lH1a')}<span style={{ color: '#ED1C2A' }}>{t('lH1b')}</span></h1>
+          <h1 className="lp-h1">{t('lH1a')}<span style={{ color: '#ED1C2A' }}>{t('lH1b')}</span>{t('lH1c')}</h1>
           <p style={{ margin: 0, fontSize: 21, lineHeight: 1.55, color: '#4A4344', maxWidth: 560 }}>{t('lSub')}</p>
           <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap' }}>
             <button className="lift" onClick={entrar} style={botaoPrincipal}>{t('lCta')}</button>
