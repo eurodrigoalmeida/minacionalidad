@@ -650,8 +650,16 @@ export function Conta({ a }: { a: Acoes }) {
   const { perfil, lang, setLang, salvarPerfil, modo, email, foto, zerar, sair, log, history } = useApp();
   const nome = perfil.nome.trim();
   const [confirmar, setConfirmar] = useState(false);
+  const [excluir, setExcluir] = useState<'' | 'pergunta' | 'excluindo'>('');
   const t_ = useT();
   const c = calcular(log);
+  const excluirConta = async () => {
+    setExcluir('excluindo');
+    const { error } = await supabase.rpc('excluir_minha_conta');
+    if (error) { setExcluir('pergunta'); a.avisar(t_('erroExcluir')); return; }
+    a.avisar(t_('contaExcluida'));
+    await sair();
+  };
   const pv = textoProva(perfil.dataProva, perfil.meta, lang);
   const linha = { display: 'flex', alignItems: 'center', gap: 14, width: '100%', padding: '16px 4px', border: 0, borderBottom: '1px solid #F0EFEF', background: 'transparent', color: '#65103B', fontSize: 17, fontWeight: 600, textAlign: 'left' } as const;
   const seta = <span aria-hidden style={{ marginLeft: 'auto', color: '#B5B1B1', fontSize: 20 }}>›</span>;
@@ -720,7 +728,18 @@ export function Conta({ a }: { a: Acoes }) {
                 <button onClick={() => setConfirmar(false)} className="btn btn-line" style={{ height: 42 }}>{t_('cancelar')}</button>
               </span>
             )}
-            <a href="#/privacidade" style={{ ...linha, textDecoration: 'none' }}>{t_('privacidade')}{seta}</a>
+            <a href={`/privacidad?lang=${lang}`} style={{ ...linha, textDecoration: 'none' }}>{t_('privacidade')}{seta}</a>
+            <a href={`/terminos?lang=${lang}`} style={{ ...linha, textDecoration: 'none' }}>{t_('termos')}{seta}</a>
+            <a href={`/soporte?lang=${lang}`} style={{ ...linha, textDecoration: 'none' }}>{t_('suporte')}{seta}</a>
+            {modo === 'user' && (!excluir ? (
+              <button onClick={() => setExcluir('pergunta')} style={{ ...linha, color: '#961B29' }}>{t_('excluirConta')}<span style={{ fontSize: 14, fontWeight: 400, color: '#4A4344' }}>{t_('excluirContaSub')}</span>{seta}</button>
+            ) : (
+              <span style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', background: '#FBE7E5', borderRadius: 14, padding: '10px 12px', margin: '8px 0' }}>
+                <span style={{ fontSize: 16, fontWeight: 600, color: '#961B29' }}>{t_('excluirConfirma')}</span>
+                <button onClick={excluirConta} disabled={excluir === 'excluindo'} className="btn" style={{ height: 42, background: '#961B29', color: '#FFFFFF' }}>{t_('simExcluir')}</button>
+                <button onClick={() => setExcluir('')} disabled={excluir === 'excluindo'} className="btn btn-line" style={{ height: 42 }}>{t_('cancelar')}</button>
+              </span>
+            ))}
             <button onClick={sair} style={{ ...linha, borderBottom: 0, color: '#961B29' }}>{modo === 'user' ? t_('sairConta') : t_('sair')}{seta}</button>
           </div>
         </div>
@@ -730,20 +749,12 @@ export function Conta({ a }: { a: Acoes }) {
   );
 }
 
-// ---------- PRIVACIDADE (provisória) ----------
-export function Privacidade({ a }: { a: Acoes }) {
-  const t_ = useT();
-  return (
-    <>
-      <Titulo>{t_('privacidade')}</Titulo>
-      <div style={{ ...card, fontSize: 17, lineHeight: 1.6, display: 'flex', flexDirection: 'column', gap: 12 }}>
-        <p style={{ margin: 0 }}>{t_('privProvisorio')}</p>
-        <p style={{ margin: 0 }}>{t_('privTexto')}</p>
-        <p style={{ margin: 0 }}>{t_('respDados')}</p>
-      </div>
-      <button onClick={() => a.ir('inicio')} className="btn btn-line" style={{ alignSelf: 'flex-start' }}>{t_('voltar')}</button>
-    </>
-  );
+// ---------- PRIVACIDADE ----------
+// O texto completo fica na página pública minacionalidad.es/privacidad (Legal.tsx); o endereço antigo leva para lá.
+export function Privacidade(_: { a: Acoes }) {
+  const { lang } = useApp();
+  useEffect(() => { window.location.replace(`/privacidad?lang=${lang}`); }, [lang]);
+  return null;
 }
 
 // ---------- COMPARTILHAR ----------

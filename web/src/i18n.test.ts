@@ -8,6 +8,7 @@ import { describe, expect, it } from 'vitest';
 import { DIC } from './i18n';
 import { TX } from './textos';
 import { EXP, QS, T } from './logic';
+import { LEGAL, paginaDaRota } from './legal';
 
 const LANGS = ['pt', 'en', 'es'] as const;
 // Letras e palavras que existem em português e não em espanhol nem em inglês
@@ -24,6 +25,33 @@ function semPortugues(nome: string, textos: Record<string, string>) {
   const ruins = Object.entries(textos).filter(([, v]) => CARA_DE_PT.test(v)).map(([k, v]) => `${k}: ${v}`);
   expect(ruins, `${nome} com texto em português`).toEqual([]);
 }
+
+describe('páginas legais (privacidade, termos, suporte, excluir conta)', () => {
+  it('têm as mesmas chaves, seções e parágrafos em PT, EN e ES', () => {
+    chavesIguais('legal.ui', { pt: LEGAL.pt.ui, en: LEGAL.en.ui, es: LEGAL.es.ui });
+    for (const pg of ['privacidad', 'terminos', 'soporte', 'eliminar'] as const) {
+      const forma = (l: 'pt' | 'en' | 'es') => LEGAL[l][pg].secoes.map((s) => s.p.map((x) => x.startsWith('- ')));
+      for (const l of ['en', 'es'] as const) expect(forma(l), `${pg} em ${l}`).toEqual(forma('pt'));
+    }
+  });
+  it('ES e EN não têm frase em português', () => {
+    for (const l of ['es', 'en'] as const) {
+      const t = LEGAL[l];
+      const tudo: Record<string, string> = { ...t.ui };
+      for (const pg of ['privacidad', 'terminos', 'soporte', 'eliminar'] as const) {
+        tudo[`${pg}.titulo`] = t[pg].titulo; tudo[`${pg}.intro`] = t[pg].intro;
+        t[pg].secoes.forEach((s, i) => { tudo[`${pg}.${i}.h`] = s.h; s.p.forEach((x, j) => { tudo[`${pg}.${i}.${j}`] = x; }); });
+      }
+      semPortugues(`legal.${l}`, tudo);
+    }
+  });
+  it('os endereços públicos abrem a página certa', () => {
+    expect(paginaDaRota('/privacidad')).toBe('privacidad');
+    expect(paginaDaRota('/eliminar-cuenta/')).toBe('eliminar');
+    expect(paginaDaRota('/Delete-Account')).toBe('eliminar');
+    expect(paginaDaRota('/')).toBe(null);
+  });
+});
 
 describe('dicionários', () => {
   it('telas (i18n.ts) têm as mesmas chaves em PT, EN e ES', () => chavesIguais('i18n', DIC));

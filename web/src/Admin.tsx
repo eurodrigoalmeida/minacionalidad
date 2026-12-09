@@ -83,8 +83,8 @@ function useRpc<X>(nome: string, args?: Record<string, unknown>) {
 }
 
 // ---------------------------------------------------------------- PAINEL (aplicativo só do administrador)
-type Secao = 'geral' | 'aovivo' | 'pessoas' | 'leads' | 'perguntas' | 'recursos' | 'audios' | 'exportar';
-const SECOES: Secao[] = ['geral', 'aovivo', 'pessoas', 'leads', 'perguntas', 'recursos', 'audios', 'exportar'];
+type Secao = 'geral' | 'aovivo' | 'pessoas' | 'leads' | 'exclusoes' | 'perguntas' | 'recursos' | 'audios' | 'exportar';
+const SECOES: Secao[] = ['geral', 'aovivo', 'pessoas', 'leads', 'exclusoes', 'perguntas', 'recursos', 'audios', 'exportar'];
 const lerSecao = (): Secao => { const h = window.location.hash.replace(/^#\/?/, '').replace(/^painel\/?/, ''); return (SECOES as string[]).includes(h) ? (h as Secao) : 'geral'; };
 const sv = { width: 22, height: 22, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, 'aria-hidden': true };
 const ICONES: Record<Secao, JSX.Element> = {
@@ -96,8 +96,9 @@ const ICONES: Record<Secao, JSX.Element> = {
   recursos: <svg {...sv}><rect x="2" y="7" width="20" height="10" rx="5" /><circle cx="16" cy="12" r="3" /></svg>,
   audios: <svg {...sv}><path d="M11 5 6 9H3v6h3l5 4z" /><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" /></svg>,
   exportar: <svg {...sv}><path d="M12 3v12M7 10l5 5 5-5M4 21h16" /></svg>,
+  exclusoes: <svg {...sv}><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14" /></svg>,
 };
-const ROTULOS: Record<Secao, string> = { geral: 'Visão geral', aovivo: 'Ao vivo', pessoas: 'Pessoas', leads: 'Leads', perguntas: 'Perguntas', recursos: 'Ligar e desligar', audios: 'Áudio das perguntas', exportar: 'Exportar' };
+const ROTULOS: Record<Secao, string> = { geral: 'Visão geral', aovivo: 'Ao vivo', pessoas: 'Pessoas', leads: 'Leads', exclusoes: 'Exclusões', perguntas: 'Perguntas', recursos: 'Ligar e desligar', audios: 'Áudio das perguntas', exportar: 'Exportar' };
 
 export function AdminApp({ email, sair, foto = '', nome = '' }: { email: string; sair: () => void; foto?: string; nome?: string }) {
   const [secao, setSecao] = useState<Secao>(lerSecao());
@@ -109,20 +110,22 @@ export function AdminApp({ email, sair, foto = '', nome = '' }: { email: string;
   const leads = useRpc<Lead[]>('admin_leads');
   const ret = useRpc<Retencao[]>('admin_retencao');
   const feed = useRpc<Evento[]>('admin_feed', { p_limite: 120 });
+  const exclusoes = useRpc<PedidoExclusao[]>('admin_pedidos_exclusao');
 
-  const recarregar = useCallback(() => { resumo.recarregar(); pessoas.recarregar(); leads.recarregar(); ret.recarregar(); feed.recarregar(); setAtualizado(new Date()); },
+  const recarregar = useCallback(() => { resumo.recarregar(); pessoas.recarregar(); leads.recarregar(); ret.recarregar(); feed.recarregar(); exclusoes.recarregar(); setAtualizado(new Date()); },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [resumo.recarregar, pessoas.recarregar, leads.recarregar, ret.recarregar, feed.recarregar]);
+    [resumo.recarregar, pessoas.recarregar, leads.recarregar, ret.recarregar, feed.recarregar, exclusoes.recarregar]);
   // Atualiza sozinho a cada minuto enquanto a aba estiver aberta
   useEffect(() => { const id = window.setInterval(() => { if (!document.hidden) recarregar(); }, 60000); return () => window.clearInterval(id); }, [recarregar]);
   useEffect(() => { const f = () => setSecao(lerSecao()); window.addEventListener('hashchange', f); return () => window.removeEventListener('hashchange', f); }, []);
   const ir = (k: Secao) => { setMais(false); window.location.hash = '/painel/' + k; setSecao(k); window.scrollTo({ top: 0 }); };
 
-  const badge = (k: Secao) => (k === 'leads' ? resumo.dados?.leads_novos : k === 'pessoas' ? resumo.dados?.usuarios : null) || null;
+  const novosExclusao = (exclusoes.dados || []).filter((p) => p.status === 'novo').length;
+  const badge = (k: Secao) => (k === 'leads' ? resumo.dados?.leads_novos : k === 'pessoas' ? resumo.dados?.usuarios : k === 'exclusoes' ? novosExclusao : null) || null;
   const item = (k: Secao) => (
     <button key={k} className="topo-item adm-item" onClick={() => ir(k)} aria-current={secao === k ? 'page' : undefined}>
       {ICONES[k]}<span>{ROTULOS[k]}</span>
-      {badge(k) && <span className="topo-badge" style={k === 'leads' ? undefined : { background: '#F2E3EB' }}>{badge(k)}</span>}
+      {badge(k) && <span className="topo-badge" style={k === 'leads' || k === 'exclusoes' ? undefined : { background: '#F2E3EB' }}>{badge(k)}</span>}
     </button>
   );
   const hora = new Intl.DateTimeFormat('pt-BR', { timeZone: 'Europe/Madrid', hour: '2-digit', minute: '2-digit' }).format(atualizado);
@@ -159,7 +162,7 @@ export function AdminApp({ email, sair, foto = '', nome = '' }: { email: string;
             <span className="aba-rotulo">{k === 'geral' ? 'Geral' : ROTULOS[k]}</span>
           </button>
         ))}
-        <button className="aba" onClick={() => setMais(true)} aria-current={['perguntas', 'recursos', 'audios', 'exportar'].includes(secao) ? 'page' : undefined} aria-haspopup="dialog">
+        <button className="aba" onClick={() => setMais(true)} aria-current={['exclusoes', 'perguntas', 'recursos', 'audios', 'exportar'].includes(secao) ? 'page' : undefined} aria-haspopup="dialog">
           <svg {...sv}><circle cx="5" cy="12" r="1.6" /><circle cx="12" cy="12" r="1.6" /><circle cx="19" cy="12" r="1.6" /></svg><span className="aba-rotulo">Mais</span>
         </button>
       </nav>
@@ -167,7 +170,7 @@ export function AdminApp({ email, sair, foto = '', nome = '' }: { email: string;
         <div className="folha-fundo" onClick={() => setMais(false)}>
           <div className="folha" role="dialog" aria-modal="true" aria-label="Mais opções" onClick={(e) => e.stopPropagation()}>
             <span aria-hidden style={{ width: 40, height: 5, borderRadius: 99, background: '#E2E0E0', alignSelf: 'center', marginBottom: 6 }} />
-            {(['perguntas', 'recursos', 'audios', 'exportar'] as Secao[]).map((k) => <button key={k} className="folha-item" onClick={() => ir(k)}>{ICONES[k]}{ROTULOS[k]}</button>)}
+            {(['exclusoes', 'perguntas', 'recursos', 'audios', 'exportar'] as Secao[]).map((k) => <button key={k} className="folha-item" onClick={() => ir(k)}>{ICONES[k]}{ROTULOS[k]}{k === 'exclusoes' && novosExclusao ? ` (${novosExclusao})` : ''}</button>)}
             <button className="btn btn-line" onClick={() => setMais(false)} style={{ marginTop: 8 }}>Fechar</button>
           </div>
         </div>
@@ -187,6 +190,7 @@ export function AdminApp({ email, sair, foto = '', nome = '' }: { email: string;
               {secao === 'aovivo' && <AoVivo feed={feed.dados || []} abrir={setPessoa} />}
               {secao === 'pessoas' && <Pessoas lista={pessoas.dados || []} abrir={setPessoa} />}
               {secao === 'leads' && <Leads lista={leads.dados || []} mudou={() => { leads.recarregar(); resumo.recarregar(); pessoas.recarregar(); }} abrir={setPessoa} />}
+              {secao === 'exclusoes' && <Exclusoes lista={exclusoes.dados} erro={exclusoes.erro} mudou={() => { exclusoes.recarregar(); resumo.recarregar(); pessoas.recarregar(); leads.recarregar(); }} />}
               {secao === 'perguntas' && <Perguntas />}
               {secao === 'recursos' && <Recursos />}
               {secao === 'audios' && <Audios />}
@@ -204,6 +208,7 @@ const SUBS: Record<Secao, string> = {
   aovivo: 'Tudo o que acontece, do mais recente para o mais antigo.',
   pessoas: 'Quem tem conta, como está estudando e quem está pronto.',
   leads: 'Quem pediu ajuda ou deixou contato.',
+  exclusoes: 'Pedidos feitos em minacionalidad.es/eliminar-cuenta (quem exclui pelo app não aparece aqui: já sai na hora).',
   perguntas: 'Onde as pessoas mais erram.',
   recursos: 'O que aparece no site para todo mundo.',
   audios: 'Voz do ElevenLabs lendo o enunciado de cada pergunta, sempre em espanhol.',
@@ -911,6 +916,74 @@ function Exportar({ r, pessoas, leads, ret }: { r: Resumo; pessoas: Pessoa[]; le
           <span style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}><h2 style={{ margin: 0, fontSize: 20 }}>{o.titulo}</h2><span style={{ fontSize: 14, color: CINZA }}>{o.n == null ? 'carregando…' : `${o.n} ${o.n === 1 ? 'linha' : 'linhas'}`}</span></span>
           <span style={{ fontSize: 15, color: CINZA, flex: 1 }}>{o.texto}</span>
           <button className="btn btn-maroon" onClick={o.baixar} disabled={!o.n} style={{ height: 46, fontSize: 15 }}>Baixar planilha (.csv)</button>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------- PEDIDOS DE EXCLUSÃO (página pública /eliminar-cuenta)
+type PedidoExclusao = { id: number; email: string; motivo: string | null; idioma: string | null; status: 'novo' | 'feito' | 'descartado'; created_at: string; resolvido_em: string | null; tem_conta: boolean; leads: number };
+const ASSUNTO_EXCLUSAO: Record<string, [string, string]> = {
+  es: ['Confirmar eliminación de tu cuenta de Mi Nacionalidad', 'Hola:\n\nHemos recibido una solicitud para eliminar la cuenta de Mi Nacionalidad asociada a este e-mail. Para confirmar que la solicitud es tuya, responde a este mensaje con un "Sí".\n\nSi no la has hecho tú, ignora este mensaje.\n\nGracias,\nMi Nacionalidad'],
+  pt: ['Confirmar exclusão da sua conta no Mi Nacionalidad', 'Olá!\n\nRecebemos um pedido para excluir a conta do Mi Nacionalidad ligada a este e-mail. Para confirmar que o pedido é seu, responda a esta mensagem com um "Sim".\n\nSe não foi você, ignore esta mensagem.\n\nObrigado,\nMi Nacionalidad'],
+  en: ['Confirm deletion of your Mi Nacionalidad account', 'Hello,\n\nWe received a request to delete the Mi Nacionalidad account linked to this email. To confirm the request is yours, reply to this message with "Yes".\n\nIf you did not make it, please ignore this message.\n\nThanks,\nMi Nacionalidad'],
+};
+function Exclusoes({ lista, erro, mudou }: { lista: PedidoExclusao[] | null; erro: string; mudou: () => void }) {
+  const [confirmar, setConfirmar] = useState<number | null>(null);
+  const [ocupado, setOcupado] = useState<number | null>(null);
+  const [aviso, setAviso] = useState('');
+  const data = (d: string) => new Intl.DateTimeFormat('pt-BR', { timeZone: 'Europe/Madrid', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(new Date(d));
+  const rodar = async (p: PedidoExclusao, acao: 'excluir' | 'descartado' | 'novo') => {
+    setOcupado(p.id); setAviso('');
+    const { error } = acao === 'excluir'
+      ? await supabase.rpc('admin_executar_exclusao', { p_id: p.id })
+      : await supabase.rpc('admin_pedido_exclusao_status', { p_id: p.id, p_status: acao });
+    setOcupado(null); setConfirmar(null);
+    if (error) setAviso('Não deu para salvar: ' + error.message);
+    else { setAviso(acao === 'excluir' ? `Conta de ${p.email} excluída.` : 'Salvo.'); mudou(); }
+  };
+  const email = (p: PedidoExclusao) => {
+    const [assunto, corpo] = ASSUNTO_EXCLUSAO[p.idioma || 'es'] || ASSUNTO_EXCLUSAO.es;
+    return `mailto:${p.email}?subject=${encodeURIComponent(assunto)}&body=${encodeURIComponent(corpo)}`;
+  };
+  const status = { novo: ['Novo', '#FCE7E9', '#961B29'], feito: ['Excluída', '#E3F3E9', VERDE], descartado: ['Descartado', '#F0EFEF', CINZA] } as const;
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+      <div style={{ ...card, fontSize: 15, color: CINZA, lineHeight: 1.6 }}>
+        Como fazer: 1) clique em <strong>Pedir confirmação</strong> (abre um e-mail pronto para a pessoa, no idioma dela); 2) quando ela responder que sim, clique em <strong>Excluir conta</strong>.
+        Isso apaga login, perfil, respostas, provas e pedidos de ajuda desse e-mail. O prazo prometido na página é de até 30 dias. Pedido estranho ou de quem não tem conta: <strong>Descartar</strong>.
+      </div>
+      {erro && <div style={{ ...card, fontSize: 16 }}>{erro}</div>}
+      {!lista && !erro && <div style={{ ...card, fontSize: 16 }}>Carregando…</div>}
+      {lista && !lista.length && <div style={{ ...card, fontSize: 16 }}>Nenhum pedido de exclusão até agora.</div>}
+      {aviso && <span role="status" style={{ fontSize: 15, fontWeight: 600 }}>{aviso}</span>}
+      {(lista || []).map((p) => (
+        <div key={p.id} style={{ ...card, display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+            <strong style={{ fontSize: 17, wordBreak: 'break-all' }}>{p.email}</strong>
+            <Pill bg={status[p.status][1]} cor={status[p.status][2]}>{status[p.status][0]}</Pill>
+            <span style={{ fontSize: 14, color: CINZA }}>{data(p.created_at)} · {(p.idioma || 'es').toUpperCase()}</span>
+          </div>
+          <span style={{ fontSize: 15, color: CINZA }}>
+            {p.tem_conta ? 'Tem conta no site.' : 'Nenhuma conta com esse e-mail.'}{p.leads ? ` ${p.leads} pedido(s) de ajuda com esse e-mail.` : ''}
+            {p.resolvido_em ? ` Resolvido em ${data(p.resolvido_em)}.` : ''}
+          </span>
+          {p.motivo && <span style={{ fontSize: 15, background: '#FAF7F8', borderRadius: 12, padding: '10px 12px' }}>Motivo: {p.motivo}</span>}
+          {p.status === 'novo' && (confirmar === p.id ? (
+            <span style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', background: '#FBE7E5', borderRadius: 14, padding: '10px 12px' }}>
+              <span style={{ fontWeight: 600, color: '#961B29' }}>Excluir de vez a conta e os dados de {p.email}? Não dá para desfazer.</span>
+              <button className="btn" disabled={ocupado === p.id} onClick={() => rodar(p, 'excluir')} style={{ height: 42, background: '#961B29', color: '#FFFFFF' }}>Sim, excluir</button>
+              <button className="btn btn-line" onClick={() => setConfirmar(null)} style={{ height: 42 }}>Cancelar</button>
+            </span>
+          ) : (
+            <span style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+              <a className="btn btn-line" href={email(p)} style={{ height: 42 }}>Pedir confirmação</a>
+              <button className="btn" disabled={ocupado === p.id} onClick={() => setConfirmar(p.id)} style={{ height: 42, background: '#961B29', color: '#FFFFFF' }}>Excluir conta</button>
+              <button className="btn btn-line" disabled={ocupado === p.id} onClick={() => rodar(p, 'descartado')} style={{ height: 42 }}>Descartar</button>
+            </span>
+          ))}
+          {p.status === 'descartado' && <button className="btn btn-line" onClick={() => rodar(p, 'novo')} style={{ height: 40, alignSelf: 'flex-start' }}>Reabrir</button>}
         </div>
       ))}
     </div>
