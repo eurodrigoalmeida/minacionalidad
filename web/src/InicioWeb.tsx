@@ -6,6 +6,7 @@ import { ligado, useApp, useT } from './store';
 import { TX } from './textos';
 import { EXP, L, NOTA_PASSA, QS, calcular, hojeMadrid, notaDaProva, perguntaDoDia, type Resposta } from './logic';
 import { ComNegrito, IconeAssunto } from './ui';
+import { AjudaInicio } from './Pitch';
 import { textoProva, TN, type Acoes } from './telas';
 
 const diaDe = (iso: string) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(new Date(iso));
@@ -95,6 +96,7 @@ export function InicioWeb({ a }: { a: Acoes }) {
               </button>
             )}
           </div>
+          <AjudaInicio abrir={() => a.ir('ajuda')} />
         </div>
 
         <div style={{ flex: '1 1 440px', minWidth: 0, background: '#65103B', color: '#FFFFFF', borderRadius: 28, padding: '30px 32px', display: 'flex', gap: 28, alignItems: 'center', flexWrap: 'wrap' }}>
@@ -209,14 +211,6 @@ export function InicioWeb({ a }: { a: Acoes }) {
               </button>
             ))}
           </div>
-        </div>
-      )}
-
-      {ligado(flags, 'ajuda') && (
-        <div style={{ background: '#FFFFFF', borderRadius: 28, padding: '28px 32px', display: 'flex', alignItems: 'center', gap: 28, flexWrap: 'wrap' }}>
-          <svg width="128" height="94" viewBox="8 22 104 76" aria-hidden="true" style={{ flex: 'none' }}><path d="M14 41H57C66.5 41 66.5 31 76 31H106V43H76C66.5 43 66.5 53 57 53H14Z" fill="#ED1C2A" /><path d="M14 53H57C66.5 53 66.5 43 76 43H106V67H76C66.5 67 66.5 77 57 77H14Z" fill="#FEBE10" /><path d="M14 77H57C66.5 77 66.5 67 76 67H106V79H76C66.5 79 66.5 89 57 89H14Z" fill="#ED1C2A" /></svg>
-          <span style={{ flex: '1 1 360px' }}><span style={{ display: 'block', fontFamily: "'Space Grotesk', sans-serif", fontSize: 26, fontWeight: 700, lineHeight: 1.2 }}>{tx.ajuda}</span><span style={{ display: 'block', fontSize: 17, color: '#4A4344', lineHeight: 1.5, marginTop: 6 }}>{tx.ajudaSub}</span></span>
-          <button onClick={() => a.ir('ajuda')} className="btn btn-maroon" style={{ height: 56 }}>{t_('queroAjuda')}</button>
         </div>
       )}
 
