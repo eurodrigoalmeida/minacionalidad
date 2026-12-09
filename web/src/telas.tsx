@@ -1,4 +1,5 @@
 // Telas internas: início, assuntos, pergunta, resultado, erros, evolução, cadastro, ajuda e conta.
+import { AjudaResultado } from './Pitch';
 import { ouvirPergunta, pararAudio } from './audio';
 import { useEffect, useState } from 'react';
 import { ligado, useApp, useT } from './store';
@@ -172,7 +173,7 @@ export function Assuntos({ a }: { a: Acoes }) {
         {c.tarefas.map((t) => (
           <button key={t.n} className="card-btn" onClick={() => a.assunto(t.n)} style={{ textAlign: 'left', border: 0, background: '#FFFFFF', borderRadius: 20, padding: 24, display: 'flex', flexDirection: 'column', gap: 12, color: '#65103B' }}>
             <span style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%', gap: 8 }}>
-              <span style={{ fontSize: 22, fontWeight: 700 }}>{t.curto[lang]}</span>
+              <span style={{ display: 'flex', alignItems: 'center', gap: 14, minWidth: 0 }}><IconeAssunto n={t.n} s={54} i={28} /><span style={{ fontSize: 22, fontWeight: 700 }}>{t.curto[lang]}</span></span>
               <span style={{ flex: 'none', fontSize: 14, fontWeight: 700, padding: '4px 10px', borderRadius: 99, background: t.tagBg, color: t.tagColor }}>{t_(t.tag)}</span>
             </span>
             <span style={{ fontSize: 16, color: '#4A4344' }}>{t.desc[lang]}</span>
@@ -325,6 +326,7 @@ export function ResultadoTela({ r, a, onShare }: { r: Resultado; a: Acoes; onSha
             <button onClick={() => a.ir('cadastro')} className="btn btn-yellow">{TX[lang].guardar}</button>
           </div>
         )}
+        <AjudaResultado prova={sim} abrir={() => a.ir('ajuda')} />
         <button onClick={() => a.ir('inicio')} className="btn btn-line" style={{ height: 56 }}>{t_('voltarInicio')}</button>
       </div>
       <div style={{ flex: '1.4 1 420px', display: 'flex', flexDirection: 'column', gap: 12 }}>

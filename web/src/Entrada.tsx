@@ -8,7 +8,7 @@ import { EmailForm } from './EmailForm';
 import { temGoogleDireto, useGoogleLogin } from './GoogleBotao';
 import { AppleIco, Flag, GoogleIco, Logo, MailIco } from './ui';
 
-export function Login({ avisar }: { avisar: (m: string) => void }) {
+export function Login({ avisar, voltar }: { avisar: (m: string) => void; voltar?: () => void }) {
   const { lang, setLang, flags } = useApp();
   const tx = TX[lang];
   const t = useT();
@@ -16,37 +16,44 @@ export function Login({ avisar }: { avisar: (m: string) => void }) {
   const entrar = (p: 'google' | 'apple') => entrarCom(p).catch(() => avisar(t('erroEntrar')));
   const entrarGoogle = useGoogleLogin(ligado(flags, 'login_google') && temGoogleDireto(), () => avisar(t('erroGoogle')));
   const google = () => (temGoogleDireto() ? entrarGoogle() : entrar('google'));
+  const marca = <Logo h={36} size={30} />;
 
   return (
     <div className="login">
       <div className="login-foto">
-        <img src="/casal.jpg" alt={t('fotoLogin')} />
-        <span style={{ position: 'absolute', left: 32, top: 28, background: '#FFFFFF', borderRadius: 99, padding: '10px 18px', display: 'flex' }}><Logo h={26} size={21} /></span>
+        <img src="/login-cafe.jpg" alt={t('fotoLogin')} />
         <span style={{ position: 'absolute', left: 32, bottom: 32, background: '#FEBE10', color: '#65103B', borderRadius: 99, padding: '12px 20px', fontWeight: 800, fontSize: 18, letterSpacing: 0.5, boxShadow: '0 4px 14px rgba(0,0,0,0.25)' }}>{tx.pill}</span>
       </div>
       <div className="login-painel">
-        <div style={{ width: '100%', maxWidth: 460, display: 'flex', flexDirection: 'column', gap: 14 }}>
-          <div role="group" aria-label={t('idioma')} style={{ alignSelf: 'flex-end', display: 'flex', gap: 4, background: 'rgba(255,255,255,0.12)', borderRadius: 99, padding: 4 }}>
-            {(['pt', 'en', 'es'] as Lang[]).map((l) => (
-              <button key={l} onClick={() => setLang(l)} aria-pressed={lang === l} style={{ minWidth: 52, height: 38, border: 0, borderRadius: 99, fontSize: 14, fontWeight: 700, background: lang === l ? '#FFFFFF' : 'transparent', color: lang === l ? '#65103B' : '#FFFFFF' }}>{l.toUpperCase()}</button>
-            ))}
+        <div role="group" aria-label={t('idioma')} className="login-idioma" style={{ display: 'flex', gap: 4, background: '#FCE7E9', borderRadius: 99, padding: 4 }}>
+          {(['pt', 'en', 'es'] as Lang[]).map((l) => (
+            <button key={l} onClick={() => setLang(l)} aria-pressed={lang === l} style={{ minWidth: 52, height: 38, border: 0, borderRadius: 99, fontSize: 14, fontWeight: 700, background: lang === l ? '#ED1C2A' : 'transparent', color: lang === l ? '#FFFFFF' : '#ED1C2A' }}>{l.toUpperCase()}</button>
+          ))}
+        </div>
+        <div style={{ width: '100%', maxWidth: 480, display: 'flex', flexDirection: 'column', gap: 14, textAlign: 'center' }}>
+          <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 22 }}>
+            {voltar ? <button onClick={voltar} aria-label={t('voltarLanding')} style={{ border: 0, background: 'transparent', padding: 0, display: 'inline-flex' }}>{marca}</button> : marca}
           </div>
-          <h1 style={{ margin: '8px 0 0', fontSize: 'clamp(30px, 4vw, 42px)', lineHeight: 1.1, color: '#FFFFFF' }}>{tx.h1a}<span style={{ color: '#FEBE10' }}>{tx.free}</span>{tx.h1b}</h1>
-          <p style={{ margin: '0 0 10px', fontSize: 19, lineHeight: 1.5, color: '#F2E3EB' }}>{tx.sub} <strong style={{ color: '#FFFFFF' }}>{tx.subStrong}</strong></p>
+          <h1 className="login-titulo">{t('loginT1')}<span style={{ color: '#ED1C2A' }}>{t('loginT2')}</span></h1>
+          <p style={{ margin: '0 0 14px', fontSize: 19, lineHeight: 1.5, color: '#4A4344' }}>{t('loginSub')}</p>
 
           {!email ? (
             <>
-              {ligado(flags, 'login_apple') && <button onClick={() => entrar('apple')} style={{ height: 58, border: 0, borderRadius: 16, background: '#FFFFFF', color: '#000', fontSize: 18, fontWeight: 600, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10 }}><AppleIco />{tx.apple}</button>}
-              {ligado(flags, 'login_google') && (<button onClick={google} style={{ height: 58, border: 0, borderRadius: 16, background: '#FFFFFF', color: '#65103B', fontSize: 18, fontWeight: 600, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10 }}><GoogleIco />{tx.google}</button>)}
-              <button onClick={() => setEmail(true)} style={{ height: 58, border: '2px solid #FFFFFF', borderRadius: 16, background: 'transparent', color: '#FFFFFF', fontSize: 18, fontWeight: 600, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10 }}><MailIco c="#FFFFFF" />{t('contEmail')}</button>
+              {ligado(flags, 'login_google') && (
+                <button onClick={google} className="lift" style={{ height: 62, border: 0, borderRadius: 16, background: '#ED1C2A', color: '#FFFFFF', fontSize: 18, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 12, boxShadow: '0 10px 24px rgba(237,28,42,0.25)' }}>
+                  <span style={{ width: 34, height: 34, borderRadius: '50%', background: '#FFFFFF', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}><GoogleIco /></span>{tx.google}
+                </button>
+              )}
+              {ligado(flags, 'login_apple') && <button onClick={() => entrar('apple')} className="lift" style={{ height: 62, border: 0, borderRadius: 16, background: '#000000', color: '#FFFFFF', fontSize: 18, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10 }}><AppleIco c="#FFFFFF" />{tx.apple}</button>}
+              <button onClick={() => setEmail(true)} className="lift" style={{ height: 62, border: '2px solid #E2D6DC', borderRadius: 16, background: '#FFFFFF', color: '#65103B', fontSize: 18, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10 }}><MailIco c="#65103B" />{t('contEmail')}</button>
             </>
           ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-              <EmailForm escuro />
-              <button onClick={() => setEmail(false)} style={{ height: 44, border: 0, background: 'transparent', color: '#FFFFFF', fontSize: 16, fontWeight: 600, textDecoration: 'underline' }}>{t('voltar')}</button>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 12, textAlign: 'left' }}>
+              <EmailForm />
+              <button onClick={() => setEmail(false)} style={{ height: 44, border: 0, background: 'transparent', color: '#65103B', fontSize: 16, fontWeight: 600, textDecoration: 'underline' }}>{t('voltar')}</button>
             </div>
           )}
-          <p style={{ margin: '6px 0 0', fontSize: 14, lineHeight: 1.5, color: '#F2E3EB', textAlign: 'center' }}>{tx.disclaimer}</p>
+          <p style={{ margin: '6px 0 0', fontSize: 14, lineHeight: 1.5, color: '#6E6868' }}>{tx.disclaimer}</p>
         </div>
       </div>
     </div>
