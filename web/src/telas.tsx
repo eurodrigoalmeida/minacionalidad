@@ -401,9 +401,12 @@ export function Evolucao({ a }: { a: Acoes }) {
           </div>
           {ult.length ? (
             <>
+              {/* Legenda da linha do 15 fora do gráfico: nunca fica atrás de uma barra */}
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 14, fontWeight: 700, color: '#1F8A4C' }}>
+                <span aria-hidden style={{ width: 22, borderTop: '2px dashed #1F8A4C' }} />{t_('passaCom')}
+              </div>
               <div style={{ position: 'relative', height: 180, display: 'flex', alignItems: 'flex-end', gap: 20, borderBottom: '2px solid #E2E0E0', padding: '0 8px' }}>
                 <div style={{ position: 'absolute', left: 0, right: 0, bottom: 96, borderTop: '2px dashed #1F8A4C' }} />
-                <span style={{ position: 'absolute', right: 0, bottom: 100, fontSize: 13, fontWeight: 700, color: '#1F8A4C', background: '#FFFFFF', padding: '0 4px' }}>{t_('passaCom')}</span>
                 {ult.map((h, k) => (
                   <div key={k} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 }}>
                     <span style={{ fontSize: 18, fontWeight: 700 }}>{h.s}</span>
