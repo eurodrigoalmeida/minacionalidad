@@ -4,25 +4,10 @@
 import { useState } from 'react';
 import { ligado, useApp, useT } from './store';
 import { TX } from './textos';
-import { EXP, L, NOTA_PASSA, QS, calcular, hojeMadrid, notaDaProva, perguntaDoDia, type Resposta } from './logic';
+import { EXP, L, NOTA_PASSA, QS, calcular, hojeMadrid, notaDaProva, perguntaDoDia, semanaEDias } from './logic';
 import { ComNegrito, IconeAssunto } from './ui';
 import { AjudaInicio } from './Pitch';
 import { textoProva, TN, type Acoes } from './telas';
-
-const diaDe = (iso: string) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(new Date(iso));
-const menosDias = (dia: string, n: number) => new Date(Date.parse(dia) - n * 86400000).toISOString().slice(0, 10);
-
-/** Respostas por dia nos últimos 7 dias (o último é hoje) e quantos dias seguidos a pessoa estudou. */
-function semanaEDias(log: Resposta[]) {
-  const porDia: Record<string, number> = {};
-  log.forEach((r) => { if (r.at) { const d = diaDe(r.at); porDia[d] = (porDia[d] || 0) + 1; } });
-  const hoje = hojeMadrid();
-  const semana = Array.from({ length: 7 }, (_, i) => { const d = menosDias(hoje, 6 - i); return { d, n: porDia[d] || 0 }; });
-  let seguidos = 0;
-  let k = porDia[hoje] ? 0 : 1; // quem ainda não estudou hoje não perde a sequência de ontem
-  while (porDia[menosDias(hoje, k)]) { seguidos++; k++; }
-  return { semana, seguidos };
-}
 
 const CHAVE_DIA = 'minac-dia';
 function lerDia(): number | null {

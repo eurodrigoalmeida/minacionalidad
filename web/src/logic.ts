@@ -158,3 +158,17 @@ export function notaDaProva(log: Resposta[], history: ProvaFeita[]) {
   return { nota: ult.s, dias, depois, refazer: dias >= 3 || depois >= 30 };
 }
 
+const diaDe = (iso: string) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(new Date(iso));
+const menosDias = (dia: string, n: number) => new Date(Date.parse(dia) - n * 86400000).toISOString().slice(0, 10);
+
+/** Respostas por dia nos últimos 7 dias (o último é hoje) e quantos dias seguidos a pessoa estudou. */
+export function semanaEDias(log: Resposta[]) {
+  const porDia: Record<string, number> = {};
+  log.forEach((r) => { if (r.at) { const d = diaDe(r.at); porDia[d] = (porDia[d] || 0) + 1; } });
+  const hoje = hojeMadrid();
+  const semana = Array.from({ length: 7 }, (_, i) => { const d = menosDias(hoje, 6 - i); return { d, n: porDia[d] || 0 }; });
+  let seguidos = 0;
+  let k = porDia[hoje] ? 0 : 1; // quem ainda não estudou hoje não perde a sequência de ontem
+  while (porDia[menosDias(hoje, k)]) { seguidos++; k++; }
+  return { semana, seguidos };
+}

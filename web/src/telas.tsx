@@ -1,12 +1,12 @@
 // Telas internas: início, assuntos, pergunta, resultado, erros, evolução, cadastro, ajuda e conta.
-import { AjudaResultado } from './Pitch';
+import { AjudaInicio, AjudaResultado } from './Pitch';
 import { ouvirPergunta, pararAudio } from './audio';
 import { useEffect, useState } from 'react';
 import { ligado, useApp, useT } from './store';
 import { tr, type Chave } from './i18n';
 import { TX, type Lang } from './textos';
 import {
-  BY, EXP, L, NOTA_PASSA, SIM_SECONDS, T, calcular, eHispano, eIbero, notaDaProva, posBandeira, hojeMadrid, nomePais, perguntaDoDia,
+  BY, EXP, L, NOTA_PASSA, QS, SIM_SECONDS, T, calcular, semanaEDias, eHispano, eIbero, notaDaProva, posBandeira, hojeMadrid, nomePais, perguntaDoDia,
   type Resultado, type Sessao,
 } from './logic';
 import { entrarCom, supabase } from './supabase';
@@ -42,6 +42,33 @@ export const TN = {
   es: { titulo: 'Tu nota en el último examen', semProva: 'Haz tu primer examen de práctica para ver tu nota.', primeira: 'Hacer el primer examen', nova: 'Hacer otro examen', hoje: 'Examen hecho hoy', ontem: 'Examen hecho ayer', ha: 'Examen hecho hace {n} días', desde: 'Por lo que estudiaste desde entonces, hoy sacarías unos {n}.', velha: 'Tu nota puede haber cambiado. Haz otro examen para actualizarla.', folga: '¡En el último examen aprobaste con holgura!', limite: 'En el último examen aprobaste, pero justo. ¡Sigue así!', falta: 'En el último examen te faltaron {n} aciertos para aprobar.' },
 };
 
+/** Botão grande da grade de atalhos do Início no celular. */
+function Atalho({ onClick, fundo, cor, borda, icFundo, icCor, d, titulo, sub }: {
+  onClick: () => void; fundo: string; cor: string; borda?: string; icFundo: string; icCor: string; d: string; titulo: string; sub: string;
+}) {
+  return (
+    <button className="card-btn" onClick={onClick} style={{ textAlign: 'left', border: borda || 0, borderRadius: 22, background: fundo, color: cor, padding: 16, minHeight: 156, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 10 }}>
+      <span style={{ width: 52, height: 52, borderRadius: 99, background: icFundo, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke={icCor} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg></span>
+      <span><span style={{ display: 'block', fontSize: 19, fontWeight: 800, lineHeight: 1.2 }}>{titulo}</span><span style={{ display: 'block', fontSize: 14, marginTop: 3, opacity: 0.9, lineHeight: 1.3 }}>{sub}</span></span>
+    </button>
+  );
+}
+
+const ic = {
+  livro: 'M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 19V5',
+  relogio: 'M12 5a8 8 0 1 0 0 16a8 8 0 1 0 0-16zM12 9v4l2 2M9 2h6',
+  grade: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+  alerta: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM12 7v6M12 17h0',
+  estrela: 'M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z',
+  agenda: 'M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM3 10h18M8 3v4M16 3v4',
+};
+const Tile = ({ d, fundo, cor, s = 46, i = 24 }: { d: string; fundo: string; cor: string; s?: number; i?: number }) => (
+  <span style={{ width: s, height: s, flex: 'none', borderRadius: 14, background: fundo, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><svg width={i} height={i} viewBox="0 0 24 24" fill="none" stroke={cor} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg></span>
+);
+const Seta = () => <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#65103B" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flex: 'none' }}><path d="M9 6l6 6-6 6" /></svg>;
+
+// Início do celular (v7, versão 3e do protótipo): meta do dia com a ação principal em cima,
+// depois uma grade de atalhos grandes (prova, nota, assuntos, erros). O computador usa o InicioWeb.
 export function Inicio({ a }: { a: Acoes }) {
   const { lang, perfil, log, history, flags, modo } = useApp();
   const tx = TX[lang];
@@ -54,102 +81,70 @@ export function Inicio({ a }: { a: Acoes }) {
   const nota = comProva ? np?.nota ?? null : c.temNota ? c.nota : null;
   const vazio = nota == null;
   const apto = !vazio && nota >= NOTA_PASSA;
-  const [mF, mL, mX] = comProva ? [tn.folga, tn.limite, tn.falta] : [tx.msgFolga, tx.msgLimite, tx.msgFalta];
-  const msg = vazio ? '' : nota >= 20 ? mF : apto ? mL : mX.replace('{n}', String(NOTA_PASSA - nota));
   const primeiro = perfil.nome.trim().split(' ')[0];
   const dia = perguntaDoDia();
   const pv = textoProva(perfil.dataProva, perfil.meta, lang);
-  let hoje = '';
-  try { hoje = new Intl.DateTimeFormat(lang === 'pt' ? 'pt-BR' : lang, { timeZone: 'Europe/Madrid', weekday: 'long', day: 'numeric', month: 'long' }).format(new Date()); hoje = hoje.charAt(0).toUpperCase() + hoje.slice(1); } catch { /* */ }
-  const quando = np ? (np.dias <= 0 ? tn.hoje : np.dias === 1 ? tn.ontem : tn.ha.replace('{n}', String(np.dias))) : '';
-  const mostrarEstimativa = !!np && np.depois > 0 && c.temNota && c.nota !== np.nota;
+  const { semana, seguidos } = semanaEDias(log);
+  const meta = perfil.meta || 20;
+  const feitas = semana[semana.length - 1].n;
+  const pct = Math.min(100, Math.round((feitas / meta) * 100));
+  const rotuloEstudar = feitas === 0 ? t_('mComecar') : feitas >= meta ? t_('mMetaOk') : t_('mContinuar');
+  const comEvolucao = ligado(flags, 'evolucao');
+  const abrirNota = comEvolucao && !vazio ? () => a.ir('evolucao') : comProva ? a.prova : a.estudar;
+  const branco = { background: '#FFFFFF', borderRadius: 20, boxShadow: '0 2px 10px rgba(101,16,59,0.06)' } as const;
 
   return (
     <>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-        <span style={{ fontSize: 16, color: '#4A4344' }}>{hoje}</span>
-        <h1 style={{ fontSize: 40, lineHeight: 1.1 }}>{primeiro ? `¡Hola, ${primeiro}!` : `¡Hola!`}</h1>
+      <div>
+        <h1 style={{ fontSize: 32, lineHeight: 1.1 }}>{primeiro ? `¡Hola, ${primeiro}!` : `¡Hola!`}</h1>
+        <p style={{ margin: '6px 0 0', fontSize: 16, lineHeight: 1.4, color: '#4A4344' }}>{t_('jaViuProva', { a: c.vistas, b: QS.length })}</p>
       </div>
 
-      <div className="grid-auto" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(min(300px, 100%), 1fr))' }}>
-        <div style={{ background: '#65103B', color: '#FFFFFF', borderRadius: 24, padding: 28, display: 'flex', flexDirection: 'column', gap: 14 }}>
-          <span style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%', gap: 10 }}>
-            <span style={{ fontSize: 17, color: '#F2E3EB' }}>{comProva ? tn.titulo : tx.nota}</span>
-            {!vazio && <span style={{ fontSize: 16, fontWeight: 800, letterSpacing: 0.5, padding: '6px 12px', borderRadius: 99, border: `2px solid ${apto ? '#FEBE10' : '#FFFFFF'}`, background: apto ? '#FEBE10' : 'transparent', color: apto ? '#65103B' : '#FFFFFF', whiteSpace: 'nowrap' }}>{apto ? t_('apto') : t_('naoApto')}</span>}
-          </span>
-          <span className="gs" data-tour="nota" style={{ fontSize: 72, fontWeight: 700, lineHeight: 1 }}>{vazio ? '–' : nota}<span style={{ fontSize: 28, color: '#E7C9D8' }}> {tx.de25}</span></span>
-          <span style={{ display: 'block', position: 'relative', width: '100%', height: 14, background: 'rgba(255,255,255,0.22)', borderRadius: 99 }}>
-            <span style={{ display: 'block', height: '100%', borderRadius: 99, background: '#FEBE10', width: `${vazio ? 0 : Math.round((nota / 25) * 100)}%` }} />
-            <span style={{ position: 'absolute', left: '60%', top: -5, width: 3, height: 24, background: '#FFFFFF', borderRadius: 2 }} />
-          </span>
-          <span style={{ fontSize: 14, color: '#E7C9D8' }}>{tx.linha}{np && ` ${quando}.`}</span>
-          <span style={{ fontSize: 19, fontWeight: 600, lineHeight: 1.4 }}>{vazio ? (comProva ? tn.semProva : t_('semNota')) : msg}</span>
-          {mostrarEstimativa && <span style={{ fontSize: 15, color: '#F2E3EB', lineHeight: 1.45, background: 'rgba(255,255,255,0.1)', borderRadius: 12, padding: '10px 12px' }}>{tn.desde.replace('{n}', String(c.nota))}</span>}
-          {np?.refazer && !mostrarEstimativa && <span style={{ fontSize: 15, color: '#F2E3EB' }}>{tn.velha}</span>}
-          <span style={{ display: 'flex', gap: 14, alignItems: 'center', flexWrap: 'wrap', marginTop: 2 }}>
-            {comProva && (
-              <button onClick={a.prova} className={vazio || np?.refazer ? 'btn btn-yellow' : 'btn'} style={vazio || np?.refazer ? { height: 48, fontSize: 16 } : { height: 48, fontSize: 16, background: 'transparent', color: '#FFFFFF', border: '2px solid rgba(255,255,255,0.6)' }}>
-                {vazio ? tn.primeira : tn.nova}
-              </button>
-            )}
-            {ligado(flags, 'evolucao') && !vazio && <button onClick={() => a.ir('evolucao')} style={{ border: 0, background: 'transparent', color: '#FFFFFF', padding: 0, fontSize: 15, fontWeight: 600, textDecoration: 'underline' }}>{tx.verEvol}</button>}
-          </span>
-        </div>
-
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-          {ligado(flags, 'estudar') && (
-            <button className="card-btn" onClick={a.estudar} style={{ flex: 1, textAlign: 'left', border: 0, borderRadius: 24, background: '#ED1C2A', color: '#FFFFFF', padding: 24, display: 'flex', gap: 18, alignItems: 'center' }}>
-              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z" /><path d="M4 19V5" /></svg>
-              <span><span style={{ display: 'block', fontSize: 24, fontWeight: 700 }}>{tx.estudar}</span><span style={{ display: 'block', fontSize: 16, marginTop: 4 }}>{tx.estudarSub}</span></span>
-            </button>
-          )}
-          {ligado(flags, 'prova') && (
-            <button className="card-btn" onClick={a.prova} style={{ flex: 1, textAlign: 'left', border: '2px solid #65103B', borderRadius: 24, background: '#FFFFFF', color: '#65103B', padding: 24, display: 'flex', gap: 18, alignItems: 'center' }}>
-              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#65103B" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8" /><path d="M12 9v4l2 2M9 2h6" /></svg>
-              <span><span style={{ display: 'block', fontSize: 24, fontWeight: 700 }}>{tx.prova}</span><span style={{ display: 'block', fontSize: 16, marginTop: 4, color: '#4A4344' }}>{tx.provaSub}</span></span>
-            </button>
-          )}
-        </div>
-      </div>
-
-      <div className="grid-auto" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))' }}>
-        <div style={{ ...card, display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <div style={{ fontSize: 14, fontWeight: 700, color: '#8a6400' }}>{tx.dia}</div>
-          <div lang="es" style={{ fontSize: 19, fontWeight: 600, lineHeight: 1.4, flex: 1 }}>{dia[1]}</div>
-          <button onClick={a.dia} className="btn" style={{ border: '2px solid #65103B', background: '#FFFFFF', color: '#65103B' }}>{tx.responder}</button>
-        </div>
-        <button className="card-btn" onClick={() => a.ir('conta')} style={{ ...card, textAlign: 'left', border: 0, display: 'flex', flexDirection: 'column', gap: 12, color: '#65103B' }}>
-          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#65103B" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></svg>
-          <span style={{ fontSize: 20, fontWeight: 700 }}>{pv.titulo}</span>
-          <span style={{ fontSize: 16, color: '#4A4344' }}>{pv.sub}</span>
-        </button>
-        {ligado(flags, 'erros') && (
-          <button className="card-btn" onClick={() => a.ir('erros')} style={{ ...card, textAlign: 'left', border: 0, display: 'flex', flexDirection: 'column', gap: 12, color: '#65103B' }}>
-            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#961B29" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v6M12 17h0" /></svg>
-            <span style={{ fontSize: 20, fontWeight: 700 }}>{tx.erros}</span>
-            <span style={{ fontSize: 16, color: '#4A4344' }}>{c.errIds.length} {tx.paraRevisar}</span>
+      {ligado(flags, 'estudar') && (
+        <div style={{ ...branco, padding: 18, display: 'flex', flexDirection: 'column', gap: 12 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
+            <span style={{ fontSize: 14, fontWeight: 700, letterSpacing: 0.5, color: '#ED1C2A' }}>{t_('mMetaHoje')}</span>
+            {seguidos > 0 && <span style={{ fontSize: 14, color: '#4A4344', whiteSpace: 'nowrap' }}>{seguidos} {t_('stDias')} 🔥</span>}
+          </div>
+          <div style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: 40, fontWeight: 700, lineHeight: 1, color: '#65103B' }}>{feitas}<span style={{ fontSize: 20, color: '#4A4344' }}> {t_('mMetaDe', { n: meta })}</span></div>
+          <span role="progressbar" aria-valuemin={0} aria-valuemax={meta} aria-valuenow={Math.min(feitas, meta)} style={{ display: 'block', height: 14, background: '#F0EFEF', borderRadius: 99 }}><span style={{ display: 'block', height: '100%', borderRadius: 99, background: '#ED1C2A', width: `${pct}%` }} /></span>
+          <button onClick={a.estudar} className="btn" style={{ height: 58, background: '#ED1C2A', color: '#FFFFFF', fontSize: 19, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, boxShadow: '0 8px 20px rgba(237,28,42,0.25)' }}>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={ic.livro} /></svg>{rotuloEstudar}
           </button>
-        )}
-      </div>
-
-      {ligado(flags, 'assuntos') && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-          <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 12 }}>
-            <h2 style={{ fontSize: 26 }}>{tx.assunto}</h2>
-            <button onClick={() => a.ir('assuntos')} style={{ border: 0, background: 'transparent', color: '#65103B', fontSize: 16, fontWeight: 600, textDecoration: 'underline' }}>{t_('verTodos')}</button>
-          </div>
-          <div className="grid-auto" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: 14 }}>
-            {c.tarefas.map((t) => (
-              <button key={t.n} className="card-btn" onClick={() => a.assunto(t.n)} style={{ textAlign: 'left', border: 0, background: '#FFFFFF', borderRadius: 18, padding: 18, display: 'flex', flexDirection: 'column', gap: 10, color: '#65103B' }}>
-                <span style={{ fontSize: 18, fontWeight: 700, lineHeight: 1.25 }}>{t.curto[lang]}</span>
-                <span style={{ alignSelf: 'flex-start', fontSize: 13, fontWeight: 700, padding: '4px 10px', borderRadius: 99, background: t.tagBg, color: t.tagColor }}>{t_(t.tag)}</span>
-                <span style={{ display: 'block', width: '100%', height: 8, background: '#F0EFEF', borderRadius: 99, overflow: 'hidden' }}><span style={{ display: 'block', height: '100%', background: '#65103B', borderRadius: 99, width: `${t.cov}%` }} /></span>
-                <span style={{ fontSize: 14, color: '#4A4344' }}>{t_('vistas', { a: t.seen, b: t.total })}</span>
-              </button>
-            ))}
-          </div>
         </div>
       )}
+
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 12 }}>
+        {comProva && <Atalho onClick={a.prova} fundo="#FEBE10" cor="#65103B" icFundo="#FFFFFF" icCor="#65103B" d={ic.relogio} titulo={tx.prova} sub={tx.provaSub} />}
+        <button className="card-btn" data-tour="nota" onClick={abrirNota} style={{ textAlign: 'left', border: 0, borderRadius: 22, background: '#65103B', color: '#FFFFFF', padding: 16, minHeight: 156, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 8 }}>
+          <span style={{ fontSize: 14, color: '#F2E3EB' }}>{t_('mNota')}</span>
+          <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 6 }}>
+            <span className="gs" style={{ fontSize: 36, fontWeight: 700, lineHeight: 1, whiteSpace: 'nowrap' }}>{vazio ? '–' : nota}<span style={{ fontSize: 14, color: '#E7C9D8' }}> {tx.de25}</span></span>
+            {!vazio && <span style={{ fontSize: 12, fontWeight: 800, whiteSpace: 'nowrap', padding: '4px 8px', borderRadius: 99, border: `2px solid ${apto ? '#FEBE10' : '#FFFFFF'}`, background: apto ? '#FEBE10' : 'transparent', color: apto ? '#65103B' : '#FFFFFF' }}>{apto ? t_('apto') : t_('naoApto')}</span>}
+          </span>
+          <span style={{ display: 'block', position: 'relative', width: '100%', height: 8, background: 'rgba(255,255,255,0.22)', borderRadius: 99 }}>
+            <span style={{ display: 'block', height: '100%', borderRadius: 99, background: '#FEBE10', width: `${vazio ? 0 : Math.round((nota / 25) * 100)}%` }} />
+            <span style={{ position: 'absolute', left: '60%', top: -4, width: 3, height: 16, background: '#FFFFFF', borderRadius: 2 }} />
+          </span>
+          <span style={{ fontSize: 13, fontWeight: 700, color: '#FEBE10' }}>{vazio ? (comProva ? tn.primeira : t_('semNota')) : comEvolucao ? `${t_('mVerEvol')} →` : ''}</span>
+        </button>
+        {ligado(flags, 'assuntos') && <Atalho onClick={() => a.ir('assuntos')} fundo="#FFFFFF" cor="#65103B" borda="2px solid #E2E0E0" icFundo="#F2E3EB" icCor="#65103B" d={ic.grade} titulo={tx.assunto} sub={t_('mTemas', { n: T.length })} />}
+        {ligado(flags, 'erros') && <Atalho onClick={() => a.ir('erros')} fundo="#FFFFFF" cor="#65103B" borda="2px solid #E2E0E0" icFundo="#FCE7E9" icCor="#961B29" d={ic.alerta} titulo={tx.erros} sub={`${c.errIds.length} ${tx.paraRevisar}`} />}
+      </div>
+
+      <AjudaInicio abrir={() => a.ir('ajuda')} />
+
+      <div style={{ ...branco, padding: 16, display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}><Tile d={ic.estrela} fundo="#FFF1C7" cor="#8a6400" s={36} i={20} /><span style={{ fontSize: 14, fontWeight: 700, color: '#8a6400' }}>{tx.dia}</span></div>
+        <div lang="es" style={{ fontSize: 18, fontWeight: 600, lineHeight: 1.4 }}>{dia[1]}</div>
+        <button onClick={a.dia} className="btn" style={{ border: '2px solid #65103B', background: '#FFFFFF', color: '#65103B' }}>{tx.responder}</button>
+      </div>
+
+      <button className="card-btn" onClick={() => a.ir('conta')} style={{ ...branco, textAlign: 'left', border: 0, padding: 16, display: 'flex', gap: 14, alignItems: 'center', color: '#65103B' }}>
+        <Tile d={ic.agenda} fundo="#E6EEF8" cor="#1E4F8F" />
+        <span style={{ flex: 1, minWidth: 0 }}><span style={{ display: 'block', fontSize: 18, fontWeight: 700 }}>{pv.titulo}</span><span style={{ display: 'block', fontSize: 15, color: '#4A4344', marginTop: 2 }}>{pv.sub}</span></span>
+        <Seta />
+      </button>
 
       {modo === 'guest' && (
         <div style={{ background: '#F2E3EB', borderRadius: 20, padding: '22px 26px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 20, flexWrap: 'wrap' }}>

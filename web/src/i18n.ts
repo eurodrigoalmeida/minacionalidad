@@ -154,6 +154,8 @@ const pt = {
   shareTexto: 'Acertei {n} de 25 na prova de treino da nacionalidade espanhola! Treine grátis também: {url}',
   shareAria: 'Compartilhar resultado', shareTitulo: 'Acertei {n} de 25 na prova de treino da nacionalidade!',
   shareSub: 'Treine grátis também: {h}', abrirWa: 'Abrir o WhatsApp', agoraNao: 'Agora não',
+  // Início do celular (v7 3e)
+  mMetaHoje: 'META DE HOJE', mMetaDe: 'de {n} perguntas', mContinuar: 'Continuar estudando', mComecar: 'Começar a estudar', mMetaOk: 'Meta cumprida! Estudar mais', mNota: 'Sua nota', mTemas: '{n} temas', mVerEvol: 'Ver evolução',
   // Computador (web v3)
   jaViuProva: 'Você já viu {a} de {b} perguntas da prova.', metaHoje: 'Meta de hoje: {n} perguntas.',
   marcaPassar: 'A marca branca no círculo é a nota para passar: 15.',
@@ -307,6 +309,8 @@ const en: Record<Chave, string> = {
   shareTexto: 'I got {n} out of 25 on the Spanish citizenship practice test! Practise for free too: {url}',
   shareAria: 'Share result', shareTitulo: 'I got {n} out of 25 on the citizenship practice test!',
   shareSub: 'Practise for free too: {h}', abrirWa: 'Open WhatsApp', agoraNao: 'Not now',
+  // Phone home (v7 3e)
+  mMetaHoje: 'TODAY’S GOAL', mMetaDe: 'of {n} questions', mContinuar: 'Keep studying', mComecar: 'Start studying', mMetaOk: 'Goal reached! Study more', mNota: 'Your score', mTemas: '{n} topics', mVerEvol: 'See progress',
   // Desktop (web v3)
   jaViuProva: 'You have seen {a} of {b} exam questions.', metaHoje: 'Today’s goal: {n} questions.',
   marcaPassar: 'The white mark on the circle is the pass mark: 15.',
@@ -459,6 +463,8 @@ const es: Record<Chave, string> = {
   shareTexto: '¡Acerté {n} de 25 en el examen de práctica de la nacionalidad española! Entrena gratis tú también: {url}',
   shareAria: 'Compartir resultado', shareTitulo: '¡Acerté {n} de 25 en el examen de práctica de la nacionalidad!',
   shareSub: 'Entrena gratis tú también: {h}', abrirWa: 'Abrir WhatsApp', agoraNao: 'Ahora no',
+  // Inicio del móvil (v7 3e)
+  mMetaHoje: 'META DE HOY', mMetaDe: 'de {n} preguntas', mContinuar: 'Seguir estudiando', mComecar: 'Empezar a estudiar', mMetaOk: '¡Meta cumplida! Estudiar más', mNota: 'Tu nota', mTemas: '{n} temas', mVerEvol: 'Ver evolución',
   // Ordenador (web v3)
   jaViuProva: 'Ya viste {a} de {b} preguntas del examen.', metaHoje: 'Meta de hoy: {n} preguntas.',
   marcaPassar: 'La marca blanca en el círculo es la nota para aprobar: 15.',
