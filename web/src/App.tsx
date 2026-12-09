@@ -133,6 +133,7 @@ export default function App() {
   return (
     <div className="shell">
       <header className="topo">
+        <div className="topo-dentro">
         <button className="topo-marca" onClick={() => ir('inicio')} aria-label={t_('inicio')}><Bandeira h={26} /><NomeMarca size={20} /></button>
         <nav className="topo-nav" aria-label={t_('menuPrincipal')}>
           {item('inicio', t_('inicio'), () => ir('inicio'))}
@@ -141,11 +142,12 @@ export default function App() {
           {ligado(flags, 'assuntos') && item('assuntos', t_('porAssunto'), () => ir('assuntos'))}
           {ligado(flags, 'erros') && item('erros', tx.erros, () => ir('erros'), erros ? <span className="topo-badge">{erros > 99 ? '99+' : erros}</span> : undefined)}
           {ligado(flags, 'evolucao') && item('evolucao', t_('evolucao'), () => ir('evolucao'))}
-          <button className="topo-conta" data-tour="conta" onClick={() => ir('conta')} aria-current={navKey === 'conta' ? 'page' : undefined} aria-label={tx.conta} title={tx.conta}>
-            <Avatar foto={app.foto} nome={perfil.nome} s={40} fundo="#65103B" cor="#FFFFFF" fonte={18} />
-          </button>
         </nav>
         {ligado(flags, 'ajuda') && <button className="topo-ajuda lift" data-tour="ajuda" onClick={() => ir('ajuda')}>{t_('queroAjuda')}</button>}
+        <button className="topo-conta" data-tour="conta" onClick={() => ir('conta')} aria-current={navKey === 'conta' ? 'page' : undefined} aria-label={tx.conta} title={tx.conta}>
+          <Avatar foto={app.foto} nome={perfil.nome} s={40} fundo="#65103B" cor="#FFFFFF" fonte={18} />
+        </button>
+        </div>
       </header>
       <header className="topo-mobile">
         <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}><Bandeira h={24} /><NomeMarca size={18} /></span>
