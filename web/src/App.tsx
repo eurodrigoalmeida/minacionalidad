@@ -144,8 +144,9 @@ export default function App() {
           {ligado(flags, 'evolucao') && item('evolucao', t_('evolucao'), () => ir('evolucao'))}
         </nav>
         {ligado(flags, 'ajuda') && <button className="topo-ajuda lift" data-tour="ajuda" onClick={() => ir('ajuda')}>{t_('queroAjuda')}</button>}
-        <button className="topo-conta" data-tour="conta" onClick={() => ir('conta')} aria-current={navKey === 'conta' ? 'page' : undefined} aria-label={tx.conta} title={tx.conta}>
-          <Avatar foto={app.foto} nome={perfil.nome} s={40} fundo="#65103B" cor="#FFFFFF" fonte={18} />
+        <button className="topo-conta" data-tour="conta" onClick={() => ir('conta')} aria-current={navKey === 'conta' ? 'page' : undefined}>
+          <span className="topo-aro"><Avatar foto={app.foto} nome={perfil.nome} s={38} fundo="#65103B" cor="#FFFFFF" fonte={17} /></span>
+          <span className="topo-conta-txt"><strong>{perfil.nome.trim().split(' ')[0] || t_('visitante')}</strong><span>{tx.conta}</span></span>
         </button>
         </div>
       </header>
