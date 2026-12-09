@@ -18,7 +18,10 @@ Deno.serve(async (req) => {
   const email = String(body.email ?? "").trim().toLowerCase();
   const password = String(body.password ?? "");
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.length > 200) return json({ error: "email" }, 400);
-  if (password.length < 8 || password.length > 72) return json({ error: "password" }, 400);
+  // Mesmas regras do Supabase Auth e da lista do site: 8+ caracteres, minúscula, maiúscula e número.
+  if (password.length < 8 || password.length > 72 || !/[a-z]/.test(password) || !/[A-Z]/.test(password) || !/[0-9]/.test(password)) {
+    return json({ error: "password" }, 400);
+  }
 
   const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
     auth: { persistSession: false, autoRefreshToken: false },
@@ -26,7 +29,9 @@ Deno.serve(async (req) => {
   const { error } = await admin.auth.admin.createUser({ email, password, email_confirm: true });
   if (error) {
     const msg = (error.message || "").toLowerCase();
-    if (msg.includes("already") || msg.includes("exists") || (error as { status?: number }).status === 422) {
+    const code = (error as { code?: string }).code || "";
+    if (code === "weak_password" || msg.includes("password")) return json({ error: "password" }, 400);
+    if (code === "email_exists" || msg.includes("already") || msg.includes("exists") || (error as { status?: number }).status === 422) {
       return json({ error: "exists" }, 409);
     }
     console.error("createUser", error.message);

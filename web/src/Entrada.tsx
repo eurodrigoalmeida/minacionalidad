@@ -1,18 +1,19 @@
 // Login e "Falta pouco!" (nome e nacionalidade).
-import { useState } from 'react';
+import { useState, type FormEvent } from 'react';
 import { ligado, useApp, useT } from './store';
-import { entrarCom } from './supabase';
+import { entrarCom, salvarNovaSenha } from './supabase';
+import { CampoSenha, Requisitos, senhaForte } from './Senha';
 import { TX, type Lang } from './textos';
 import { capitalizar, listaPaises, nomePais, posBandeira } from './logic';
 import { EmailForm } from './EmailForm';
 import { temGoogleDireto, useGoogleLogin } from './GoogleBotao';
 import { AppleIco, Flag, GoogleIco, Logo, MailIco } from './ui';
 
-export function Login({ avisar, voltar }: { avisar: (m: string) => void; voltar?: () => void }) {
+export function Login({ avisar, voltar, aviso }: { avisar: (m: string) => void; voltar?: () => void; aviso?: string }) {
   const { lang, setLang, flags } = useApp();
   const tx = TX[lang];
   const t = useT();
-  const [email, setEmail] = useState(false);
+  const [email, setEmail] = useState(!!aviso);
   const entrar = (p: 'google' | 'apple') => entrarCom(p).catch(() => avisar(t('erroEntrar')));
   const entrarGoogle = useGoogleLogin(ligado(flags, 'login_google') && temGoogleDireto(), () => avisar(t('erroGoogle')));
   const google = () => (temGoogleDireto() ? entrarGoogle() : entrar('google'));
@@ -49,7 +50,7 @@ export function Login({ avisar, voltar }: { avisar: (m: string) => void; voltar?
             </>
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 12, textAlign: 'left' }}>
-              <EmailForm />
+              <EmailForm inicial={aviso ? 'entrar' : 'criar'} aviso={aviso} />
               <button onClick={() => setEmail(false)} style={{ height: 44, border: 0, background: 'transparent', color: '#65103B', fontSize: 16, fontWeight: 600, textDecoration: 'underline' }}>{t('voltar')}</button>
             </div>
           )}
@@ -118,6 +119,46 @@ export function Dados({ onPronto }: { onPronto: () => void }) {
           </div>
           <button onClick={salvar} disabled={!ok} className="btn" style={{ height: 60, fontSize: 18, background: ok ? '#ED1C2A' : '#E2E0E0', color: ok ? '#FFFFFF' : '#6E6868' }}>{tx.dBotao}</button>
         </div>
+      </div>
+    </div>
+  );
+}
+
+/** Quem voltou pelo link de "Esqueci minha senha" cria a senha nova aqui. */
+export function NovaSenha({ onPronto }: { onPronto: () => void }) {
+  const t = useT();
+  const [senha, setSenha] = useState('');
+  const [confirma, setConfirma] = useState('');
+  const [erro, setErro] = useState('');
+  const [enviando, setEnviando] = useState(false);
+  const ERROS: Record<string, Parameters<typeof t>[0]> = { igual: 'errSenhaIgual', password: 'errSenha', server: 'errTrocarSenha' };
+
+  async function salvar(e: FormEvent) {
+    e.preventDefault();
+    setErro('');
+    if (!senhaForte(senha)) { setErro(t('errSenha')); return; }
+    if (confirma !== senha) { setErro(t('errConfirma')); return; }
+    setEnviando(true);
+    try { await salvarNovaSenha(senha); onPronto(); }
+    catch (err) { setErro(t(ERROS[(err as Error).message] || 'errTrocarSenha')); }
+    finally { setEnviando(false); }
+  }
+
+  return (
+    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+      <div style={{ padding: '22px 32px', borderBottom: '1px solid #E2E0E0', background: '#FFFFFF' }}><Logo h={30} size={24} /></div>
+      <div style={{ flex: 1, display: 'flex', justifyContent: 'center', padding: '40px 16px' }}>
+        <form onSubmit={salvar} noValidate style={{ width: '100%', maxWidth: 520, background: '#FFFFFF', borderRadius: 24, padding: 'clamp(22px, 4vw, 40px)', display: 'flex', flexDirection: 'column', gap: 16, boxShadow: '0 10px 40px rgba(101,16,59,0.08)', alignSelf: 'flex-start' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            <h2 style={{ fontSize: 32, lineHeight: 1.15, margin: 0 }}>{t('novaSenhaT')}</h2>
+            <p style={{ margin: 0, fontSize: 17, lineHeight: 1.5, color: '#4A4344' }}>{t('novaSenhaSub')}</p>
+          </div>
+          <CampoSenha id="senha-troca" rotulo={t('novaSenha')} valor={senha} onChange={setSenha} nova cor="#65103B" placeholder={t('senhaPhNova')} />
+          <CampoSenha rotulo={t('confirmarSenha')} valor={confirma} onChange={setConfirma} nova cor="#65103B" placeholder={t('confirmarPh')} />
+          <Requisitos id="senha-troca-req" senha={senha} confirma={confirma} />
+          {erro && <div role="alert" style={{ background: '#FBE7E5', color: '#961B29', borderRadius: 12, padding: '12px 14px', fontSize: 16, fontWeight: 600 }}>{erro}</div>}
+          <button className="btn btn-red" type="submit" disabled={enviando} style={{ height: 56, opacity: enviando ? 0.7 : 1 }}>{enviando ? t('umMomento') : t('salvarSenha')}</button>
+        </form>
       </div>
     </div>
   );

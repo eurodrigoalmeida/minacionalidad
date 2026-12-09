@@ -142,6 +142,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       // Fora do callback: chamar o Supabase aqui dentro pode travar o login.
       if (ev === 'SIGNED_IN' && s && userRef.current !== s.user.id) setTimeout(() => carregarConta(s), 0);
       if (ev === 'SIGNED_OUT') { userRef.current = null; }
+      if (ev === 'PASSWORD_RECOVERY') window.dispatchEvent(new Event('minac-nova-senha'));
     });
     return () => { ativo = false; sub.subscription.unsubscribe(); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -221,7 +222,7 @@ function fotoDe(s: Session | null) {
 }
 
 // Recursos que só aparecem depois de ligados no painel (não piscam na tela enquanto carrega)
-const DESLIGADOS_ATE_LIGAR = ['ajuda', 'assinatura', 'login_google', 'login_apple', 'instalar_app', 'ouvir'];
+const DESLIGADOS_ATE_LIGAR = ['ajuda', 'assinatura', 'login_google', 'login_apple', 'instalar_app', 'ouvir', 'recuperar_senha'];
 export const ligado = (flags: Record<string, boolean>, k: string) => (k in flags ? flags[k] : !DESLIGADOS_ATE_LIGAR.includes(k));
 
 const CHAVE_FLAGS = 'minac.flags.v1';
