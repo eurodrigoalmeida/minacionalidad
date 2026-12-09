@@ -610,7 +610,14 @@ function Perguntas() {
 }
 
 // ---------------------------------------------------------------- LIGAR E DESLIGAR
-type Recurso = { key: string; enabled: boolean; descricao: string | null };
+type Plataforma = 'web' | 'android' | 'ios';
+type Recurso = { key: string; enabled: boolean; descricao: string | null } & Partial<Record<Plataforma, boolean>>;
+const PLATAFORMAS: { k: Plataforma; nome: string }[] = [
+  { k: 'web', nome: 'Site' },
+  { k: 'android', nome: 'Android' },
+  { k: 'ios', nome: 'iPhone' },
+];
+const valorEm = (r: Recurso, p: Plataforma) => r[p] ?? r.enabled;
 const EXPLICA: Record<string, string> = {
   assinatura: 'Mostra "by HolaNomad" embaixo do nome, em todas as telas. Desligado, ninguém sabe quem fez.',
   ajuda: 'Chamada para ajuda com a nacionalidade (menu, botão amarelo e formulário de WhatsApp). Desligada, o site parece só um treino gratuito.',
@@ -627,35 +634,59 @@ function Recursos() {
   const [salvando, setSalvando] = useState('');
   const [aviso, setAviso] = useState('');
   const carregar = useCallback(async () => {
-    const { data: d } = await supabase.from('feature_flags').select('key, enabled, descricao').order('key');
+    const { data: d } = await supabase.from('feature_flags').select('*').order('key');
     setLista((d as Recurso[]) || []);
   }, []);
   useEffect(() => { carregar(); }, [carregar]);
-  const trocar = async (r: Recurso) => {
-    setSalvando(r.key); setAviso('');
-    const { error } = await supabase.rpc('admin_definir_recurso', { p_key: r.key, p_ligado: !r.enabled });
+  const porPlataforma = !!lista?.length && 'web' in lista[0];
+  const trocar = async (r: Recurso, p: Plataforma) => {
+    const id = r.key + ':' + p;
+    setSalvando(id); setAviso('');
+    const { error } = porPlataforma
+      ? await supabase.rpc('admin_definir_recurso_plataforma', { p_key: r.key, p_plataforma: p, p_ligado: !valorEm(r, p) })
+      : await supabase.rpc('admin_definir_recurso', { p_key: r.key, p_ligado: !r.enabled });
     setSalvando('');
     if (error) setAviso('Não deu para salvar. Tente de novo.');
-    else { setAviso('Salvo. Vale para quem abrir o site a partir de agora.'); carregar(); }
+    else { setAviso(p === 'web' ? 'Salvo. Vale para quem abrir o site a partir de agora.' : 'Salvo. Vale na próxima vez que o app for aberto.'); carregar(); }
   };
-  const ordem = ['assinatura', 'ajuda', 'estudar', 'prova', 'assuntos', 'erros', 'evolucao', 'instalar_app', 'ouvir'];
+  const ordem = ['assinatura', 'ajuda', 'estudar', 'prova', 'assuntos', 'erros', 'evolucao', 'login_google', 'login_apple', 'instalar_app', 'ouvir'];
   const ordenada = (lista || []).slice().sort((a, b) => (ordem.indexOf(a.key) + 99) % 99 - (ordem.indexOf(b.key) + 99) % 99);
+  const plats = porPlataforma ? PLATAFORMAS : PLATAFORMAS.slice(0, 1);
   return (
     <div style={{ ...card, display: 'flex', flexDirection: 'column', gap: 4 }}>
       <h2 style={{ margin: '0 0 4px', fontSize: 20 }}>Ligar e desligar</h2>
-      <span style={{ fontSize: 15, color: CINZA, marginBottom: 10 }}>O que fica desligado some do site para todo mundo, inclusive do guia do primeiro acesso.</span>
+      <span style={{ fontSize: 15, color: CINZA, marginBottom: 10 }}>
+        {porPlataforma
+          ? 'Cada recurso liga e desliga separado no site, no app Android e no app iPhone. O que fica desligado some daquela plataforma para todo mundo, inclusive do guia do primeiro acesso.'
+          : 'O que fica desligado some do site para todo mundo, inclusive do guia do primeiro acesso.'}
+      </span>
       {!lista && <span>Carregando…</span>}
+      {porPlataforma && (
+        <div style={{ display: 'flex', gap: 16, justifyContent: 'flex-end', padding: '0 0 6px' }}>
+          {plats.map((p) => <span key={p.k} style={{ width: 72, textAlign: 'center', fontSize: 14, fontWeight: 700, color: CINZA }}>{p.nome}</span>)}
+        </div>
+      )}
       {ordenada.map((r) => (
-        <div key={r.key} style={{ display: 'flex', alignItems: 'center', gap: 16, padding: '14px 0', borderTop: '1px solid #F0EFEF' }}>
-          <span style={{ flex: 1, minWidth: 0 }}>
+        <div key={r.key} style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 16, padding: '14px 0', borderTop: '1px solid #F0EFEF' }}>
+          <span style={{ flex: '1 1 260px', minWidth: 0 }}>
             <span style={{ display: 'block', fontWeight: 700, fontSize: 17 }}>{r.descricao || r.key}</span>
             <span style={{ display: 'block', fontSize: 14, color: CINZA, marginTop: 2 }}>{EXPLICA[r.key] || ''}</span>
           </span>
-          <button role="switch" aria-checked={r.enabled} aria-label={r.descricao || r.key} disabled={salvando === r.key} onClick={() => trocar(r)}
-            style={{ flex: 'none', width: 56, height: 32, borderRadius: 99, border: 0, padding: 3, background: r.enabled ? VERDE : '#B5B1B1', display: 'flex', justifyContent: r.enabled ? 'flex-end' : 'flex-start', opacity: salvando === r.key ? 0.5 : 1 }}>
-            <span style={{ width: 26, height: 26, borderRadius: 99, background: '#FFFFFF', display: 'block' }} />
-          </button>
-          <span style={{ width: 80, fontSize: 14, fontWeight: 700, color: r.enabled ? VERDE : CINZA }}>{r.enabled ? 'Ligado' : 'Desligado'}</span>
+          <span style={{ display: 'flex', gap: 16, marginLeft: 'auto' }}>
+            {plats.map((p) => {
+              const on = valorEm(r, p.k);
+              const ocupado = salvando === r.key + ':' + p.k;
+              return (
+                <span key={p.k} style={{ width: 72, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 }}>
+                  <button role="switch" aria-checked={on} aria-label={`${r.descricao || r.key} no ${p.nome}`} disabled={!!salvando} onClick={() => trocar(r, p.k)}
+                    style={{ width: 56, height: 32, borderRadius: 99, border: 0, padding: 3, background: on ? VERDE : '#B5B1B1', display: 'flex', justifyContent: on ? 'flex-end' : 'flex-start', opacity: ocupado ? 0.5 : 1 }}>
+                    <span style={{ width: 26, height: 26, borderRadius: 99, background: '#FFFFFF', display: 'block' }} />
+                  </button>
+                  <span style={{ fontSize: 13, fontWeight: 700, color: on ? VERDE : CINZA }}>{on ? 'Ligado' : 'Desligado'}</span>
+                </span>
+              );
+            })}
+          </span>
         </div>
       ))}
       {aviso && <span role="status" style={{ fontSize: 15, fontWeight: 600, marginTop: 8 }}>{aviso}</span>}

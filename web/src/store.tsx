@@ -79,9 +79,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   // Chaves de função (liga e desliga sem mexer no código)
   useEffect(() => {
-    supabase.from('feature_flags').select('key, enabled').then(({ data }) => {
+    // Cada chave tem valor por plataforma; o site usa a coluna "web" (e "enabled" se ela ainda não existir)
+    supabase.from('feature_flags').select('*').then(({ data }) => {
       if (data) {
-        const f = Object.fromEntries(data.map((x) => [x.key, x.enabled]));
+        const f = Object.fromEntries((data as { key: string; enabled: boolean; web?: boolean | null }[]).map((x) => [x.key, x.web ?? x.enabled]));
         setFlags(f);
         try { localStorage.setItem(CHAVE_FLAGS, JSON.stringify(f)); } catch { /* */ }
       }
