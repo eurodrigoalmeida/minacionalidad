@@ -120,27 +120,34 @@ export function AdminApp({ email, sair, foto = '', nome = '' }: { email: string;
 
   const badge = (k: Secao) => (k === 'leads' ? resumo.dados?.leads_novos : k === 'pessoas' ? resumo.dados?.usuarios : null) || null;
   const item = (k: Secao) => (
-    <button key={k} className="nav" onClick={() => ir(k)} aria-current={secao === k ? 'page' : undefined}>
-      {ICONES[k]}<span style={{ flex: 1 }}>{ROTULOS[k]}</span>
-      {badge(k) && <span style={{ fontSize: 12, fontWeight: 700, background: k === 'leads' ? AMARELO : 'rgba(255,255,255,.18)', color: k === 'leads' ? VINHO : 'inherit', borderRadius: 99, padding: '2px 9px' }}>{badge(k)}</span>}
+    <button key={k} className="topo-item adm-item" onClick={() => ir(k)} aria-current={secao === k ? 'page' : undefined}>
+      {ICONES[k]}<span>{ROTULOS[k]}</span>
+      {badge(k) && <span className="topo-badge" style={k === 'leads' ? undefined : { background: '#F2E3EB' }}>{badge(k)}</span>}
     </button>
   );
   const hora = new Intl.DateTimeFormat('pt-BR', { timeZone: 'Europe/Madrid', hour: '2-digit', minute: '2-digit' }).format(atualizado);
 
   return (
-    <div className="shell shell-lado">
-      <nav className="menu" aria-label="Menu do painel">
-        <span style={{ padding: '0 8px 6px', display: 'flex', alignItems: 'center', gap: 10 }}><Icone s={40} /><NomeMarca size={21} color="#FFFFFF" /></span>
-        <span style={{ padding: '0 8px 20px', fontSize: 13, fontWeight: 700, letterSpacing: 1, color: '#E7C9D8' }}>PAINEL DE ADMINISTRAÇÃO</span>
-        {SECOES.map(item)}
-        <div style={{ marginTop: 'auto', padding: '18px 8px 0', display: 'flex', flexDirection: 'column', gap: 10, borderTop: '1px solid rgba(255,255,255,0.18)' }}>
-          <span style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
-            <Avatar foto={foto} nome={nome || email} s={36} fundo="#FFFFFF" cor={VINHO} fonte={16} />
-            <span style={{ fontSize: 13, color: '#E7C9D8', overflowWrap: 'anywhere', minWidth: 0 }}>{email}</span>
+    <div className="shell">
+      <header className="topo">
+        <div className="topo-dentro">
+          <button className="topo-marca" onClick={() => ir('geral')} aria-label="Visão geral"><Bandeira h={26} /><NomeMarca size={20} /></button>
+          <span style={{ fontSize: 12, fontWeight: 800, letterSpacing: 1, color: VINHO, background: '#F2E3EB', borderRadius: 99, padding: '6px 12px', flex: 'none' }}>PAINEL</span>
+          <span style={{ flex: 1 }} />
+          <span className="adm-hora" style={{ fontSize: 14, color: CINZA, whiteSpace: 'nowrap' }}>Atualizado às {hora}</span>
+          <button className="btn btn-line" onClick={recarregar} style={{ height: 40, fontSize: 14, flex: 'none' }}>Atualizar</button>
+          <span className="topo-conta" style={{ cursor: 'default' }}>
+            <span className="topo-aro"><Avatar foto={foto} nome={nome || email} s={38} fundo={VINHO} cor="#FFFFFF" fonte={17} /></span>
+            <span className="topo-conta-txt"><strong>{(nome || email).split(/[ @]/)[0]}</strong><span>Administrador</span></span>
           </span>
-          <button onClick={sair} style={{ alignSelf: 'flex-start', border: '1px solid rgba(255,255,255,.4)', background: 'transparent', color: '#FFFFFF', borderRadius: 10, height: 38, padding: '0 14px', fontWeight: 600, fontSize: 14 }}>Sair</button>
+          <button onClick={sair} style={{ flex: 'none', border: '1px solid #B5B1B1', background: '#FFFFFF', color: VINHO, borderRadius: 99, height: 44, padding: '0 18px', fontWeight: 700, fontSize: 15 }}>Sair</button>
         </div>
-      </nav>
+        <div className="topo-dentro adm-secoes">
+          <nav className="topo-nav" aria-label="Menu do painel" style={{ justifyContent: 'flex-start' }}>
+            {SECOES.map(item)}
+          </nav>
+        </div>
+      </header>
       <header className="topo-mobile">
         <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}><Bandeira h={24} /><NomeMarca size={18} /><span style={{ fontSize: 12, fontWeight: 700, color: CINZA, marginLeft: 4 }}>PAINEL</span></span>
         <button onClick={sair} style={{ border: '1px solid #B5B1B1', background: '#FFFFFF', color: VINHO, borderRadius: 10, height: 36, padding: '0 12px', fontWeight: 600, fontSize: 14 }}>Sair</button>
@@ -166,10 +173,10 @@ export function AdminApp({ email, sair, foto = '', nome = '' }: { email: string;
         </div>
       )}
       <main className="conteudo">
-        <div className="miolo" style={{ maxWidth: 1280 }}>
+        <div className="miolo">
           <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap' }}>
             <Titulo sub={SUBS[secao]}>{ROTULOS[secao]}</Titulo>
-            <span style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 14, color: CINZA }}>
+            <span className="adm-so-cel" style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 14, color: CINZA }}>
               Atualizado às {hora}
               <button className="btn btn-line" onClick={recarregar} style={{ height: 40, fontSize: 14 }}>Atualizar</button>
             </span>
