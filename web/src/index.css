@@ -45,16 +45,27 @@ input{font-family:inherit}
 .topo-item:hover{background:#F2E3EB}
 .topo-item[aria-current="page"]{background:#65103B;color:#FFFFFF}
 .topo-badge{font-size:12px;font-weight:800;background:#FEBE10;color:#65103B;border-radius:99px;padding:1px 8px;line-height:1.4}
-.topo-conta{width:44px;height:44px;border-radius:99px;border:2px solid transparent;padding:0;background:transparent;flex:none;display:flex;align-items:center;justify-content:center}
-.topo-conta[aria-current="page"]{border-color:#ED1C2A}
+.topo-conta{flex:none;display:flex;align-items:center;gap:10px;height:52px;padding:0 16px 0 5px;border:1px solid #EDE6E9;border-radius:99px;background:#FFFFFF;color:#65103B;text-align:left}
+.topo-conta:hover{background:#F2E3EB}
+.topo-conta[aria-current="page"]{border-color:#65103B;background:#F2E3EB}
+.topo-aro{display:flex;border-radius:99px;padding:2px;box-shadow:0 0 0 2px #ED1C2A}
+.topo-conta-txt{display:flex;flex-direction:column;line-height:1.15}
+.topo-conta-txt strong{font-size:15px}
+.topo-conta-txt span{font-size:13px;color:#4A4344}
 .topo-ajuda{flex:none;height:44px;padding:0 20px;border:0;border-radius:99px;background:#FEBE10;color:#65103B;font-size:16px;font-weight:800;white-space:nowrap}
 .lift{transition:transform .15s ease,box-shadow .15s ease}
 .lift:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 10px 24px rgba(101,16,59,.14)}
 .conteudo{flex:1;min-width:0;padding:36px 32px 56px}
 .miolo{max-width:1176px;margin:0 auto;display:flex;flex-direction:column;gap:28px}
 .rodape-web{display:flex;align-items:center;gap:24px;max-width:1240px;width:100%;margin:0 auto;padding:22px 32px 32px;border-top:1px solid #EDE8E1}
-@media (max-width:1180px){.topo-dentro{padding:0 18px;gap:12px}.topo-item{padding:0 10px;font-size:15px}.topo-marca .gs{display:none}}
+@media (max-width:1180px){.topo-conta-txt{display:none}.topo-dentro{padding:0 18px;gap:12px}.topo-item{padding:0 10px;font-size:15px}.topo-marca .gs{display:none}}
 .ajuda-mobile{display:none}
+/* Painel admin: continua com o menu vinho lateral */
+.shell-lado{flex-direction:row}
+.menu{flex:0 0 264px;background:#65103B;color:#FFFFFF;padding:28px 16px;display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh;overflow-y:auto}
+.nav{display:flex;align-items:center;gap:12px;height:50px;padding:0 14px;border:0;border-radius:12px;text-align:left;font-size:17px;font-weight:600;background:transparent;color:#FFFFFF;flex:none}
+.nav:hover{background:rgba(255,255,255,.10)}
+.nav[aria-current="page"]{background:#FFFFFF;color:#65103B}
 .topo-mobile,.abas{display:none}
 
 .toast{position:fixed;right:24px;top:24px;width:380px;max-width:calc(100% - 48px);background:#65103B;color:#FFFFFF;border-radius:14px;padding:16px 18px;font-size:17px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.2);z-index:60}
@@ -63,7 +74,8 @@ input{font-family:inherit}
 /* Celular e telas estreitas */
 @media (max-width:860px){
   .shell{flex-direction:column}
-  .topo,.rodape-web{display:none}
+  .topo,.rodape-web,.menu{display:none}
+  .shell-lado{flex-direction:column}
   .topo-mobile{display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:20;background:#FAF7F2;padding:10px 16px;border-bottom:1px solid #EDE8E1}
   .abas{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;background:#65103B;padding:6px 4px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -6px 20px rgba(0,0,0,.12)}
   .aba{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:56px;border:0;border-radius:12px;background:transparent;color:#E7C9D8;font-size:12px;font-weight:600}

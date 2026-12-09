@@ -128,7 +128,7 @@ export function AdminApp({ email, sair, foto = '', nome = '' }: { email: string;
   const hora = new Intl.DateTimeFormat('pt-BR', { timeZone: 'Europe/Madrid', hour: '2-digit', minute: '2-digit' }).format(atualizado);
 
   return (
-    <div className="shell">
+    <div className="shell shell-lado">
       <nav className="menu" aria-label="Menu do painel">
         <span style={{ padding: '0 8px 6px', display: 'flex', alignItems: 'center', gap: 10 }}><Icone s={40} /><NomeMarca size={21} color="#FFFFFF" /></span>
         <span style={{ padding: '0 8px 20px', fontSize: 13, fontWeight: 700, letterSpacing: 1, color: '#E7C9D8' }}>PAINEL DE ADMINISTRAÇÃO</span>
