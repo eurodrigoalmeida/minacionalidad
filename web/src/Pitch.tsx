@@ -27,9 +27,9 @@ export function AjudaResultado({ prova, abrir }: { prova: boolean; abrir: () => 
   if (!ligado(flags, 'ajuda')) return null;
   const [ti, su, cta]: Chave[] = prova ? ['pProvaT', 'pProvaS', 'pProvaC'] : ['pEstT', 'pEstS', 'pEstC'];
   return (
-    <div style={{ background: '#65103B', color: '#FFFFFF', borderRadius: 22, padding: '22px 24px', display: 'flex', flexDirection: 'column', gap: 12 }}>
+    <div style={{ background: '#FFF4D2', color: '#65103B', borderRadius: 22, padding: '22px 24px', display: 'flex', flexDirection: 'column', gap: 12 }}>
       <div className="gs" style={{ fontWeight: 700, fontSize: 22, lineHeight: 1.25 }}>{t(ti)}</div>
-      <div style={{ fontSize: 16, color: '#F2E3EB', lineHeight: 1.5 }}>{t(su)}</div>
+      <div style={{ fontSize: 16, color: '#4A4344', lineHeight: 1.5 }}>{t(su)}</div>
       <button className="lift" onClick={abrir} style={{ height: 54, border: 0, borderRadius: 14, background: '#FEBE10', color: '#65103B', fontWeight: 800, fontSize: 17 }}>{t(cta)}</button>
     </div>
   );
