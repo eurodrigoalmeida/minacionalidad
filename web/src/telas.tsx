@@ -47,7 +47,7 @@ function Atalho({ onClick, fundo, cor, borda, icFundo, icCor, d, titulo, sub }: 
   onClick: () => void; fundo: string; cor: string; borda?: string; icFundo: string; icCor: string; d: string; titulo: string; sub: string;
 }) {
   return (
-    <button className="card-btn" onClick={onClick} style={{ textAlign: 'left', border: borda || 0, borderRadius: 22, background: fundo, color: cor, padding: 16, minHeight: 156, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 10 }}>
+    <button className="card-btn" onClick={onClick} style={{ textAlign: 'left', border: borda || 0, borderRadius: 22, background: fundo, color: cor, padding: 16, minHeight: 156, display: 'flex', flexDirection: 'column', justifyContent: 'flex-start', gap: 10 }}>
       <span style={{ width: 52, height: 52, borderRadius: 99, background: icFundo, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke={icCor} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg></span>
       <span><span style={{ display: 'block', fontSize: 19, fontWeight: 800, lineHeight: 1.2 }}>{titulo}</span><span style={{ display: 'block', fontSize: 14, marginTop: 3, opacity: 0.9, lineHeight: 1.3 }}>{sub}</span></span>
     </button>
