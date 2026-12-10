@@ -1,11 +1,13 @@
 // Lembrete diário dos apps. O pg_cron chama uma vez por dia (header x-cron com a senha do Vault).
-// Pega quem ainda não bateu a meta (função alvos_lembrete) e manda a PERGUNTA DO DIA pelo Firebase Cloud Messaging (API v1).
+// Pega quem ainda não bateu a meta (função alvos_lembrete) e manda a PERGUNTA DO DIA: Android pelo Firebase Cloud Messaging
+// (API v1) e iPhone direto pela Apple (APNs, ver ../_shared/apns.ts).
 // A pergunta do dia segue a mesma regra do site e do app (datas especiais em dia.json, senão rodízio pelas 300).
 // dia.json é gerado por web/scripts/exportar-dia.mjs (um teste do site avisa se ficar diferente).
 // Segredo: FCM_CONTA_SERVICO = o JSON inteiro da chave da conta de serviço do Firebase.
 // Teste sem enviar nada: POST com {"simular": true} (mesmo header) devolve as mensagens que sairiam.
 import { createClient } from "npm:@supabase/supabase-js@2";
 import dia from "./dia.json" with { type: "json" };
+import { apnsConfigurado, enviarApns, tokenApns } from "../_shared/apns.ts";
 
 type Alvo = { token: string; plataforma: string; idioma: string; nome: string; meta: number; feitas_hoje: number; dias_seguidos: number };
 type Lang = "pt" | "es" | "en";
@@ -91,35 +93,51 @@ Deno.serve(async (req) => {
   if (simular) return json({ total: lista.length, mensagens: lista.map((a) => ({ idioma: a.idioma, ...mensagem(a, hoje) })) });
   if (lista.length === 0) return json({ enviados: 0 });
 
-  const bruto = Deno.env.get("FCM_CONTA_SERVICO");
-  if (!bruto) return json({ error: "config" }, 500);
-  const conta = JSON.parse(bruto);
-  const acesso = await tokenGoogle(conta);
-  const url = `https://fcm.googleapis.com/v1/projects/${conta.project_id}/messages:send`;
+  const android = lista.filter((a) => a.plataforma !== "ios");
+  const iphone = apnsConfigurado() ? lista.filter((a) => a.plataforma === "ios") : [];
 
   let enviados = 0;
   const mortos: string[] = [];
-  // Em lotes pequenos para não estourar o tempo da função
-  for (let i = 0; i < lista.length; i += 20) {
-    await Promise.all(lista.slice(i, i + 20).map(async (a) => {
-      const m = mensagem(a, hoje);
-      const r = await fetch(url, {
-        method: "POST",
-        headers: { Authorization: `Bearer ${acesso}`, "Content-Type": "application/json" },
-        body: JSON.stringify({
-          message: {
-            token: a.token,
-            notification: m,
-            data: { abrir: "dia" },
-            android: { priority: "normal", notification: { channel_id: "lembretes", color: "#ED1C2A" } },
-            apns: { payload: { aps: { sound: "default" } } },
-          },
-        }),
-      });
-      if (r.ok) { enviados++; return; }
-      const t = await r.text();
-      if (r.status === 404 || t.includes("UNREGISTERED")) mortos.push(a.token);
-    }));
+
+  if (android.length) {
+    const bruto = Deno.env.get("FCM_CONTA_SERVICO");
+    if (!bruto) return json({ error: "config" }, 500);
+    const conta = JSON.parse(bruto);
+    const acesso = await tokenGoogle(conta);
+    const url = `https://fcm.googleapis.com/v1/projects/${conta.project_id}/messages:send`;
+    // Em lotes pequenos para não estourar o tempo da função
+    for (let i = 0; i < android.length; i += 20) {
+      await Promise.all(android.slice(i, i + 20).map(async (a) => {
+        const m = mensagem(a, hoje);
+        const r = await fetch(url, {
+          method: "POST",
+          headers: { Authorization: `Bearer ${acesso}`, "Content-Type": "application/json" },
+          body: JSON.stringify({
+            message: {
+              token: a.token,
+              notification: m,
+              data: { abrir: "dia" },
+              android: { priority: "normal", notification: { channel_id: "lembretes", color: "#ED1C2A" } },
+              apns: { payload: { aps: { sound: "default" } } },
+            },
+          }),
+        });
+        if (r.ok) { enviados++; return; }
+        const t = await r.text();
+        if (r.status === 404 || t.includes("UNREGISTERED")) mortos.push(a.token);
+      }));
+    }
+  }
+
+  if (iphone.length) {
+    const jwt = await tokenApns();
+    for (let i = 0; i < iphone.length; i += 20) {
+      await Promise.all(iphone.slice(i, i + 20).map(async (a) => {
+        const r = await enviarApns(jwt, a.token, mensagem(a, hoje), "dia");
+        if (r === "ok") enviados++;
+        else if (r === "morto") mortos.push(a.token);
+      }));
+    }
   }
   if (mortos.length) await admin.rpc("apagar_push", { p_tokens: mortos });
   return json({ enviados, removidos: mortos.length, total: lista.length });

@@ -3,6 +3,7 @@
 // Cada celular recebe no idioma da pessoa (pt/es/en); se faltar o texto naquele idioma, vai em espanhol.
 // Segredo: FCM_CONTA_SERVICO (o mesmo do lembrete-diario).
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { apnsConfigurado, enviarApns, tokenApns } from "../_shared/apns.ts";
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -14,7 +15,7 @@ const json = (body: unknown, status = 200) =>
 
 type Lang = "pt" | "es" | "en";
 type Textos = Record<Lang, { titulo?: string; texto?: string }>;
-type Alvo = { token: string; idioma: string };
+type Alvo = { token: string; idioma: string; plataforma?: string };
 const PUBLICOS = ["todos", "nao_estudou_hoje", "teste"];
 
 const b64url = (b: ArrayBuffer | Uint8Array | string) => {
@@ -69,7 +70,7 @@ Deno.serve(async (req) => {
   const publico = PUBLICOS.includes(String(b.publico)) ? String(b.publico) : "todos";
 
   // Quem recebe
-  let q = admin.from("push_tokens").select("token,idioma,user_id");
+  let q = admin.from("push_tokens").select("token,idioma,user_id,plataforma");
   if (publico === "teste") q = q.eq("user_id", eu.user?.id ?? "");
   const { data: lista, error } = await q;
   if (error) return json({ error: "banco" }, 500);
@@ -102,29 +103,48 @@ Deno.serve(async (req) => {
   if (!textoPara(textos, "es")) return json({ error: "sem_texto" }, 400);
   if (!alvos.length) return json({ enviados: 0, total: 0 });
 
-  const bruto = Deno.env.get("FCM_CONTA_SERVICO");
-  if (!bruto) return json({ error: "sem_chave" }, 500);
-  const conta = JSON.parse(bruto);
-  const acesso = await tokenGoogle(conta);
-  const fcm = `https://fcm.googleapis.com/v1/projects/${conta.project_id}/messages:send`;
+  const android = alvos.filter((a) => a.plataforma !== "ios");
+  const iphone = apnsConfigurado() ? alvos.filter((a) => a.plataforma === "ios") : [];
 
   let enviados = 0;
   const mortos: string[] = [];
-  for (let i = 0; i < alvos.length; i += 20) {
-    await Promise.all(alvos.slice(i, i + 20).map(async (a) => {
-      const m = textoPara(textos, a.idioma);
-      if (!m) return;
-      const r = await fetch(fcm, {
-        method: "POST",
-        headers: { Authorization: `Bearer ${acesso}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ message: { token: a.token, notification: m,
-          android: { priority: "high", notification: { channel_id: "lembretes", color: "#ED1C2A" } },
-          apns: { payload: { aps: { sound: "default" } } } } }),
-      });
-      if (r.ok) { enviados++; return; }
-      const t = await r.text();
-      if (r.status === 404 || t.includes("UNREGISTERED")) mortos.push(a.token);
-    }));
+
+  if (android.length) {
+    const bruto = Deno.env.get("FCM_CONTA_SERVICO");
+    if (!bruto) return json({ error: "sem_chave" }, 500);
+    const conta = JSON.parse(bruto);
+    const acesso = await tokenGoogle(conta);
+    const fcm = `https://fcm.googleapis.com/v1/projects/${conta.project_id}/messages:send`;
+    for (let i = 0; i < android.length; i += 20) {
+      await Promise.all(android.slice(i, i + 20).map(async (a) => {
+        const m = textoPara(textos, a.idioma);
+        if (!m) return;
+        const r = await fetch(fcm, {
+          method: "POST",
+          headers: { Authorization: `Bearer ${acesso}`, "Content-Type": "application/json" },
+          body: JSON.stringify({ message: { token: a.token, notification: m,
+            android: { priority: "high", notification: { channel_id: "lembretes", color: "#ED1C2A" } },
+            apns: { payload: { aps: { sound: "default" } } } } }),
+        });
+        if (r.ok) { enviados++; return; }
+        const t = await r.text();
+        if (r.status === 404 || t.includes("UNREGISTERED")) mortos.push(a.token);
+      }));
+    }
+  }
+
+  // iPhone: direto pela Apple (só depois que os segredos APNS_* existirem)
+  if (iphone.length) {
+    const jwt = await tokenApns();
+    for (let i = 0; i < iphone.length; i += 20) {
+      await Promise.all(iphone.slice(i, i + 20).map(async (a) => {
+        const m = textoPara(textos, a.idioma);
+        if (!m) return;
+        const r = await enviarApns(jwt, a.token, m);
+        if (r === "ok") enviados++;
+        else if (r === "morto") mortos.push(a.token);
+      }));
+    }
   }
   if (mortos.length) await admin.rpc("apagar_push", { p_tokens: mortos });
   await admin.from("push_envios").insert({ por: eu.user?.id ?? null, publico, textos, total: alvos.length, enviados });
