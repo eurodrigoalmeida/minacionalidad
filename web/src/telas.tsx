@@ -92,7 +92,7 @@ export function Inicio({ a }: { a: Acoes }) {
   const rotuloEstudar = feitas === 0 ? t_('mComecar') : feitas >= meta ? t_('mMetaOk') : t_('mContinuar');
   const comEvolucao = ligado(flags, 'evolucao');
   const abrirNota = comEvolucao && !vazio ? () => a.ir('evolucao') : comProva ? a.prova : a.estudar;
-  const branco = { background: '#FFFFFF', borderRadius: 20, boxShadow: '0 2px 10px rgba(101,16,59,0.06)' } as const;
+  const branco = { background: '#FFFFFF', borderRadius: 20, border: '2px solid #E2E0E0' } as const;
 
   return (
     <>
@@ -141,7 +141,7 @@ export function Inicio({ a }: { a: Acoes }) {
         <button onClick={a.dia} className="btn" style={{ border: '2px solid #65103B', background: '#FFFFFF', color: '#65103B' }}>{tx.responder}</button>
       </div>
 
-      <button className="card-btn" onClick={() => a.ir('conta')} style={{ ...branco, textAlign: 'left', border: 0, padding: 16, display: 'flex', gap: 14, alignItems: 'center', color: '#65103B' }}>
+      <button className="card-btn" onClick={() => a.ir('conta')} style={{ ...branco, textAlign: 'left', padding: 16, display: 'flex', gap: 14, alignItems: 'center', color: '#65103B' }}>
         <Tile d={ic.agenda} fundo="#E6EEF8" cor="#1E4F8F" />
         <span style={{ flex: 1, minWidth: 0 }}><span style={{ display: 'block', fontSize: 18, fontWeight: 700 }}>{pv.titulo}</span><span style={{ display: 'block', fontSize: 15, color: '#4A4344', marginTop: 2 }}>{pv.sub}</span></span>
         <Seta />
