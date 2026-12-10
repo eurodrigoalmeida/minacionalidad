@@ -55,6 +55,7 @@ function Atalho({ onClick, fundo, cor, borda, icFundo, icCor, d, titulo, sub }: 
 }
 
 const ic = {
+  fogo: 'M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z',
   livro: 'M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 19V5',
   relogio: 'M12 5a8 8 0 1 0 0 16a8 8 0 1 0 0-16zM12 9v4l2 2M9 2h6',
   grade: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
@@ -102,15 +103,15 @@ export function Inicio({ a }: { a: Acoes }) {
       </div>
 
       {ligado(flags, 'estudar') && (
-        <div style={{ ...branco, padding: 18, display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <div style={{ background: '#ED1C2A', borderRadius: 20, padding: 18, display: 'flex', flexDirection: 'column', gap: 12 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
-            <span style={{ fontSize: 14, fontWeight: 700, letterSpacing: 0.5, color: '#ED1C2A' }}>{t_('mMetaHoje')}</span>
-            {seguidos > 0 && <span style={{ fontSize: 14, color: '#4A4344', whiteSpace: 'nowrap' }}>{seguidos} {t_('stDias')} 🔥</span>}
+            <span style={{ fontSize: 14, fontWeight: 700, letterSpacing: 0.5, color: '#FFFFFF' }}>{t_('mMetaHoje')}</span>
+            {seguidos > 0 && <span style={{ fontSize: 14, fontWeight: 600, color: '#FFFFFF', whiteSpace: 'nowrap', display: 'inline-flex', alignItems: 'center', gap: 4 }}>{seguidos} {t_('stDias')}<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={ic.fogo} /></svg></span>}
           </div>
-          <div style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: 40, fontWeight: 700, lineHeight: 1, color: '#65103B' }}>{feitas}<span style={{ fontSize: 20, color: '#4A4344' }}> {t_('mMetaDe', { n: meta })}</span></div>
-          <span role="progressbar" aria-valuemin={0} aria-valuemax={meta} aria-valuenow={Math.min(feitas, meta)} style={{ display: 'block', height: 14, background: '#F0EFEF', borderRadius: 99 }}><span style={{ display: 'block', height: '100%', borderRadius: 99, background: '#ED1C2A', width: `${pct}%` }} /></span>
-          <button onClick={a.estudar} className="btn" style={{ height: 58, background: '#ED1C2A', color: '#FFFFFF', fontSize: 19, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, boxShadow: '0 8px 20px rgba(237,28,42,0.25)' }}>
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={ic.livro} /></svg>{rotuloEstudar}
+          <div style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: 40, fontWeight: 700, lineHeight: 1, color: '#FFFFFF' }}>{feitas}<span style={{ fontSize: 20, color: '#FFFFFF' }}> {t_('mMetaDe', { n: meta })}</span></div>
+          <span role="progressbar" aria-valuemin={0} aria-valuemax={meta} aria-valuenow={Math.min(feitas, meta)} style={{ display: 'block', height: 14, background: 'rgba(255,255,255,0.3)', borderRadius: 99 }}><span style={{ display: 'block', height: '100%', borderRadius: 99, background: '#FEBE10', width: `${pct}%` }} /></span>
+          <button onClick={a.estudar} className="btn" style={{ height: 58, background: '#FFFFFF', color: '#ED1C2A', fontSize: 19, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10 }}>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ED1C2A" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={ic.livro} /></svg>{rotuloEstudar}
           </button>
         </div>
       )}
