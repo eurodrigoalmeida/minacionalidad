@@ -4,7 +4,7 @@
 import { useState } from 'react';
 import { ligado, useApp, useT } from './store';
 import { TX } from './textos';
-import { EXP, L, NOTA_PASSA, QS, calcular, hojeMadrid, notaDaProva, perguntaDoDia, semanaEDias } from './logic';
+import { EXP, L, NOTA_PASSA, QS, calcular, hojeMadrid, notaDaProva, perguntaDoDia, motivoDoDia, semanaEDias } from './logic';
 import { ComNegrito, IconeAssunto } from './ui';
 import { AjudaInicio } from './Pitch';
 import { textoProva, TN, type Acoes } from './telas';
@@ -43,6 +43,7 @@ export function InicioWeb({ a }: { a: Acoes }) {
 
   // Pergunta do dia, respondida aqui mesmo (fica marcada até amanhã)
   const dia = perguntaDoDia();
+  const motivo = motivoDoDia(lang);
   const [resp, setResp] = useState<number | null>(lerDia);
   const respondeu = resp != null;
   const acertouDia = resp === dia[3];
@@ -122,6 +123,7 @@ export function InicioWeb({ a }: { a: Acoes }) {
         <section aria-label={t_('perguntaDia')} style={{ background: '#FFFFFF', borderRadius: 28, padding: 30, display: 'flex', flexDirection: 'column', gap: 18 }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
             <span style={{ fontSize: 14, fontWeight: 800, letterSpacing: 0.6, color: '#8a6400', background: '#FFF4D2', padding: '6px 12px', borderRadius: 99 }}>{tx.dia}</span>
+            {motivo && <span style={{ fontSize: 15, color: '#4A4344', textAlign: 'right' }}>{motivo}</span>}
           </div>
           <h2 lang="es" style={{ fontFamily: 'Inter, system-ui, sans-serif', fontSize: 26, lineHeight: 1.3, fontWeight: 700 }}>{dia[1]}</h2>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
