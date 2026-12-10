@@ -1,8 +1,11 @@
 // Lembrete diário dos apps. O pg_cron chama uma vez por dia (header x-cron com a senha do Vault).
-// Pega quem ainda não bateu a meta (função alvos_lembrete) e manda pelo Firebase Cloud Messaging (API v1).
+// Pega quem ainda não bateu a meta (função alvos_lembrete) e manda a PERGUNTA DO DIA pelo Firebase Cloud Messaging (API v1).
+// A pergunta do dia segue a mesma regra do site e do app (datas especiais em dia.json, senão rodízio pelas 300).
+// dia.json é gerado por web/scripts/exportar-dia.mjs (um teste do site avisa se ficar diferente).
 // Segredo: FCM_CONTA_SERVICO = o JSON inteiro da chave da conta de serviço do Firebase.
 // Teste sem enviar nada: POST com {"simular": true} (mesmo header) devolve as mensagens que sairiam.
 import { createClient } from "npm:@supabase/supabase-js@2";
+import dia from "./dia.json" with { type: "json" };
 
 type Alvo = { token: string; plataforma: string; idioma: string; nome: string; meta: number; feitas_hoje: number; dias_seguidos: number };
 type Lang = "pt" | "es" | "en";
@@ -10,33 +13,33 @@ type Lang = "pt" | "es" | "en";
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
 
+// ---------- Pergunta do dia ----------
+type Especial = { id: number; pt: string; es: string; en: string };
+const PERGUNTAS = dia.perguntas as [number, string][];
+const DATAS = dia.datas as Record<string, Especial>;
+
+export function hojeMadrid(agora = new Date()) {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Madrid" }).format(agora);
+}
+
+export function perguntaDoDia(hoje = hojeMadrid()): { id: number; texto: string; motivo?: Especial } {
+  const e = DATAS[hoje.slice(5, 10)];
+  const q = e && PERGUNTAS.find((p) => p[0] === e.id);
+  if (e && q) return { id: q[0], texto: q[1], motivo: e };
+  const n = Math.floor(Date.parse(hoje) / 86400000);
+  const r = PERGUNTAS[n % PERGUNTAS.length];
+  return { id: r[0], texto: r[1] };
+}
+
 // ---------- Textos ----------
-// Sem nada hoje e com sequência: proteger a sequência. Sem nada hoje: meta do dia. Começou: quanto falta.
-export function mensagem(a: Alvo): { title: string; body: string } {
+// Título: "Pergunta do dia" (ou o motivo da data especial). Texto: a pergunta, sempre em espanhol.
+export function mensagem(a: Alvo, hoje = hojeMadrid()): { title: string; body: string } {
   const l: Lang = (["pt", "es", "en"].includes(a.idioma) ? a.idioma : "es") as Lang;
-  const nome = (a.nome || "").trim().split(/\s+/)[0] ?? "";
-  const ola = nome ? `¡Hola, ${nome}!` : "¡Hola!";
-  const falta = Math.max(1, a.meta - a.feitas_hoje);
-  if (a.feitas_hoje === 0 && a.dias_seguidos >= 2) {
-    const n = a.dias_seguidos;
-    return {
-      pt: { title: `🔥 ${n} dias seguidos`, body: `${ola} Não perca sua sequência: responda algumas perguntas hoje.` },
-      es: { title: `🔥 ${n} días seguidos`, body: `${ola} No pierdas tu racha: responde unas preguntas hoy.` },
-      en: { title: `🔥 ${n} days in a row`, body: `${ola} Keep your streak going: answer a few questions today.` },
-    }[l];
-  }
-  if (a.feitas_hoje === 0) {
-    return {
-      pt: { title: `${ola}`, body: `Sua meta de hoje: ${a.meta} perguntas. Leva poucos minutos.` },
-      es: { title: `${ola}`, body: `Tu meta de hoy: ${a.meta} preguntas. Son pocos minutos.` },
-      en: { title: `${ola}`, body: `Today's goal: ${a.meta} questions. It only takes a few minutes.` },
-    }[l];
-  }
-  return {
-    pt: { title: `Falta${falta === 1 ? "" : "m"} ${falta} pergunta${falta === 1 ? "" : "s"}`, body: `Você já fez ${a.feitas_hoje} de ${a.meta} hoje. Termine a meta do dia!` },
-    es: { title: `Te falta${falta === 1 ? "" : "n"} ${falta} pregunta${falta === 1 ? "" : "s"}`, body: `Ya hiciste ${a.feitas_hoje} de ${a.meta} hoy. ¡Termina la meta del día!` },
-    en: { title: `${falta} question${falta === 1 ? "" : "s"} to go`, body: `You've done ${a.feitas_hoje} of ${a.meta} today. Finish your daily goal!` },
-  }[l];
+  const d = perguntaDoDia(hoje);
+  const titulo = d.motivo
+    ? `🗓️ ${d.motivo[l]}`
+    : { pt: "⭐ Pergunta do dia", es: "⭐ Pregunta del día", en: "⭐ Question of the day" }[l];
+  return { title: titulo, body: d.texto };
 }
 
 // ---------- Token do Google (conta de serviço, JWT RS256) ----------
@@ -84,7 +87,8 @@ Deno.serve(async (req) => {
   const { data: alvos, error } = await admin.rpc("alvos_lembrete");
   if (error) return json({ error: "alvos" }, 500);
   const lista = (alvos ?? []) as Alvo[];
-  if (simular) return json({ total: lista.length, mensagens: lista.map((a) => ({ idioma: a.idioma, ...mensagem(a) })) });
+  const hoje = hojeMadrid();
+  if (simular) return json({ total: lista.length, mensagens: lista.map((a) => ({ idioma: a.idioma, ...mensagem(a, hoje) })) });
   if (lista.length === 0) return json({ enviados: 0 });
 
   const bruto = Deno.env.get("FCM_CONTA_SERVICO");
@@ -98,7 +102,7 @@ Deno.serve(async (req) => {
   // Em lotes pequenos para não estourar o tempo da função
   for (let i = 0; i < lista.length; i += 20) {
     await Promise.all(lista.slice(i, i + 20).map(async (a) => {
-      const m = mensagem(a);
+      const m = mensagem(a, hoje);
       const r = await fetch(url, {
         method: "POST",
         headers: { Authorization: `Bearer ${acesso}`, "Content-Type": "application/json" },
@@ -106,6 +110,7 @@ Deno.serve(async (req) => {
           message: {
             token: a.token,
             notification: m,
+            data: { abrir: "dia" },
             android: { priority: "normal", notification: { channel_id: "lembretes", color: "#ED1C2A" } },
             apns: { payload: { aps: { sound: "default" } } },
           },

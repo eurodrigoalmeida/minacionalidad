@@ -3,6 +3,7 @@ import perguntas from './data/perguntas.json';
 import explicacoes from './data/explicacoes.json';
 import explicacoesEs from './data/explicacoes.es.json';
 import explicacoesEn from './data/explicacoes.en.json';
+import datas from './data/datas.json';
 import { HISPANO, IBERO, SPRITE, TOPO, type Lang } from './textos';
 
 export type Pergunta = [number, string, string[], number];
@@ -106,9 +107,29 @@ export function corrigir(s: Sessao): Resultado {
   return { mode: s.mode, score, n: s.ids.length, wrong };
 }
 
+// Datas especiais: em certos dias do ano a pergunta do dia tem a ver com a data
+// (ex.: 30/01, aniversário do rei Felipe VI). Nos outros dias, rodízio pelas 300.
+// A mesma regra está no app Android e na função lembrete-diario do Supabase.
+type DataEspecial = { id: number; pt: string; es: string; en: string };
+const DATAS = datas as Record<string, DataEspecial>;
+
+function dataEspecial(hoje = hojeMadrid()): DataEspecial | undefined {
+  const d = DATAS[hoje.slice(5, 10)];
+  return d && BY[d.id] ? d : undefined;
+}
+
 export function perguntaDoDia() {
-  const dayN = Math.floor(Date.parse(hojeMadrid()) / 86400000);
+  const hoje = hojeMadrid();
+  const d = dataEspecial(hoje);
+  if (d) return BY[d.id];
+  const dayN = Math.floor(Date.parse(hoje) / 86400000);
   return QS[dayN % QS.length];
+}
+
+/** Motivo da pergunta de hoje, quando é uma data especial (no idioma da pessoa). */
+export function motivoDoDia(lang: Lang): string | null {
+  const d = dataEspecial();
+  return d ? d[lang] : null;
 }
 
 export function diaMes(iso?: string) {

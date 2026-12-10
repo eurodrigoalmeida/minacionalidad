@@ -6,7 +6,7 @@ import { ligado, useApp, useT } from './store';
 import { tr, type Chave } from './i18n';
 import { TX, type Lang } from './textos';
 import {
-  BY, EXP, L, NOTA_PASSA, QS, SIM_SECONDS, T, calcular, semanaEDias, eHispano, eIbero, notaDaProva, posBandeira, hojeMadrid, nomePais, perguntaDoDia,
+  BY, EXP, L, NOTA_PASSA, QS, SIM_SECONDS, T, calcular, semanaEDias, eHispano, eIbero, notaDaProva, posBandeira, hojeMadrid, nomePais, perguntaDoDia, motivoDoDia,
   type Resultado, type Sessao,
 } from './logic';
 import { entrarCom, supabase } from './supabase';
@@ -83,6 +83,7 @@ export function Inicio({ a }: { a: Acoes }) {
   const apto = !vazio && nota >= NOTA_PASSA;
   const primeiro = perfil.nome.trim().split(' ')[0];
   const dia = perguntaDoDia();
+  const motivo = motivoDoDia(lang);
   const pv = textoProva(perfil.dataProva, perfil.meta, lang);
   const { semana, seguidos } = semanaEDias(log);
   const meta = perfil.meta || 20;
@@ -135,7 +136,7 @@ export function Inicio({ a }: { a: Acoes }) {
       <AjudaInicio abrir={() => a.ir('ajuda')} />
 
       <div style={{ ...branco, padding: 16, display: 'flex', flexDirection: 'column', gap: 12 }}>
-        <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}><Tile d={ic.estrela} fundo="#FFF1C7" cor="#8a6400" s={36} i={20} /><span style={{ fontSize: 14, fontWeight: 700, color: '#8a6400' }}>{tx.dia}</span></div>
+        <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}><Tile d={ic.estrela} fundo="#FFF1C7" cor="#8a6400" s={36} i={20} /><span style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}><span style={{ fontSize: 14, fontWeight: 700, color: '#8a6400' }}>{tx.dia}</span>{motivo && <span style={{ fontSize: 14, color: '#4A4344' }}>{motivo}</span>}</span></div>
         <div lang="es" style={{ fontSize: 18, fontWeight: 600, lineHeight: 1.4 }}>{dia[1]}</div>
         <button onClick={a.dia} className="btn" style={{ border: '2px solid #65103B', background: '#FFFFFF', color: '#65103B' }}>{tx.responder}</button>
       </div>
