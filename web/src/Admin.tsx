@@ -217,7 +217,7 @@ export function AdminApp({ email, sair, foto = '', nome = '' }: { email: string;
               {secao === 'exclusoes' && <Exclusoes lista={exclusoes.dados} erro={exclusoes.erro} mudou={() => { exclusoes.recarregar(); resumo.recarregar(); pessoas.recarregar(); leads.recarregar(); }} />}
               {secao === 'perguntas' && <Perguntas />}
               {secao === 'recursos' && <Recursos />}
-              {secao === 'notificacoes' && <Notificacoes />}
+              {secao === 'notificacoes' && <><TesteNotif /><Notificacoes /></>}
               {secao === 'audios' && <Audios />}
               {secao === 'exportar' && <Exportar r={resumo.dados} pessoas={pessoas.dados || []} leads={leads.dados || []} ret={ret.dados || []} />}
             </>
@@ -641,6 +641,50 @@ function TesteAjuda() {
         </label>
         <button onClick={() => salvar('whatsapp_assessoria', numero)} style={{ height: 44, padding: '0 18px', borderRadius: 10, border: 0, background: VINHO, color: '#FFFFFF', fontWeight: 700 }}>Salvar número</button>
       </div>
+      {aviso && <span role="status" style={{ fontSize: 14, fontWeight: 600 }}>{aviso}</span>}
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------- TESTE A/B DA TELA DE PEDIR NOTIFICAÇÕES (app)
+type ResultadoNotif = { variante: string; viram: number; ativaram: number; negaram: number; agora_nao: number };
+function TesteNotif() {
+  const res = useRpc<ResultadoNotif[]>('admin_teste_ab_notif');
+  const [versao, setVersao] = useState('teste');
+  const [aviso, setAviso] = useState('');
+  useEffect(() => {
+    supabase.from('config_site').select('key,value').eq('key', 'notif_versao').then(({ data }) => {
+      const r = (data as { key: string; value: string }[] | null)?.[0];
+      if (r) setVersao(r.value || 'teste');
+    });
+  }, []);
+  const salvar = async (value: string) => {
+    setAviso('');
+    const { error } = await supabase.rpc('admin_definir_config', { p_key: 'notif_versao', p_value: value });
+    setAviso(error ? 'Não deu para salvar: ' + error.message : 'Salvo. Vale para quem ainda não viu a tela.');
+  };
+  const nome: Record<string, string> = { a: 'A · notificação de exemplo', b: 'B · novidades em destaque' };
+  return (
+    <div style={{ ...card, display: 'flex', flexDirection: 'column', gap: 14 }}>
+      <h2 style={{ margin: 0, fontSize: 20 }}>Teste A/B da tela de pedir notificações (app)</h2>
+      <span style={{ fontSize: 14, color: CINZA }}>A tela aparece uma vez, depois de completar o perfil. Cada pessoa é sorteada uma vez e vê sempre a mesma versão. "Ativaram" = tocou em Ativar e permitiu no celular. "Negaram" = tocou em Ativar mas recusou no celular.</span>
+      {res.erro && <span style={{ color: '#961B29' }}>{res.erro}</span>}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(240px, 100%), 1fr))', gap: 12 }}>
+        {(res.dados || []).map((r) => (
+          <div key={r.variante} style={{ background: '#FAF7F2', borderRadius: 16, padding: 16, display: 'flex', flexDirection: 'column', gap: 4 }}>
+            <strong>{nome[r.variante] || r.variante}</strong>
+            <span className="gs" style={{ fontSize: 30, fontWeight: 700 }}>{r.viram ? Math.round((r.ativaram / r.viram) * 100) + '%' : '–'}</span>
+            <span style={{ fontSize: 14, color: CINZA }}>{r.ativaram} ativaram de {r.viram} que viram · {r.negaram} negaram · {r.agora_nao} agora não</span>
+          </div>
+        ))}
+      </div>
+      <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 14, fontWeight: 700, alignSelf: 'flex-start' }}>Quem vê o quê
+        <select value={versao} onChange={(e) => { setVersao(e.target.value); salvar(e.target.value); }} style={{ height: 44, borderRadius: 10, border: '1px solid #B5B1B1', padding: '0 10px', fontSize: 15, color: VINHO, background: '#FFFFFF' }}>
+          <option value="teste">Teste: metade A, metade B</option>
+          <option value="a">Todo mundo vê a A</option>
+          <option value="b">Todo mundo vê a B</option>
+        </select>
+      </label>
       {aviso && <span role="status" style={{ fontSize: 14, fontWeight: 600 }}>{aviso}</span>}
     </div>
   );
