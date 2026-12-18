@@ -16,11 +16,12 @@ function langDaUrl(): Lang | null {
   return l === 'pt' || l === 'en' || l === 'es' ? l : null;
 }
 
-/** Troca {email} pelo e-mail de contato (com link) e o endereço da página de exclusão por um link. */
+/** Troca {email} pelo e-mail de contato (com link), o endereço da página de exclusão e endereços https:// por links. */
 function Texto({ t }: { t: string }) {
-  const partes = t.split(/(\{email\}|minacionalidad\.es\/eliminar-cuenta)/);
+  const partes = t.split(/(\{email\}|minacionalidad\.es\/eliminar-cuenta|https:\/\/\S+)/);
   return <>{partes.map((p, i) => {
     if (p === '{email}') return <a key={i} href={`mailto:${CONTATO}`}>{CONTATO}</a>;
+    if (p.startsWith('https://')) return <a key={i} href={p} target="_blank" rel="noopener noreferrer" style={{ wordBreak: 'break-all' }}>{p}</a>;
     if (p === 'minacionalidad.es/eliminar-cuenta') return <a key={i} href="/eliminar-cuenta">{p}</a>;
     return p;
   })}</>;
