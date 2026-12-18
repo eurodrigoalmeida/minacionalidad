@@ -165,7 +165,13 @@ export const LEGAL: Record<Lang, Textos> = {
         { h: 'Como mudo o idioma?', p: ['Em Minha conta, escolha Português, Español ou English. As perguntas continuam em espanhol, como na prova.'] },
         { h: 'Como apago o meu progresso?', p: ['Em Minha conta, toque em Começar do zero. A conta continua, só as respostas e provas são apagadas.'] },
         { h: 'Como excluo a minha conta?', p: ['Em Minha conta, toque em Excluir minha conta. Sem acesso ao app, use minacionalidad.es/eliminar-cuenta.'] },
-        { h: 'As perguntas são as oficiais?', p: ['Os textos seguem o manual oficial da prova CCSE. O Mi Nacionalidad não tem vínculo com o Instituto Cervantes, que é quem organiza a prova e a inscrição.'] },
+        { h: 'As perguntas são as oficiais?', p: ['Os textos seguem o Manual de preparação da prova CCSE 2027, publicado pelo Instituto Cervantes. O Mi Nacionalidad não tem vínculo com o Instituto Cervantes, que é quem organiza a prova e a inscrição.'] },
+        { h: 'Fontes oficiais', p: [
+          'O Mi Nacionalidad é um app independente e não é oficial. Não representa o Governo da Espanha, o Ministério da Justiça nem nenhuma entidade pública, e não tem vínculo com o Instituto Cervantes. A prova CCSE é organizada e corrigida pelo Instituto Cervantes, a instituição responsável por essa prova exigida para a nacionalidade espanhola por residência.',
+          '- Manual CCSE 2027 (PDF), Instituto Cervantes: https://cervantes.org/sites/public/produccion/files/2026-12/Manual_CCSE_2027.pdf',
+          '- Prova CCSE, Instituto Cervantes: https://cervantes.org/es/examenes/ccse',
+          '- Nacionalidade por residência, Ministério da Justiça: https://www.mjusticia.gob.es/es/ciudadania/tramites/nacionalidad-residencia',
+        ] },
       ],
     },
     eliminar: {
@@ -326,7 +332,13 @@ export const LEGAL: Record<Lang, Textos> = {
         { h: '¿Cómo cambio el idioma?', p: ['En Mi cuenta, elige portugués, español o inglés. Las preguntas siguen en español, como en el examen.'] },
         { h: '¿Cómo borro mi progreso?', p: ['En Mi cuenta, toca Empezar de cero. La cuenta se mantiene, solo se borran las respuestas y los exámenes.'] },
         { h: '¿Cómo elimino mi cuenta?', p: ['En Mi cuenta, toca Eliminar mi cuenta. Sin acceso a la app, usa minacionalidad.es/eliminar-cuenta.'] },
-        { h: '¿Las preguntas son las oficiales?', p: ['Los textos siguen el manual oficial del examen CCSE. Mi Nacionalidad no tiene vínculo con el Instituto Cervantes, que organiza el examen y la inscripción.'] },
+        { h: '¿Las preguntas son las oficiales?', p: ['Los textos siguen el Manual de preparación de la prueba CCSE 2027, publicado por el Instituto Cervantes. Mi Nacionalidad no tiene vínculo con el Instituto Cervantes, que organiza el examen y la inscripción.'] },
+        { h: 'Fuentes oficiales', p: [
+          'Mi Nacionalidad es una app independiente y no es oficial. No representa al Gobierno de España, al Ministerio de Justicia ni a ninguna entidad pública, y no tiene ningún vínculo con el Instituto Cervantes. El examen CCSE lo organiza y lo califica el Instituto Cervantes, la institución responsable de esta prueba exigida para la nacionalidad española por residencia.',
+          '- Manual CCSE 2027 (PDF), Instituto Cervantes: https://cervantes.org/sites/public/produccion/files/2026-12/Manual_CCSE_2027.pdf',
+          '- Prueba CCSE, Instituto Cervantes: https://cervantes.org/es/examenes/ccse',
+          '- Nacionalidad por residencia, Ministerio de Justicia: https://www.mjusticia.gob.es/es/ciudadania/tramites/nacionalidad-residencia',
+        ] },
       ],
     },
     eliminar: {
@@ -487,7 +499,13 @@ export const LEGAL: Record<Lang, Textos> = {
         { h: 'How do I change the language?', p: ['In My account, choose Portuguese, Spanish or English. The questions stay in Spanish, as in the real test.'] },
         { h: 'How do I reset my progress?', p: ['In My account, tap Start over. Your account stays, only your answers and tests are erased.'] },
         { h: 'How do I delete my account?', p: ['In My account, tap Delete my account. Without access to the app, use minacionalidad.es/eliminar-cuenta.'] },
-        { h: 'Are these the official questions?', p: ['The texts follow the official CCSE test manual. Mi Nacionalidad is not affiliated with the Instituto Cervantes, which runs the test and registration.'] },
+        { h: 'Are these the official questions?', p: ['The texts follow the CCSE 2027 preparation manual published by the Instituto Cervantes. Mi Nacionalidad is not affiliated with the Instituto Cervantes, which runs the test and registration.'] },
+        { h: 'Official sources', p: [
+          'Mi Nacionalidad is an independent, unofficial app. It does not represent the Government of Spain, the Ministry of Justice or any public body, and it is not affiliated with the Instituto Cervantes. The CCSE test is run and graded by the Instituto Cervantes, the institution responsible for this test, which is required for Spanish citizenship by residence.',
+          '- CCSE 2027 manual (PDF), Instituto Cervantes: https://cervantes.org/sites/public/produccion/files/2026-12/Manual_CCSE_2027.pdf',
+          '- CCSE test, Instituto Cervantes: https://cervantes.org/es/examenes/ccse',
+          '- Citizenship by residence, Ministry of Justice: https://www.mjusticia.gob.es/es/ciudadania/tramites/nacionalidad-residencia',
+        ] },
       ],
     },
     eliminar: {
